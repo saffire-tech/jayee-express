@@ -4,6 +4,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import SEO from '@/components/SEO';
 import { supabase } from '@/integrations/supabase/client';
 import { useCart } from '@/contexts/CartContext';
+import StoreReviews from '@/components/store/StoreReviews';
 import { useStoreViewTracking } from '@/hooks/useViewTracking';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
@@ -371,6 +372,9 @@ const StorePage = () => {
               ))}
             </div>
           )}
+        </div>
+        <div className="container mx-auto px-4 py-6 flex justify-center">
+          <StoreReviews storeId={store.id} />
         </div>
       </main>
 
