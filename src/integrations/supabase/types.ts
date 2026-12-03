@@ -972,6 +972,131 @@ export type Database = {
         }
         Relationships: []
       }
+      pos_sale_items: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: string
+          line_total: number
+          material: string | null
+          name: string
+          product_id: string | null
+          quantity: number
+          sale_id: string
+          size: string | null
+          unit_price: number
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          line_total: number
+          material?: string | null
+          name: string
+          product_id?: string | null
+          quantity: number
+          sale_id: string
+          size?: string | null
+          unit_price: number
+          variant_id?: string | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          line_total?: number
+          material?: string | null
+          name?: string
+          product_id?: string | null
+          quantity?: number
+          sale_id?: string
+          size?: string | null
+          unit_price?: number
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_sale_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pos_sale_items_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "pos_sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pos_sale_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pos_sales: {
+        Row: {
+          amount_received: number | null
+          change_due: number
+          created_at: string
+          customer_name: string | null
+          customer_phone: string | null
+          discount: number
+          id: string
+          payment_method: string
+          receipt_number: number
+          seller_id: string
+          store_id: string
+          subtotal: number
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount_received?: number | null
+          change_due?: number
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          discount?: number
+          id?: string
+          payment_method?: string
+          receipt_number: number
+          seller_id: string
+          store_id: string
+          subtotal?: number
+          total?: number
+        }
+        Update: {
+          amount_received?: number | null
+          change_due?: number
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          discount?: number
+          id?: string
+          payment_method?: string
+          receipt_number?: number
+          seller_id?: string
+          store_id?: string
+          subtotal?: number
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_sales_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_variants: {
         Row: {
           color: string | null
@@ -2022,6 +2147,18 @@ export type Database = {
           _dest_lat: number
           _dest_lng: number
           _store_ids: string[]
+        }
+        Returns: Json
+      }
+      create_pos_sale: {
+        Args: {
+          _amount_received: number
+          _customer_name: string
+          _customer_phone: string
+          _discount: number
+          _items: Json
+          _payment_method: string
+          _store_id: string
         }
         Returns: Json
       }

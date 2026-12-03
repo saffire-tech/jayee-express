@@ -25,6 +25,7 @@ import Auth from "./pages/Auth";
 // Lazy-loaded routes
 const Profile = lazy(() => import("./pages/Profile"));
 const SellerDashboard = lazy(() => import("./pages/SellerDashboard"));
+const SellerPOS = lazy(() => import("./pages/SellerPOS"));
 const ProductDetail = lazy(() => import("./pages/ProductDetailWithReviews"));
 const Products = lazy(() => import("./pages/Products"));
 const StorePage = lazy(() => import("./pages/StorePage"));
@@ -139,6 +140,7 @@ const App = () => {
                       <Route path="/profile" element={<Profile />} />
                       <Route path="/purchases" element={<PurchaseHistory />} />
                       <Route path="/seller" element={<SellerDashboard />} />
+                      <Route path="/seller/pos" element={<SellerPOS />} />
                       <Route path="/products" element={<Products />} />
                       <Route path="/product/:id" element={<ProductDetail />} />
                       <Route path="/stores" element={<Stores />} />

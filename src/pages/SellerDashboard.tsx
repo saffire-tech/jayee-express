@@ -17,7 +17,7 @@ import StoreImageUpload from "@/components/seller/StoreImageUpload";
 import MapPicker from "@/components/maps/MapPicker";
 import WebServicesManager from "@/components/seller/WebServicesManager";
 import LocationSelector from "@/components/ui/LocationSelector";
-import { Loader2, Store as StoreIcon, Package, ShoppingBag, Settings, Globe, Wallet, Banknote } from "lucide-react";
+import { Loader2, Store as StoreIcon, Package, ShoppingBag, Settings, Globe, Wallet, Banknote, Calculator } from "lucide-react";
 import WalletCard from "@/components/wallet/WalletCard";
 import SubscriptionCard from "@/components/seller/SubscriptionCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -145,7 +145,10 @@ const SellerDashboard = () => {
             <h1 className="text-3xl font-bold">{store.name}</h1>
             <p className="text-muted-foreground">Manage your store, products, and orders</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
+            <Button onClick={() => navigate("/seller/pos")} className="gap-2">
+              <Calculator className="h-4 w-4" /> Open POS
+            </Button>
             <ShareButton
               url={`/store/${(store as any).slug || store.id}`}
               title={store.name}
