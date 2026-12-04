@@ -600,6 +600,7 @@ export type Database = {
           color: string | null
           created_at: string
           id: string
+          inventory_deducted: boolean
           material: string | null
           order_id: string
           price: number
@@ -613,6 +614,7 @@ export type Database = {
           color?: string | null
           created_at?: string
           id?: string
+          inventory_deducted?: boolean
           material?: string | null
           order_id: string
           price: number
@@ -625,6 +627,7 @@ export type Database = {
           color?: string | null
           created_at?: string
           id?: string
+          inventory_deducted?: boolean
           material?: string | null
           order_id?: string
           price?: number
@@ -985,6 +988,7 @@ export type Database = {
           sale_id: string
           size: string | null
           unit_price: number
+          updated_at: string
           variant_id: string | null
         }
         ComputedFields: never
@@ -1000,6 +1004,7 @@ export type Database = {
           sale_id: string
           size?: string | null
           unit_price: number
+          updated_at?: string
           variant_id?: string | null
         }
         Update: {
@@ -1014,6 +1019,7 @@ export type Database = {
           sale_id?: string
           size?: string | null
           unit_price?: number
+          updated_at?: string
           variant_id?: string | null
         }
         Relationships: [
@@ -1051,10 +1057,12 @@ export type Database = {
           id: string
           payment_method: string
           receipt_number: number
+          request_id: string | null
           seller_id: string
           store_id: string
           subtotal: number
           total: number
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -1067,10 +1075,12 @@ export type Database = {
           id?: string
           payment_method?: string
           receipt_number: number
+          request_id?: string | null
           seller_id: string
           store_id: string
           subtotal?: number
           total?: number
+          updated_at?: string
         }
         Update: {
           amount_received?: number | null
@@ -1082,10 +1092,12 @@ export type Database = {
           id?: string
           payment_method?: string
           receipt_number?: number
+          request_id?: string | null
           seller_id?: string
           store_id?: string
           subtotal?: number
           total?: number
+          updated_at?: string
         }
         Relationships: [
           {
@@ -2156,8 +2168,10 @@ export type Database = {
           _customer_name: string
           _customer_phone: string
           _discount: number
+          _discount_mode?: string
           _items: Json
           _payment_method: string
+          _request_id: string
           _store_id: string
         }
         Returns: Json
@@ -2252,6 +2266,7 @@ export type Database = {
           total_withdrawn: number
         }[]
       }
+      pos_sales_summary: { Args: { _store_id: string }; Returns: Json }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
