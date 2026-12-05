@@ -11,6 +11,7 @@ import MultiImageUpload from "./MultiImageUpload";
 import ProductVideoUpload from "./ProductVideoUpload";
 import ImageUpload from "./ImageUpload";
 import type { Product } from "@/hooks/useStore";
+import { WEEKDAYS } from "@/lib/menuDays";
 
 const categories = [
   "Food",
@@ -34,11 +35,13 @@ export interface ProductVariantInput {
 
 interface ProductFormProps {
   product?: Product;
+  /** Restaurants pick which weekdays a dish is on the menu. */
+  isRestaurant?: boolean;
   onSubmit: (data: Omit<Product, "id" | "store_id" | "views" | "created_at" | "updated_at"> & { variants?: ProductVariantInput[] }) => Promise<void>;
   onCancel: () => void;
 }
 
-const ProductForm = ({ product, onSubmit, onCancel }: ProductFormProps) => {
+const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormProps) => {
   const [loading, setLoading] = useState(false);
   
   // Variants state management
@@ -99,6 +102,7 @@ const ProductForm = ({ product, onSubmit, onCancel }: ProductFormProps) => {
     is_service: product?.is_service || false,
     is_active: product?.is_active ?? true,
     stock: product?.stock?.toString() || "0",
+    menu_days: ((product as any)?.menu_days as number[] | null) || [],
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -116,6 +120,7 @@ const ProductForm = ({ product, onSubmit, onCancel }: ProductFormProps) => {
         is_service: formData.is_service,
         is_active: formData.is_active,
         stock: parseInt(formData.stock) || 0,
+        ...(isRestaurant ? { menu_days: formData.menu_days.length ? [...formData.menu_days].sort() : null } : {}),
         variants: variants,
       });
     } finally {
@@ -343,6 +348,28 @@ const ProductForm = ({ product, onSubmit, onCancel }: ProductFormProps) => {
             </div>
           )}
         </div>
+
+        {isRestaurant && (
+          <div className="p-4 bg-muted rounded-lg space-y-3">
+            <div>
+              <p className="font-medium">Days on the menu</p>
+              <p className="text-sm text-muted-foreground">Pick the days customers can order this dish. Leave all off if it's not a menu dish.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {WEEKDAYS.map((d) => {
+                const on = formData.menu_days.includes(d.iso);
+                return (
+                  <Button key={d.iso} type="button" size="sm" variant={on ? "default" : "outline"}
+                    aria-pressed={on}
+                    onClick={() => setFormData({ ...formData, menu_days: on ? formData.menu_days.filter((x) => x !== d.iso) : [...formData.menu_days, d.iso] })}>
+                    {d.short}
+                  </Button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground">Stock is how many plates you can sell in total; update it each day.</p>
+          </div>
+        )}
 
         <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
           <div>

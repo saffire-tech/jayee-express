@@ -23,9 +23,10 @@ interface ProductsListProps {
   onAdd: (data: Omit<Product, "id" | "store_id" | "views" | "created_at" | "updated_at">) => Promise<unknown>;
   onUpdate: (id: string, data: Partial<Product>) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  isRestaurant?: boolean;
 }
 
-const ProductsList = ({ products, onAdd, onUpdate, onDelete }: ProductsListProps) => {
+const ProductsList = ({ products, onAdd, onUpdate, onDelete, isRestaurant }: ProductsListProps) => {
   const [showForm, setShowForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
@@ -46,6 +47,7 @@ const ProductsList = ({ products, onAdd, onUpdate, onDelete }: ProductsListProps
       <div className="bg-card border border-border rounded-xl p-6">
         <ProductForm
           product={editingProduct || undefined}
+          isRestaurant={isRestaurant}
           onSubmit={editingProduct ? handleUpdate : handleAdd}
           onCancel={() => {
             setShowForm(false);

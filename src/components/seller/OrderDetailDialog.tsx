@@ -1,3 +1,4 @@
+import MenuDateLabel from "@/components/store/MenuDateLabel";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -186,6 +187,7 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
                           <p className="font-medium">{item.product?.name || "Product"}</p>
 
                           <p className="text-muted-foreground">Qty: {item.quantity}</p>
+                          {item.menu_date && <MenuDateLabel date={item.menu_date} />}
 
                           {/* Variant the seller must serve */}
                           {(item.color || item.size || item.material) && (

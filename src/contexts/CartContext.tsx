@@ -12,6 +12,7 @@ interface CartItem {
   color?: string | null;
   size?: string | null;
   material?: string | null;
+  menu_date?: string | null;
   product?: {
     id: string;
     name: string;
@@ -27,7 +28,7 @@ interface CartContextType {
   addToCart: (
     productId: string, 
     quantity?: number, 
-    variantMeta?: { variantId?: string | null; color?: string | null; size?: string | null; material?: string | null }
+    variantMeta?: { variantId?: string | null; color?: string | null; size?: string | null; material?: string | null; menuDate?: string | null }
   ) => Promise<void>;
   removeFromCart: (itemId: string) => Promise<void>;
   updateQuantity: (itemId: string, quantity: number) => Promise<void>;
@@ -71,6 +72,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           color,
           size,
           material,
+          menu_date,
           product:products(id, name, price, image_url, store_id)
         `)
         .eq('user_id', user.id);
@@ -138,7 +140,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCartWithMeta = async (
     productId: string, 
     quantity = 1, 
-    variantMeta?: { variantId?: string | null; color?: string | null; size?: string | null; material?: string | null }
+    variantMeta?: { variantId?: string | null; color?: string | null; size?: string | null; material?: string | null; menuDate?: string | null }
   ) => {
     if (!user) {
       toast.error('Please login to add items to cart');
@@ -156,7 +158,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         (item.variant_id || null) === variantId
       );
 
-      if (existingItem) {
+      const menuDate = variantMeta?.menuDate || null;
+      if (existingItem && menuDate && existingItem.menu_date !== menuDate) {
+        const { error } = await supabase.from('cart_items').update({ quantity, menu_date: menuDate }).eq('id', existingItem.id);
+        if (error) toast.error(error.message || 'Failed to update cart');
+        else { toast.success('Cart updated for the new day'); await fetchCart(); }
+      } else if (existingItem) {
         await updateQuantity(existingItem.id, existingItem.quantity + quantity);
       } else {
         const { error } = await supabase
@@ -168,12 +175,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
             variant_id: variantId,
             color,
             size,
-            material
-          });
+            material,
+            menu_date: menuDate,
+          } as any);
 
         if (error) {
           console.error('Add to cart error:', error);
-          toast.error('Failed to add to cart');
+          toast.error(error.message?.includes('menu') || error.message?.includes('day') ? error.message : 'Failed to add to cart');
         } else {
           toast.success('Added to cart');
           await fetchCart();
@@ -189,13 +197,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCart = async (
     productId: string,
     quantity = 1,
-    variantMeta?: { variantId?: string | null; color?: string | null; size?: string | null; material?: string | null }
+    variantMeta?: { variantId?: string | null; color?: string | null; size?: string | null; material?: string | null; menuDate?: string | null }
   ) => {
     if (!user) {
       toast.error('Please login to add items to cart');
       return;
     }
-    if (variantMeta?.variantId) {
+    if (variantMeta?.variantId || variantMeta?.menuDate) {
       await addToCartWithMeta(productId, quantity, variantMeta);
       return;
     }

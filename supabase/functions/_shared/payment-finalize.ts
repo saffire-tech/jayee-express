@@ -65,6 +65,20 @@ export async function finalizeSuccessfulPayment(
     return { finalized: true, already: false, kind };
   }
 
+  if (kind === "booking_deposit") {
+    const { data: res, error } = await supabase.rpc("confirm_booking", {
+      _booking_id: meta.booking_id, _reference: reference, _amount: amountPaid,
+    });
+    if (error) {
+      await supabase.from("payment_attempts").update({
+        last_error: error.message, provider_status: "success", verified_at: new Date().toISOString(),
+      }).eq("reference", reference);
+      throw new Error(error.message);
+    }
+    await markAttemptSuccess(supabase, reference);
+    return { finalized: true, already: Boolean((res as any)?.already), kind, detail: res };
+  }
+
   throw new Error(`Unknown payment kind: ${kind}`);
 }
 

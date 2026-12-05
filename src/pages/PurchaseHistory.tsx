@@ -1,3 +1,4 @@
+import MenuDateLabel from "@/components/store/MenuDateLabel";
 import { getCdnImageUrl } from "@/lib/cdn";
 import DirectPaymentCard from "@/components/payments/DirectPaymentCard";
 import { useState, useEffect } from "react";
@@ -409,7 +410,7 @@ const PurchaseHistory = () => {
           // Fetch order items with product details
           const { data: itemsData } = await supabase
             .from("order_items")
-            .select("id, product_id, quantity, price")
+            .select("id, product_id, quantity, price, menu_date")
             .eq("order_id", order.id);
 
           // Fetch product details for each item
@@ -644,6 +645,7 @@ const PurchaseHistory = () => {
                         <p className="text-sm text-muted-foreground">
                           Qty: {item.quantity} × ₡{Number(item.price).toLocaleString()}
                         </p>
+                        {(item as any).menu_date && <MenuDateLabel date={(item as any).menu_date} />}
                       </div>
                       <p className="font-medium">
                         ₵{(item.quantity * Number(item.price)).toLocaleString()}

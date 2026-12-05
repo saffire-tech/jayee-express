@@ -29,6 +29,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import PayoutMethodForm from "@/components/wallet/PayoutMethodForm";
+import StoreTypeSettings from "@/components/seller/StoreTypeSettings";
+import { CalendarClock } from "lucide-react";
 
 const SellerDashboard = () => {
   const navigate = useNavigate();
@@ -151,6 +153,9 @@ const SellerDashboard = () => {
             {user?.id === store.user_id && <Button onClick={() => navigate("/seller/pos")} className="gap-2">
               <Calculator className="h-4 w-4" /> Open POS
             </Button>}
+            {user?.id === store.user_id && (store as any).store_type === "service" && <Button onClick={() => navigate("/seller/bookings")} variant="hero" className="gap-2">
+              <CalendarClock className="h-4 w-4" /> Bookings & queue
+            </Button>}
             <ShareButton
               url={`/store/${(store as any).slug || store.id}`}
               title={store.name}
@@ -199,7 +204,7 @@ const SellerDashboard = () => {
           </TabsList>
 
           <TabsContent value="products">
-            <ProductsList products={products} onAdd={createProduct} onUpdate={updateProduct} onDelete={deleteProduct} />
+            <ProductsList products={products} onAdd={createProduct} onUpdate={updateProduct} onDelete={deleteProduct} isRestaurant={(store as any).store_type === "restaurant"} />
           </TabsContent>
 
           <TabsContent value="orders">
@@ -234,6 +239,7 @@ const SellerDashboard = () => {
             <div className="bg-card border border-border rounded-xl p-6">
               <h2 className="text-xl font-bold mb-6">Store Settings</h2>
               <div className="space-y-6">
+                <StoreTypeSettings storeId={store.id} initialType={(store as any).store_type || "retail"} />
                 <StorePaymentSettings storeId={store.id} initialEnabled={(store as any).online_payment_enabled !== false} />
                 <StoreDeliverySettings storeId={store.id} initialEnabled={(store as any).delivery_enabled !== false} />
                 {/* Store Images Section */}

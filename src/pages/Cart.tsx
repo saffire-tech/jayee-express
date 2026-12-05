@@ -120,7 +120,7 @@ const Cart = () => {
   const placeDirectOrders = async () => {
     setCheckingOut(true);
     const { error } = await (supabase.rpc as any)('create_direct_orders', {
-      _items: directItems.map((i) => ({ product_id: i.product_id, variant_id: i.variant_id || null, quantity: i.quantity })),
+      _items: directItems.map((i) => ({ product_id: i.product_id, variant_id: i.variant_id || null, quantity: i.quantity, menu_date: (i as any).menu_date || null })),
       _delivery: deliveryData,
     });
     setCheckingOut(false);
@@ -252,6 +252,11 @@ const Cart = () => {
                         {item.product?.name}
                       </Link>
 
+                      {(item as any).menu_date && (
+                        <p className="text-xs text-primary font-medium mt-1">
+                          For {new Date((item as any).menu_date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })}
+                        </p>
+                      )}
                       {(item.color || item.size || item.material) && (
                         <div className="text-xs text-muted-foreground mt-1 space-x-2">
                           {item.color && (
@@ -430,6 +435,7 @@ const Cart = () => {
             product_id: item.product_id,
             quantity: item.quantity,
             variant_id: item.variant_id || null,
+            menu_date: (item as any).menu_date || null,
             color: item.color || null,
             size: item.size || null,
             material: item.material || null,

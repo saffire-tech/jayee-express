@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, ShoppingBag, Store, ShoppingCart, Menu, Bell, MessageCircle, User, LogOut, Shield, Truck, Download, LogIn, History, Moon, Sun } from "lucide-react";
+import { Home, ShoppingBag, Store, ShoppingCart, Menu, Bell, MessageCircle, User, LogOut, Shield, Truck, Download, LogIn, History, Moon, Sun, CalendarClock } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -139,6 +139,10 @@ const MobileTabBar = () => {
                     <Button variant="ghost" className="w-full justify-start gap-3 rounded-xl h-11" onClick={() => closeAndNavigate("/purchases")}>
                       <History className="h-4 w-4 text-muted-foreground" />
                       Purchase History
+                    </Button>
+                    <Button variant="ghost" className="w-full justify-start gap-3 rounded-xl h-11" onClick={() => closeAndNavigate("/bookings")}>
+                      <CalendarClock className="h-4 w-4 text-muted-foreground" />
+                      My Bookings
                     </Button>
                     {isDeliveryPerson && (
                       <Button variant="ghost" className="w-full justify-start gap-3 rounded-xl h-11 text-primary" onClick={() => closeAndNavigate("/delivery")}>

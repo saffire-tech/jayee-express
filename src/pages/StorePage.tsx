@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Verified, Store as StoreIcon, Package, ShoppingCart, Heart, Eye } from 'lucide-react';
 import ShareButton from '@/components/ui/ShareButton';
+import DailyMenu, { MenuProduct } from '@/components/store/DailyMenu';
+import ServiceBooking from '@/components/booking/ServiceBooking';
 import ContactSellerDialog from '@/components/messaging/ContactSellerDialog';
 
 interface Store {
@@ -29,6 +31,7 @@ interface Store {
   total_sales: number | null;
   created_at: string;
   user_id: string;
+  store_type?: string;
 }
 
 interface Product {
@@ -40,6 +43,7 @@ interface Product {
   category: string;
   is_service: boolean | null;
   stock: number | null;
+  menu_days?: number[] | null;
 }
 
 interface WebService {
@@ -73,7 +77,7 @@ const StorePage = () => {
     if (!store?.id) return;
     const refresh = async () => {
       const { data } = await supabase.from('products')
-        .select('id, name, description, price, image_url, category, is_service, stock')
+        .select('id, name, description, price, image_url, category, is_service, stock, menu_days')
         .eq('store_id', store.id).eq('is_active', true).order('created_at', { ascending: false });
       if (data) setProducts(data);
     };
@@ -115,7 +119,7 @@ const StorePage = () => {
     // Fetch store products
     const { data: productsData, error: productsError } = await supabase
       .from('products')
-      .select('id, name, description, price, image_url, category, is_service, stock')
+      .select('id, name, description, price, image_url, category, is_service, stock, menu_days')
       .eq('store_id', storeData.id)
       .eq('is_active', true)
       .order('created_at', { ascending: false });
@@ -142,6 +146,8 @@ const StorePage = () => {
 
     setLoading(false);
   };
+
+  const gridProducts = store?.store_type === 'restaurant' ? products.filter((p) => !p.menu_days?.length) : products;
 
   const handleAddToCart = async (productId: string) => {
     await addToCart(productId, 1);
@@ -303,11 +309,15 @@ const StorePage = () => {
         {/* Web Services Section */}
         <WebServicesSection services={webServices} />
 
-        {/* Products Section */}
-        <div className="container mx-auto px-4 py-8">
-          <h2 className="text-xl font-bold mb-6">Products & Services</h2>
+        {store.store_type === 'service' && <ServiceBooking storeId={store.id} ownerId={store.user_id} />}
+        {store.store_type === 'restaurant' && <DailyMenu products={products.filter((p) => p.menu_days?.length) as MenuProduct[]} />}
 
-          {products.length === 0 ? (
+        {/* Products Section */}
+        {!(store.store_type && store.store_type !== 'retail' && gridProducts.length === 0) && (
+        <div className="container mx-auto px-4 py-8">
+          <h2 className="text-xl font-bold mb-6">{store.store_type === 'restaurant' ? 'Other items' : 'Products & Services'}</h2>
+
+          {gridProducts.length === 0 ? (
             <div className="text-center py-16 bg-card border border-border rounded-xl">
               <Package className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
               <h3 className="font-semibold text-xl mb-2">No products yet</h3>
@@ -317,7 +327,7 @@ const StorePage = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {products.map((product) => (
+              {gridProducts.map((product) => (
                 <div
                   key={product.id}
                   className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover"
@@ -385,6 +395,7 @@ const StorePage = () => {
             </div>
           )}
         </div>
+        )}
         <div className="container mx-auto px-4 py-6 flex justify-center">
           <StoreReviews storeId={store.id} />
         </div>

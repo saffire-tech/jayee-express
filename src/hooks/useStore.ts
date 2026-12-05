@@ -136,6 +136,7 @@ export const useStore = () => {
           color,
           size,
           material,
+          menu_date,
           product:products (name, image_url)
         )
       `)

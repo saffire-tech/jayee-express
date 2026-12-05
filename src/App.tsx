@@ -27,6 +27,8 @@ import Auth from "./pages/Auth";
 const Profile = lazy(() => import("./pages/Profile"));
 const SellerDashboard = lazy(() => import("./pages/SellerDashboard"));
 const SellerPOS = lazy(() => import("./pages/SellerPOS"));
+const SellerBookings = lazy(() => import("./pages/SellerBookings"));
+const MyBookings = lazy(() => import("./pages/MyBookings"));
 const ProductDetail = lazy(() => import("./pages/ProductDetailWithReviews"));
 const Products = lazy(() => import("./pages/Products"));
 const StorePage = lazy(() => import("./pages/StorePage"));
@@ -143,6 +145,8 @@ const App = () => {
                       <Route path="/purchases" element={<PurchaseHistory />} />
                       <Route path="/seller" element={<SellerDashboard />} />
                       <Route path="/seller/pos" element={<SellerPOS />} />
+                      <Route path="/seller/bookings" element={<SellerBookings />} />
+                      <Route path="/bookings" element={<MyBookings />} />
                       <Route path="/products" element={<Products />} />
                       <Route path="/product/:id" element={<ProductDetail />} />
                       <Route path="/stores" element={<Stores />} />

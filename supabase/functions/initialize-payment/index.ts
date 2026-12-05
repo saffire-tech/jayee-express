@@ -5,7 +5,7 @@ import { z } from 'npm:zod@3';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 const requestSchema = z.object({
-  items: z.array(z.object({ product_id: z.string().uuid(), variant_id: z.string().uuid().nullable().optional(), quantity: z.coerce.number().int().min(1).max(100000) })).min(1).max(200),
+  items: z.array(z.object({ product_id: z.string().uuid(), variant_id: z.string().uuid().nullable().optional(), quantity: z.coerce.number().int().min(1).max(100000), menu_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional() })).min(1).max(200),
   deliveryData: z.object({
     deliveryType: z.enum(['pickup','delivery']).optional(),
     deliveryLatitude: z.number().min(-90).max(90).nullable().optional(),
@@ -210,6 +210,7 @@ Deno.serve(async (req) => {
         color: v?.color ?? null,
         size: v?.size ?? null,
         material: v?.material ?? null,
+        menu_date: item.menu_date ?? null,
       });
     });
 

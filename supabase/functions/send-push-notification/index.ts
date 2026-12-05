@@ -306,6 +306,32 @@ serve(async (req) => {
         }
       }
 
+      if (ntype === 'booking') {
+        const bookingId = (notification.data as Record<string, unknown> | undefined)?.bookingId as string | undefined;
+        if (bookingId) {
+          const { data: b } = await supabase.from('bookings')
+            .select('id, customer_id, status, queue_number, store_id, booking_date, sort_at, stores!inner(user_id, name)')
+            .eq('id', bookingId).maybeSingle();
+          const owner = (b as any)?.stores?.user_id;
+          allowed = !!b && owner === callerUserId && (b as any).customer_id === user_id;
+          if (allowed && b) {
+            const bb = b as any;
+            let body = `Booking #${bb.queue_number} at ${bb.stores.name}`;
+            if (bb.status === 'called') body = `It's your turn at ${bb.stores.name}. Please come in now (#${bb.queue_number}).`;
+            else if (bb.status === 'waiting') {
+              const { count } = await supabase.from('bookings').select('id', { count: 'exact', head: true })
+                .eq('store_id', bb.store_id).eq('booking_date', bb.booking_date).eq('status', 'waiting').lt('sort_at', bb.sort_at);
+              body = (count ?? 0) === 0
+                ? `You're next at ${bb.stores.name}. Head there now.`
+                : `${count} person ahead of you at ${bb.stores.name}. Time to leave.`;
+            }
+            notification.title = bb.status === 'called' ? "It's your turn" : 'Time to leave';
+            notification.body = body;
+            notification.data = { type: 'booking', bookingId, url: '/bookings' };
+          }
+        }
+      }
+
       if (!allowed) {
         console.warn(`Forbidden push: caller=${callerUserId} -> recipient=${user_id} type=${ntype}`);
         return new Response(

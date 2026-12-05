@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
 import { toast } from "sonner";
-import { User, Phone, ArrowLeft, Loader2, Store, ShoppingBag, Bell, BellOff, History, MapPin, Truck } from "lucide-react";
+import { User, Phone, ArrowLeft, Loader2, Store, ShoppingBag, Bell, BellOff, History, MapPin, Truck, CalendarClock } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import LocationSelector from "@/components/ui/LocationSelector";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
@@ -131,6 +131,12 @@ const Profile = () => {
             <Button variant="outline" className="w-full justify-start gap-3">
               <History className="h-5 w-5" />
               View Purchase History
+            </Button>
+          </Link>
+          <Link to="/bookings" className="block mt-2">
+            <Button variant="outline" className="w-full justify-start gap-3">
+              <CalendarClock className="h-5 w-5" />
+              My Bookings
             </Button>
           </Link>
         </div>

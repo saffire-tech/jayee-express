@@ -42,12 +42,92 @@ export type Database = {
         }
         Relationships: []
       }
+      bookings: {
+        Row: {
+          booking_date: string
+          called_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          customer_id: string
+          deposit_amount: number
+          finished_at: string | null
+          id: string
+          kind: string
+          payment_reference: string | null
+          price: number
+          queue_number: number | null
+          service_id: string
+          slot_start: string | null
+          sort_at: string | null
+          status: string
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_date: string
+          called_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          customer_id: string
+          deposit_amount?: number
+          finished_at?: string | null
+          id?: string
+          kind: string
+          payment_reference?: string | null
+          price?: number
+          queue_number?: number | null
+          service_id: string
+          slot_start?: string | null
+          sort_at?: string | null
+          status?: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          booking_date?: string
+          called_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          customer_id?: string
+          deposit_amount?: number
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          payment_reference?: string | null
+          price?: number
+          queue_number?: number | null
+          service_id?: string
+          slot_start?: string | null
+          sort_at?: string | null
+          status?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cart_items: {
         Row: {
           color: string | null
           created_at: string
           id: string
           material: string | null
+          menu_date: string | null
           product_id: string
           quantity: number
           size: string | null
@@ -60,6 +140,7 @@ export type Database = {
           created_at?: string
           id?: string
           material?: string | null
+          menu_date?: string | null
           product_id: string
           quantity?: number
           size?: string | null
@@ -71,6 +152,7 @@ export type Database = {
           created_at?: string
           id?: string
           material?: string | null
+          menu_date?: string | null
           product_id?: string
           quantity?: number
           size?: string | null
@@ -632,6 +714,7 @@ export type Database = {
           id: string
           inventory_deducted: boolean
           material: string | null
+          menu_date: string | null
           order_id: string
           price: number
           product_id: string
@@ -646,6 +729,7 @@ export type Database = {
           id?: string
           inventory_deducted?: boolean
           material?: string | null
+          menu_date?: string | null
           order_id: string
           price: number
           product_id: string
@@ -659,6 +743,7 @@ export type Database = {
           id?: string
           inventory_deducted?: boolean
           material?: string | null
+          menu_date?: string | null
           order_id?: string
           price?: number
           product_id?: string
@@ -1213,6 +1298,7 @@ export type Database = {
           is_active: boolean | null
           is_featured: boolean | null
           is_service: boolean | null
+          menu_days: number[] | null
           name: string
           price: number
           stock: number | null
@@ -1232,6 +1318,7 @@ export type Database = {
           is_active?: boolean | null
           is_featured?: boolean | null
           is_service?: boolean | null
+          menu_days?: number[] | null
           name: string
           price: number
           stock?: number | null
@@ -1250,6 +1337,7 @@ export type Database = {
           is_active?: boolean | null
           is_featured?: boolean | null
           is_service?: boolean | null
+          menu_days?: number[] | null
           name?: string
           price?: number
           stock?: number | null
@@ -1610,6 +1698,105 @@ export type Database = {
         }
         Relationships: []
       }
+      service_settings: {
+        Row: {
+          close_time: string
+          created_at: string
+          open_days: number[]
+          open_time: string
+          queue_enabled: boolean
+          slot_capacity: number
+          slots_enabled: boolean
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          close_time?: string
+          created_at?: string
+          open_days?: number[]
+          open_time?: string
+          queue_enabled?: boolean
+          slot_capacity?: number
+          slots_enabled?: boolean
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          close_time?: string
+          created_at?: string
+          open_days?: number[]
+          open_time?: string
+          queue_enabled?: boolean
+          slot_capacity?: number
+          slots_enabled?: boolean
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_settings_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: true
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      services: {
+        Row: {
+          created_at: string
+          deposit: number
+          description: string | null
+          duration_min: number
+          id: string
+          image_url: string | null
+          is_active: boolean
+          name: string
+          price: number
+          sort_order: number
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deposit?: number
+          description?: string | null
+          duration_min?: number
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          name: string
+          price?: number
+          sort_order?: number
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deposit?: number
+          description?: string | null
+          duration_min?: number
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          name?: string
+          price?: number
+          sort_order?: number
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_payout_details: {
         Row: {
           bank_account_name: string | null
@@ -1866,6 +2053,7 @@ export type Database = {
           product_limit: number
           rejection_reason: string | null
           slug: string
+          store_type: string
           subscription_expires_at: string | null
           total_sales: number | null
           total_views: number | null
@@ -1897,6 +2085,7 @@ export type Database = {
           product_limit?: number
           rejection_reason?: string | null
           slug: string
+          store_type?: string
           subscription_expires_at?: string | null
           total_sales?: number | null
           total_views?: number | null
@@ -1927,6 +2116,7 @@ export type Database = {
           product_limit?: number
           rejection_reason?: string | null
           slug?: string
+          store_type?: string
           subscription_expires_at?: string | null
           total_sales?: number | null
           total_views?: number | null
@@ -2247,13 +2437,29 @@ export type Database = {
         Args: { _fee: number; _order_id: string }
         Returns: Json
       }
+      booking_position: { Args: { _booking_id: string }; Returns: Json }
       bump_location_usage: { Args: { _id: string }; Returns: undefined }
+      call_next_booking: { Args: { _store_id: string }; Returns: Json }
+      cancel_my_booking: { Args: { _booking_id: string }; Returns: undefined }
       compute_delivery_fee: {
         Args: {
           _delivery_type: string
           _dest_lat: number
           _dest_lng: number
           _store_ids: string[]
+        }
+        Returns: Json
+      }
+      confirm_booking: {
+        Args: { _amount: number; _booking_id: string; _reference: string }
+        Returns: Json
+      }
+      create_booking: {
+        Args: {
+          _date: string
+          _kind: string
+          _service_id: string
+          _slot_start?: string
         }
         Returns: Json
       }
@@ -2376,6 +2582,10 @@ export type Database = {
           subscription_active: boolean
         }[]
       }
+      mark_booking: {
+        Args: { _booking_id: string; _status: string }
+        Returns: undefined
+      }
       mark_direct_payment_received: {
         Args: { _order_id: string }
         Returns: undefined
@@ -2407,6 +2617,7 @@ export type Database = {
         }[]
       }
       pos_sales_summary: { Args: { _store_id: string }; Returns: Json }
+      queue_length: { Args: { _store_id: string }; Returns: number }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -2424,6 +2635,13 @@ export type Database = {
       show_trgm: { Args: { "": string }; Returns: string[] }
       slugify: { Args: { _input: string }; Returns: string }
       store_visible_to_caller: { Args: { _store_id: string }; Returns: boolean }
+      taken_slots: {
+        Args: { _date: string; _store_id: string }
+        Returns: {
+          slot_start: string
+          taken: number
+        }[]
+      }
       update_wallet_balance: {
         Args: {
           _amount: number

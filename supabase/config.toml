@@ -11,6 +11,8 @@ project_id = "cszyyoicfmxhsivmlrpu"
     verify_jwt = false
   [functions.get-recommendations]
     verify_jwt = false
+  [functions.initialize-booking-deposit]
+    verify_jwt = false
   [functions.initialize-delivery-subscription]
     verify_jwt = false
   [functions.initialize-payment]
