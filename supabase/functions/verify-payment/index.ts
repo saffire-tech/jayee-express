@@ -63,8 +63,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Already settled — report the stored outcome without calling Paystack again.
-    if (attempt.status === "success") {
+    // Re-verify rider payments, including old false-success records, so a
+    // missing subscription can be repaired without charging again.
+    if (attempt.status === "success" && attempt.kind !== "rider_subscription") {
       return new Response(JSON.stringify({ verified: true, status: "success", already: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -96,6 +97,9 @@ Deno.serve(async (req) => {
     }
 
     const amountPaid = result.amount ?? Number(attempt.amount);
+    if (attempt.kind === "rider_subscription" && result.raw?.data?.currency !== attempt.currency) {
+      throw new Error("Rider payment currency does not match");
+    }
     const finalized = await finalizeSuccessfulPayment(supabase, attempt, amountPaid);
 
     return new Response(JSON.stringify({

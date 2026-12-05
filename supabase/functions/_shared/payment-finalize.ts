@@ -54,15 +54,21 @@ export async function finalizeSuccessfulPayment(
   }
 
   if (kind === "rider_subscription") {
-    const { data: existing } = await supabase
-      .from("delivery_subscriptions").select("id").eq("payment_reference", reference).limit(1);
-    if (existing && existing.length > 0) {
-      await markAttemptSuccess(supabase, reference);
-      return { finalized: true, already: true, kind };
+    // The subscription and payment outcome commit atomically. Never report a
+    // paid rider as activated if saving their subscription failed.
+    const { data, error } = await supabase.rpc("finalize_rider_subscription", {
+      _reference: reference,
+      _amount: amountPaid,
+    });
+    if (error) {
+      await supabase.from("payment_attempts").update({
+        last_error: error.message,
+        provider_status: "success",
+        verified_at: new Date().toISOString(),
+      }).eq("reference", reference);
+      throw new Error(error.message);
     }
-    await processRiderSubscription(supabase, meta, reference);
-    await markAttemptSuccess(supabase, reference);
-    return { finalized: true, already: false, kind };
+    return { finalized: true, already: Boolean(data?.already), kind, detail: data };
   }
 
   if (kind === "booking_deposit") {
@@ -174,27 +180,3 @@ async function processStoreAdminSubscription(supabase: any, metadata: any, refer
   });
 }
 
-async function processRiderSubscription(supabase: any, metadata: any, reference: string) {
-  const { user_id } = metadata;
-  // Weekly rider subscription; older monthly payloads are still honoured.
-  const weeksInt = Math.max(1, Math.min(12, parseInt(metadata.weeks) || 0));
-  const monthsInt = weeksInt ? 0 : Math.max(1, Math.min(12, parseInt(metadata.months) || 1));
-  const fee = Number(metadata.weekly_fee ?? metadata.monthly_fee ?? 50);
-  const amountPaid = fee * (weeksInt || monthsInt);
-  const { data: latest } = await supabase.from("delivery_subscriptions")
-    .select("expires_at").eq("user_id", user_id).order("expires_at", { ascending: false }).limit(1).maybeSingle();
-  const now = new Date();
-  const baseDate = latest?.expires_at && new Date(latest.expires_at) > now ? new Date(latest.expires_at) : now;
-  const newExpiry = new Date(baseDate);
-  if (weeksInt) newExpiry.setDate(newExpiry.getDate() + 7 * weeksInt);
-  else newExpiry.setMonth(newExpiry.getMonth() + monthsInt);
-  await supabase.from("delivery_subscriptions").insert({
-    user_id, monthly_fee: fee, months: monthsInt, weeks: weeksInt || null, amount_paid: amountPaid,
-    starts_at: baseDate.toISOString(), expires_at: newExpiry.toISOString(),
-    status: "active", payment_reference: reference,
-  });
-  await supabase.from("notifications").insert({
-    user_id, type: "rider_subscription", title: "Rider Subscription Active",
-    body: `Your delivery subscription is active until ${newExpiry.toLocaleDateString()}.`,
-  });
-}

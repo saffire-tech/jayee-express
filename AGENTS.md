@@ -10,6 +10,7 @@
 - Delivery fees are paid in cash to the rider: online checkout charges goods only (`delivery_fee` = 0); `suggested_delivery_fee`/`final_delivery_fee` are informational.
 - Fee formula lives in both `src/lib/deliveryFee.ts` and `public.delivery_fee_for_km`; change both together.
 - `orders.delivery_person_id` is the assigned rider; riders can only read orders assigned to them.
+- Finalize rider payments through the service-role-only `finalize_rider_subscription` RPC after provider verification; it atomically saves access and payment success, serializes renewals, and uses the captured amount rather than today's fee. Why: failed weekly inserts must never appear activated or lose paid access.
 
 # Shop payment choice
 - `stores.online_payment_enabled=false` shops are paid directly by MoMo: create orders only via `create_direct_orders`, reveal the number only via `get_direct_payment_details` (buyer + confirmed), mark paid only via `mark_direct_payment_received` (owner); `initialize-payment` rejects such shops. Why: the payout number must never leak before confirmation and payment state is server-owned.

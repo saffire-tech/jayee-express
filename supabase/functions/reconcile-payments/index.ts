@@ -50,14 +50,13 @@ Deno.serve(async (req) => {
     let query = supabase
       .from("payment_attempts")
       .select("*")
-      .eq("status", "initialized")
       .eq("provider", "paystack");
 
     if (onlyReference) {
       query = query.eq("reference", onlyReference);
     } else {
       const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-      query = query.lt("created_at", cutoff).limit(50);
+      query = query.eq("status", "initialized").lt("created_at", cutoff).limit(50);
     }
 
     const { data: pending, error } = await query;
@@ -69,6 +68,9 @@ Deno.serve(async (req) => {
         const result = await paystackStatus(attempt.reference);
 
         if (result.status === "success") {
+          if (attempt.kind === "rider_subscription" && result.raw?.data?.currency !== attempt.currency) {
+            throw new Error("Rider payment currency does not match");
+          }
           const amountPaid = result.amount ?? Number(attempt.amount);
           const finalized = await finalizeSuccessfulPayment(supabase, attempt, amountPaid);
           results.push({ reference: attempt.reference, action: finalized.already ? "already" : "finalized" });

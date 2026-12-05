@@ -17,11 +17,14 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: attempt } = await supabase.from("payment_attempts").select("*").eq("reference", reference).maybeSingle();
-    if (!attempt || attempt.status === "success") return json({ received: true });
+    if (!attempt || (attempt.status === "success" && attempt.kind !== "rider_subscription")) return json({ received: true });
 
     // Re-check with Paystack rather than trusting the body.
     const result = await paystackStatus(reference);
     if (result.status === "success") {
+      if (attempt.kind === "rider_subscription" && result.raw?.data?.currency !== attempt.currency) {
+        throw new Error("Rider payment currency does not match");
+      }
       await finalizeSuccessfulPayment(supabase, attempt, result.amount ?? Number(attempt.amount));
     } else if (result.status === "failed") {
       await markAttemptFailed(supabase, attempt, "failed", result.message || "Payment failed");
@@ -29,6 +32,6 @@ Deno.serve(async (req) => {
     return json({ received: true, status: result.status });
   } catch (e) {
     console.error("paystack webhook error:", e);
-    return json({ received: true });
+    return json({ error: "Payment activation failed; retry required" }, 500);
   }
 });

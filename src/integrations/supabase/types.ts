@@ -2501,6 +2501,10 @@ export type Database = {
         Args: { _amount: number; _reference: string }
         Returns: Json
       }
+      finalize_rider_subscription: {
+        Args: { _amount: number; _reference: string }
+        Returns: Json
+      }
       get_direct_payment_details: {
         Args: { _order_id: string }
         Returns: {
