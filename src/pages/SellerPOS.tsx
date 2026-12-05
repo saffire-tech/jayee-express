@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,9 @@ import { getCdnImageUrl } from "@/lib/cdn";
 import { computePosTotals, type DiscountMode } from "@/lib/pos";
 import ReceiptDialog from "@/components/pos/ReceiptDialog";
 import { receiptNo, PAYMENT_LABELS, type ReceiptData } from "@/lib/posReceipt";
+import { posInputSchema, posResultSchema, buildPosReceipt, type PosSaleInput, type PosSaleWithItems, type PosResult } from "@/lib/posData";
+import { usePosSummary } from "@/hooks/usePosSummary";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 interface Variant { id: string; color: string | null; size: string | null; material: string | null; stock: number; price: number | null }
 interface PosProduct { id: string; name: string; price: number; stock: number | null; image_url: string | null; images: string[] | null; is_active: boolean; product_variants: Variant[] }
@@ -28,7 +31,10 @@ const SellerPOS = () => {
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
   const tab = params.get("tab") ?? "sell";
-  const setParam = (k: string, v: string) => { const p = new URLSearchParams(params); v ? p.set(k, v) : p.delete(k); setParams(p, { replace: true }); };
+  const page = Math.max(0, Number(params.get("page")) || 0);
+  const setParam = (k: string, v: string) => setParams((previous) => {
+    const p = new URLSearchParams(previous); v ? p.set(k, v) : p.delete(k); return p;
+  }, { replace: true });
 
   const [cart, setCart] = useState<CartLine[]>([]);
   const [pickFor, setPickFor] = useState<PosProduct | null>(null);
@@ -38,43 +44,56 @@ const SellerPOS = () => {
   const [received, setReceived] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const online = useOnlineStatus();
+  const [pendingRetry, setPendingRetry] = useState<PosSaleInput | null>(null);
+  const inFlight = useRef(false);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
   const storeQ = useQuery({
     queryKey: ["pos-store", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("stores").select("id,name,phone,location,user_id").eq("user_id", user!.id).maybeSingle();
+      if (!user) throw new Error("Sign in to continue");
+      const { data, error } = await supabase.from("stores").select("id,name,phone,location,user_id,logo_url").eq("user_id", user.id).maybeSingle();
       if (error) throw error;
       return data;
     },
   });
   const store = storeQ.data;
 
+  const summary = usePosSummary(store?.id);
   const productsQ = useQuery({
-    queryKey: ["pos-products", store?.id],
-    enabled: !!store,
-    refetchInterval: 20000,
+    queryKey: ["pos-products", store?.id], enabled: !!store,
+    refetchInterval: 60000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("products")
-        .select("id,name,price,stock,image_url,images,is_active,product_variants(id,color,size,material,stock,price)")
-        .eq("store_id", store!.id).eq("is_active", true).order("name");
+      if (!store) throw new Error("Store is required");
+      const all: PosProduct[] = [];
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await supabase.from("products")
+          .select("id,name,price,stock,image_url,images,is_active,product_variants(id,color,size,material,stock,price)")
+          .eq("store_id", store.id).eq("is_active", true).order("name").order("id").range(offset, offset + 499);
+        if (error) throw error;
+        all.push(...(data ?? []));
+        if ((data?.length ?? 0) < 500) return all;
+      }
+    },
+  });
+  const salesQ = useQuery({
+    queryKey: ["pos-sales", store?.id, page], enabled: !!store && tab === "history",
+    queryFn: async () => {
+      if (!store) throw new Error("Store is required");
+      const { data, error, count } = await supabase.from("pos_sales")
+        .select("*, pos_sale_items(*)", { count: "exact" }).eq("store_id", store.id)
+        .order("created_at", { ascending: false }).order("id").range(page * 50, page * 50 + 49);
       if (error) throw error;
-      return (data ?? []) as unknown as PosProduct[];
+      return { sales: (data ?? []) as PosSaleWithItems[], count: count ?? 0 };
     },
   });
 
-  const salesQ = useQuery({
-    queryKey: ["pos-sales", store?.id],
-    enabled: !!store,
-    queryFn: async () => {
-      const { data, error } = await (supabase as any).from("pos_sales")
-        .select("*, pos_sale_items(*)").eq("store_id", store!.id).order("created_at", { ascending: false }).limit(200);
-      if (error) throw error;
-      return data as any[];
-    },
-  });
+  useEffect(() => {
+    // Never carry a previous owner's cart or customer details across accounts.
+    setCart([]); setPendingRetry(null); setReceipt(null); setCustomerName(""); setCustomerPhone("");
+  }, [user?.id]);
 
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
@@ -83,15 +102,17 @@ const SellerPOS = () => {
 
   const totals = computePosTotals(cart, parseFloat(discount) || 0, discountMode, payment === "cash" ? parseFloat(received) || 0 : undefined);
 
-  const stockOf = (p: PosProduct) => p.product_variants?.length ? p.product_variants.reduce((s, v) => s + (v.stock || 0), 0) : p.stock;
+  const stockOf = (p: PosProduct) => p.product_variants?.length
+    ? Math.min(p.stock ?? Infinity, p.product_variants.reduce((s, v) => s + (v.stock || 0), 0)) : p.stock;
 
   const addLine = (product: PosProduct, variant?: Variant) => {
     const key = variant ? `${product.id}:${variant.id}` : product.id;
-    const available = variant ? variant.stock ?? 0 : product.stock ?? Infinity;
+    const available = Math.min(product.stock ?? Infinity, variant?.stock ?? Infinity);
     setCart((c) => {
       const ex = c.find((l) => l.key === key);
       const inCart = ex?.quantity ?? 0;
-      if (inCart + 1 > available) { toast.error(`Only ${available} in stock`); return c; }
+      const productCount = c.filter((l) => l.product.id === product.id).reduce((n, l) => n + l.quantity, 0);
+      if (productCount + 1 > (product.stock ?? Infinity) || inCart + 1 > available) { toast.error(`Only ${available} in stock`); return c; }
       if (ex) return c.map((l) => (l.key === key ? { ...l, quantity: l.quantity + 1 } : l));
       return [...c, { key, product, variant, quantity: 1, unitPrice: Number(variant?.price ?? product.price), available }];
     });
@@ -100,62 +121,76 @@ const SellerPOS = () => {
   const changeQty = (key: string, d: number) => setCart((c) => c.flatMap((l) => {
     if (l.key !== key) return [l];
     const q = l.quantity + d;
-    if (q > l.available) { toast.error(`Only ${l.available} in stock`); return [l]; }
+    const fresh = productsQ.data?.find((p) => p.id === l.product.id);
+    const vstock = fresh?.product_variants.find((v) => v.id === l.variant?.id)?.stock ?? l.available;
+    const available = Math.min(fresh?.stock ?? l.available, vstock);
+    const productCount = c.filter((x) => x.product.id === l.product.id).reduce((n, x) => n + x.quantity, 0) + d;
+    if (q > available || productCount > (fresh?.stock ?? Infinity)) { toast.error(`Only ${l.available} in stock`); return [l]; }
     return q < 1 ? [] : [{ ...l, quantity: q }];
   }));
 
-  const toReceipt = (sale: any): ReceiptData => ({
-    storeName: store!.name, storePhone: store!.phone, storeLocation: store!.location,
-    receiptNumber: sale.receipt_number, createdAt: sale.created_at,
-    items: (sale.pos_sale_items ?? []).map((i: any) => ({ ...i, unit_price: Number(i.unit_price), line_total: Number(i.line_total) })),
-    subtotal: Number(sale.subtotal), discount: Number(sale.discount), total: Number(sale.total),
-    paymentMethod: sale.payment_method, amountReceived: sale.amount_received != null ? Number(sale.amount_received) : null,
-    changeDue: Number(sale.change_due), customerName: sale.customer_name, customerPhone: sale.customer_phone,
+  const saleMutation = useMutation({
+    mutationFn: async (input: PosSaleInput) => {
+      const { data, error } = await supabase.rpc("create_pos_sale", input);
+      if (error) {
+        // Database rejection means the transaction rolled back. Network errors may
+        // have committed, so keep this request unchanged for an idempotent retry.
+        if (error.code && error.code !== "" && !error.message.includes("Failed to fetch")) setPendingRetry(null);
+        throw error;
+      }
+      return posResultSchema.parse(data) as PosResult;
+    },
+    onSuccess: (result) => {
+      if (!store) return;
+      setReceipt(buildPosReceipt(store, result.sale, result.items));
+      setCart([]); setDiscount(""); setReceived(""); setCustomerName(""); setCustomerPhone(""); setPendingRetry(null);
+      toast.success(`Sale ${receiptNo(result.sale.receipt_number)} completed`);
+      const low = cart.filter((l) => Number.isFinite(l.available) && l.available - l.quantity <= 5);
+      if (low.length) toast.warning(`Low stock: ${low.map((l) => `${l.product.name} (${Math.max(l.available - l.quantity, 0)} left)`).join(", ")}`);
+      void qc.invalidateQueries({ queryKey: ["pos-products"] });
+      void qc.invalidateQueries({ queryKey: ["pos-sales"] });
+      void qc.invalidateQueries({ queryKey: ["pos-sales-summary"] });
+      window.dispatchEvent(new Event("inventory-updated"));
+    },
+    onError: (error) => {
+      toast.error(error.message || "Sale could not be confirmed. Retry to check the same sale.");
+      void qc.invalidateQueries({ queryKey: ["pos-products"] });
+    },
   });
-
+  const submitting = saleMutation.isPending;
+  const frozen = submitting || !!pendingRetry;
   const completeSale = async () => {
-    if (!store || !cart.length) return;
-    if (payment === "cash" && totals.shortBy > 0) { toast.error(`Cash received is ₵${totals.shortBy.toFixed(2)} short`); return; }
-    setSubmitting(true);
-    try {
-      const { data, error } = await (supabase as any).rpc("create_pos_sale", {
-        _store_id: store.id,
-        _items: cart.map((l) => ({ product_id: l.product.id, variant_id: l.variant?.id ?? null, quantity: l.quantity })),
-        _discount: totals.discount,
-        _payment_method: payment,
-        _amount_received: payment === "cash" ? parseFloat(received) || 0 : totals.total,
-        _customer_name: customerName,
-        _customer_phone: customerPhone,
-      });
-      if (error) throw error;
-      const { data: sale } = await (supabase as any).from("pos_sales").select("*, pos_sale_items(*)").eq("id", data.sale_id).single();
-      setReceipt(toReceipt(sale));
-      setCart([]); setDiscount(""); setReceived(""); setCustomerName(""); setCustomerPhone("");
-      toast.success(`Sale ${receiptNo(data.receipt_number)} completed`);
-      qc.invalidateQueries({ queryKey: ["pos-products"] });
-      qc.invalidateQueries({ queryKey: ["pos-sales"] });
-      qc.invalidateQueries({ queryKey: ["pos-sales-summary"] });
-    } catch (e: any) {
-      toast.error(e?.message || "Sale failed");
-      qc.invalidateQueries({ queryKey: ["pos-products"] });
-    } finally { setSubmitting(false); }
+    if (!store || !cart.length || inFlight.current || !online) return;
+    if (!pendingRetry && payment === "cash" && totals.shortBy > 0) { toast.error(`Cash received is ₵${totals.shortBy.toFixed(2)} short`); return; }
+    const input = posInputSchema.safeParse(pendingRetry ?? {
+      _store_id: store.id, _request_id: crypto.randomUUID(),
+      _items: cart.map((l) => ({ product_id: l.product.id, variant_id: l.variant?.id ?? null, quantity: l.quantity })),
+      _discount: Number(discount) || 0, _discount_mode: discountMode, _payment_method: payment,
+      _amount_received: payment === "cash" ? Number(received) || 0 : totals.total,
+      _customer_name: customerName, _customer_phone: customerPhone,
+    });
+    if (!input.success) { toast.error(input.error.issues[0]?.message ?? "Check sale details"); return; }
+    inFlight.current = true;
+    setPendingRetry(input.data as PosSaleInput);
+    try { await saleMutation.mutateAsync(input.data as PosSaleInput); } catch { /* mutation reports the error */ }
+    finally { inFlight.current = false; }
   };
 
   if (authLoading || (user && storeQ.isLoading)) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!user) return <Navigate to="/auth?next=/seller/pos" replace />;
-  if (!store) return (
+  if (storeQ.isError) return <div className="min-h-screen flex flex-col items-center justify-center gap-4"><p>Could not load your store.</p><Button onClick={() => storeQ.refetch()}>Try again</Button></div>;
+  if (!store || store.user_id !== user.id) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
       <p className="text-lg font-semibold">The POS is only available to shop owners.</p>
       <Button asChild><Link to="/seller">Go to My Store</Link></Button>
     </div>
   );
 
-  const today = new Date().toDateString();
-  const todaySales = (salesQ.data ?? []).filter((s) => new Date(s.created_at).toDateString() === today);
-  const todayTotal = todaySales.reduce((s, x) => s + Number(x.total), 0);
+  const todayTotal = summary.data?.today_revenue ?? 0;
+  const todaySales = summary.data?.today_sales ?? 0;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-24 md:pb-6">
       <header className="sticky top-0 z-30 bg-card border-b border-border">
         <div className="container mx-auto px-4 h-14 flex items-center gap-3">
           <Button variant="ghost" size="icon" asChild><Link to="/seller" aria-label="Back to My Store"><ArrowLeft className="h-5 w-5" /></Link></Button>
@@ -171,6 +206,9 @@ const SellerPOS = () => {
       </header>
 
       <div className="container mx-auto px-4 py-4">
+        {!online && <p className="mb-4 text-sm text-destructive" role="alert">Connect to the internet to complete a sale.</p>}
+        {!!pendingRetry && !submitting && <p className="mb-4 text-sm text-destructive" role="alert">Sale not yet confirmed. Retry the same sale before starting another.</p>}
+        {summary.isError && <p className="mb-3 text-sm text-destructive">Sales totals are unavailable. <Button variant="link" size="sm" onClick={() => summary.refetch()}>Retry</Button></p>}
         <Tabs value={tab} onValueChange={(v) => setParam("tab", v === "sell" ? "" : v)}>
           <TabsList className="mb-4">
             <TabsTrigger value="sell">Sell</TabsTrigger>
@@ -184,7 +222,7 @@ const SellerPOS = () => {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input aria-label="Search products" placeholder="Search products…" value={search} onChange={(e) => setParam("q", e.target.value)} className="pl-9" />
                 </div>
-                {productsQ.isLoading ? <Loader2 className="h-6 w-6 animate-spin mx-auto mt-10 text-primary" /> : filtered.length === 0 ? (
+                {productsQ.isError ? <div role="alert" className="py-8 text-center"><p>Could not load products.</p><Button variant="outline" onClick={() => productsQ.refetch()}>Try again</Button></div> : productsQ.isLoading ? <Loader2 className="h-6 w-6 animate-spin mx-auto mt-10 text-primary" /> : filtered.length === 0 ? (
                   <div className="text-center text-muted-foreground py-16"><Package className="h-10 w-10 mx-auto mb-2" />No products found</div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -192,9 +230,9 @@ const SellerPOS = () => {
                       const stock = stockOf(p);
                       const out = stock !== null && stock <= 0;
                       return (
-                        <button key={p.id} disabled={out} onClick={() => onProduct(p)}
-                          className="text-left bg-card border border-border rounded-xl overflow-hidden hover:border-primary transition disabled:opacity-50 disabled:cursor-not-allowed">
-                          <div className="aspect-square bg-muted">
+                        <Button variant="ghost" key={p.id} disabled={out || frozen} onClick={() => onProduct(p)}
+                          className="h-auto w-full flex-col gap-0 p-0 text-left items-stretch whitespace-normal bg-card border border-border rounded-lg overflow-hidden hover:border-primary disabled:opacity-50">
+                          <div className="aspect-square w-full bg-muted">
                             <img src={getCdnImageUrl(p.images?.[0] || p.image_url)} alt={p.name} loading="lazy" className="w-full h-full object-contain" />
                           </div>
                           <div className="p-2">
@@ -206,14 +244,15 @@ const SellerPOS = () => {
                               </Badge>
                             </div>
                           </div>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
                 )}
               </section>
 
-              <aside className="bg-card border border-border rounded-xl p-4 h-fit lg:sticky lg:top-20 space-y-4">
+              <aside className="border-l border-border lg:pl-4 h-fit lg:sticky lg:top-20">
+              <fieldset disabled={frozen} className="space-y-4 min-w-0">
                 <h2 className="font-semibold flex items-center gap-2"><ShoppingCart className="h-4 w-4" />Current sale</h2>
                 {cart.length === 0 ? <p className="text-sm text-muted-foreground">Tap a product to add it.</p> : (
                   <ul className="space-y-2 max-h-72 overflow-y-auto">
@@ -224,10 +263,10 @@ const SellerPOS = () => {
                           {l.variant && <p className="text-xs text-muted-foreground truncate">{variantLabel(l.variant)}</p>}
                           <p className="text-xs">₵{l.unitPrice.toFixed(2)} × {l.quantity} = <b>₵{(l.unitPrice * l.quantity).toFixed(2)}</b></p>
                         </div>
-                        <Button size="icon" variant="outline" className="h-7 w-7" aria-label="Decrease" onClick={() => changeQty(l.key, -1)}><Minus className="h-3 w-3" /></Button>
+                        <Button size="icon" variant="outline" className="h-7 w-7" aria-label="Decrease" disabled={frozen} onClick={() => changeQty(l.key, -1)}><Minus className="h-3 w-3" /></Button>
                         <span className="w-6 text-center text-sm">{l.quantity}</span>
-                        <Button size="icon" variant="outline" className="h-7 w-7" aria-label="Increase" onClick={() => changeQty(l.key, 1)}><Plus className="h-3 w-3" /></Button>
-                        <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Remove" onClick={() => changeQty(l.key, -l.quantity)}><Trash2 className="h-3 w-3" /></Button>
+                        <Button size="icon" variant="outline" className="h-7 w-7" aria-label="Increase" disabled={frozen} onClick={() => changeQty(l.key, 1)}><Plus className="h-3 w-3" /></Button>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Remove" disabled={frozen} onClick={() => changeQty(l.key, -l.quantity)}><Trash2 className="h-3 w-3" /></Button>
                       </li>
                     ))}
                   </ul>
@@ -236,10 +275,10 @@ const SellerPOS = () => {
                 <div className="space-y-1">
                   <Label htmlFor="pos-discount">Discount</Label>
                   <div className="flex gap-2">
-                    <Input id="pos-discount" type="number" min="0" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0" />
+                    <Input id="pos-discount" type="number" step="0.01" min="0" max={discountMode === "percent" ? 100 : undefined} inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0" />
                     <div className="flex rounded-md border border-border overflow-hidden">
                       {(["amount", "percent"] as const).map((m) => (
-                        <button key={m} onClick={() => setDiscountMode(m)} className={`px-3 text-sm ${discountMode === m ? "bg-primary text-primary-foreground" : ""}`}>{m === "amount" ? "₵" : "%"}</button>
+                        <Button key={m} size="sm" variant={discountMode === m ? "default" : "ghost"} aria-pressed={discountMode === m} onClick={() => setDiscountMode(m)}>{m === "amount" ? "₵" : "%"}</Button>
                       ))}
                     </div>
                   </div>
@@ -247,9 +286,9 @@ const SellerPOS = () => {
 
                 <div className="space-y-1">
                   <Label>Payment method</Label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-1">
                     {(["cash", "momo", "card"] as const).map((m) => (
-                      <Button key={m} type="button" size="sm" variant={payment === m ? "default" : "outline"} onClick={() => setPayment(m)}>{PAYMENT_LABELS[m]}</Button>
+                      <Button key={m} type="button" size="sm" className="px-1" aria-pressed={payment === m} variant={payment === m ? "default" : "outline"} onClick={() => setPayment(m)}>{PAYMENT_LABELS[m]}</Button>
                     ))}
                   </div>
                 </div>
@@ -257,13 +296,13 @@ const SellerPOS = () => {
                 {payment === "cash" && (
                   <div className="space-y-1">
                     <Label htmlFor="pos-received">Cash received (₵)</Label>
-                    <Input id="pos-received" type="number" min="0" inputMode="decimal" value={received} onChange={(e) => setReceived(e.target.value)} placeholder={totals.total.toFixed(2)} />
+                    <Input id="pos-received" type="number" step="0.01" min="0" inputMode="decimal" value={received} onChange={(e) => setReceived(e.target.value)} placeholder={totals.total.toFixed(2)} />
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-2">
-                  <Input aria-label="Customer name" placeholder="Customer name (optional)" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-                  <Input aria-label="Customer phone" placeholder="Phone (optional)" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+                  <Input maxLength={100} aria-label="Customer name" placeholder="Customer name (optional)" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+                  <Input maxLength={30} aria-label="Customer phone" placeholder="Phone (optional)" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
                 </div>
 
                 <div className="border-t border-border pt-3 space-y-1 text-sm">
@@ -275,8 +314,9 @@ const SellerPOS = () => {
                     : <div className="flex justify-between text-primary font-semibold"><span>Change</span><span>₵{totals.change.toFixed(2)}</span></div>)}
                 </div>
 
-                <Button className="w-full" size="lg" disabled={!cart.length || submitting || (payment === "cash" && received !== "" && totals.shortBy > 0)} onClick={completeSale}>
-                  {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ReceiptIcon className="h-4 w-4 mr-2" />}Complete sale
+              </fieldset>
+                <Button className="w-full mt-4" size="lg" disabled={!cart.length || submitting || !online || (!pendingRetry && payment === "cash" && (received === "" || totals.shortBy > 0))} onClick={completeSale}>
+                  {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ReceiptIcon className="h-4 w-4 mr-2" />}{pendingRetry && !submitting ? "Retry sale" : "Complete sale"}
                 </Button>
               </aside>
             </div>
@@ -284,26 +324,31 @@ const SellerPOS = () => {
 
           <TabsContent value="history">
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
-              <div className="bg-card border border-border rounded-xl p-4"><p className="text-xs text-muted-foreground">Sales today</p><p className="text-xl font-bold">{todaySales.length}</p></div>
-              <div className="bg-card border border-border rounded-xl p-4"><p className="text-xs text-muted-foreground">Revenue today</p><p className="text-xl font-bold">₵{todayTotal.toFixed(2)}</p></div>
+              <div className="bg-card border border-border rounded-lg p-4"><p className="text-xs text-muted-foreground">Sales today</p><p className="text-xl font-bold">{todaySales}</p></div>
+              <div className="bg-card border border-border rounded-lg p-4"><p className="text-xs text-muted-foreground">Revenue today</p><p className="text-xl font-bold">₵{todayTotal.toFixed(2)}</p></div>
             </div>
-            {salesQ.isLoading ? <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" /> : (salesQ.data ?? []).length === 0 ? (
+            {salesQ.isError ? <div role="alert"><p>Could not load sales history.</p><Button onClick={() => salesQ.refetch()}>Try again</Button></div> : salesQ.isLoading ? <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" /> : (salesQ.data?.sales ?? []).length === 0 ? (
               <p className="text-muted-foreground text-center py-10">No in-store sales yet.</p>
             ) : (
-              <ul className="divide-y divide-border bg-card border border-border rounded-xl">
-                {(salesQ.data ?? []).map((s) => (
+              <ul className="divide-y divide-border bg-card border border-border rounded-lg">
+                {(salesQ.data?.sales ?? []).map((s) => (
                   <li key={s.id}>
-                    <button className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/50" onClick={() => setReceipt(toReceipt(s))}>
+                    <Button variant="ghost" className="w-full h-auto rounded-none flex items-center gap-3 p-3 text-left whitespace-normal hover:bg-muted/50" onClick={() => setReceipt(buildPosReceipt(store, s, s.pos_sale_items))}>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium">{receiptNo(s.receipt_number)} {s.customer_name && <span className="text-muted-foreground font-normal">· {s.customer_name}</span>}</p>
                         <p className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString()} · {s.pos_sale_items?.length ?? 0} item(s) · {PAYMENT_LABELS[s.payment_method]}</p>
                       </div>
                       <span className="font-bold">₵{Number(s.total).toFixed(2)}</span>
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
             )}
+            {(salesQ.data?.count ?? 0) > 50 && <div className="flex justify-between items-center mt-4">
+              <Button variant="outline" disabled={page === 0} onClick={() => setParam("page", String(page - 1))}>Previous</Button>
+              <span className="text-sm">Page {page + 1}</span>
+              <Button variant="outline" disabled={(page + 1) * 50 >= (salesQ.data?.count ?? 0)} onClick={() => setParam("page", String(page + 1))}>Next</Button>
+            </div>}
           </TabsContent>
         </Tabs>
       </div>
@@ -313,7 +358,7 @@ const SellerPOS = () => {
           <DialogHeader><DialogTitle>Choose variant — {pickFor?.name}</DialogTitle></DialogHeader>
           <div className="grid gap-2">
             {pickFor?.product_variants.map((v) => (
-              <Button key={v.id} variant="outline" disabled={(v.stock ?? 0) <= 0} className="justify-between"
+              <Button key={v.id} variant="outline" disabled={(v.stock ?? 0) <= 0 || frozen} className="justify-between h-auto py-3 whitespace-normal text-left gap-2"
                 onClick={() => { addLine(pickFor, v); setPickFor(null); }}>
                 <span>{variantLabel(v) || "Default"}</span>
                 <span className="text-xs text-muted-foreground">₵{Number(v.price ?? pickFor.price).toFixed(2)} · {v.stock ?? 0} left</span>

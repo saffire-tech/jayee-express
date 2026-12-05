@@ -2,7 +2,7 @@ import { jsPDF } from "jspdf";
 
 export interface ReceiptItem { name: string; color?: string | null; size?: string | null; material?: string | null; unit_price: number; quantity: number; line_total: number }
 export interface ReceiptData {
-  storeName: string; storePhone?: string | null; storeLocation?: string | null;
+  storeName: string; storeLogo?: string | null; storePhone?: string | null; storeLocation?: string | null;
   receiptNumber: number; createdAt: string; items: ReceiptItem[];
   subtotal: number; discount: number; total: number; paymentMethod: string;
   amountReceived?: number | null; changeDue: number; customerName?: string | null; customerPhone?: string | null;
@@ -32,31 +32,50 @@ export function receiptText(r: ReceiptData) {
   return lines.filter((l, idx, a) => l !== "" || a[idx - 1] !== "").join("\n");
 }
 
-export function receiptPdf(r: ReceiptData): jsPDF {
-  const height = 120 + r.items.length * 10;
-  const doc = new jsPDF({ unit: "mm", format: [80, height] });
+export function receiptPdf(r: ReceiptData, logo?: string): jsPDF {
+  const doc = new jsPDF({ unit: "mm", format: [80, 297] });
   let y = 10;
-  const center = (t: string, size = 9, bold = false) => { doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size); doc.text(t, 40, y, { align: "center" }); y += size * 0.5 + 1.5; };
-  const row = (l: string, rgt: string, bold = false) => { doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(9); doc.text(l, 5, y); doc.text(rgt, 75, y, { align: "right" }); y += 5; };
-  const rule = () => { doc.setLineDashPattern([1, 1], 0); doc.line(5, y - 2, 75, y - 2); y += 2; };
+  const ensureSpace = (height: number) => {
+    if (y + height > 285) { doc.addPage([80, 297]); y = 10; }
+  };
+  const center = (text: string, size = 9, bold = false) => {
+    doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size);
+    const lines: string[] = doc.splitTextToSize(text, 70);
+    for (const line of lines) { ensureSpace(6); doc.text(line, 40, y, { align: "center" }); y += 5; }
+    y += 1;
+  };
+  const row = (left: string, right: string, bold = false) => {
+    ensureSpace(6); doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(9);
+    doc.text(left, 5, y); doc.text(right, 75, y, { align: "right" }); y += 5;
+  };
+  const rule = () => { ensureSpace(4); doc.setLineDashPattern([1, 1], 0); doc.line(5, y - 2, 75, y - 2); y += 2; };
+  if (logo) { try { doc.addImage(logo, "PNG", 30, y, 20, 20); y += 24; } catch { /* Text branding is always available. */ } }
   center(r.storeName, 13, true);
   if (r.storeLocation) center(r.storeLocation, 8);
   if (r.storePhone) center(`Tel: ${r.storePhone}`, 8);
   y += 2;
   center(`Receipt ${receiptNo(r.receiptNumber)}`, 9, true);
   center(new Date(r.createdAt).toLocaleString(), 8);
-  if (r.customerName) center(`Customer: ${r.customerName}${r.customerPhone ? ` (${r.customerPhone})` : ""}`, 8);
+  if (r.customerName) center(`Customer: ${r.customerName}`, 8);
+  if (r.customerPhone) center(r.customerPhone, 8);
   y += 2; rule();
   r.items.forEach((i) => {
-    const name = doc.splitTextToSize(`${i.quantity} x ${i.name}`, 48);
     doc.setFont("helvetica", "normal"); doc.setFontSize(9);
-    doc.text(name, 5, y); doc.text(c(i.line_total), 75, y, { align: "right" });
-    y += name.length * 4;
-    const v = variantText(i);
-    if (v) { doc.setFontSize(7); doc.text(v, 7, y); y += 4; }
+    const names: string[] = doc.splitTextToSize(`${i.quantity} x ${i.name}`, 46);
+    names.forEach((line, index) => {
+      ensureSpace(6); doc.setFontSize(9); doc.text(line, 5, y);
+      if (index === 0) { doc.setFontSize(7); doc.text(c(i.line_total), 75, y, { align: "right" }); }
+      y += 5;
+    });
+    const variant = variantText(i);
+    if (variant) {
+      doc.setFontSize(7);
+      const lines: string[] = doc.splitTextToSize(variant, 65);
+      lines.forEach((line) => { ensureSpace(5); doc.text(line, 7, y); y += 4; });
+    }
     y += 1;
   });
-  rule();
+  ensureSpace(45); rule();
   row("Subtotal", c(r.subtotal));
   if (r.discount > 0) row("Discount", `-${c(r.discount)}`);
   row("TOTAL", c(r.total), true);

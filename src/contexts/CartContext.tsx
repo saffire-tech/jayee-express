@@ -128,6 +128,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [user]);
 
+  useEffect(() => {
+    if (!user) return;
+    const refresh = () => { void fetchCart(); };
+    window.addEventListener('inventory-updated', refresh);
+    return () => window.removeEventListener('inventory-updated', refresh);
+  }, [user?.id]);
+
   const addToCartWithMeta = async (
     productId: string, 
     quantity = 1, 

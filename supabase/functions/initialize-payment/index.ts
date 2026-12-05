@@ -1,10 +1,19 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { paystackInitialize, newReference } from '../_shared/paystack.ts';
+import { assertRequestedStock } from '../_shared/inventory.ts';
+import { z } from 'npm:zod@3';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const requestSchema = z.object({
+  items: z.array(z.object({ product_id: z.string().uuid(), variant_id: z.string().uuid().nullable().optional(), quantity: z.coerce.number().int().min(1).max(100000) })).min(1).max(200),
+  deliveryData: z.object({
+    deliveryType: z.enum(['pickup','delivery']).optional(),
+    deliveryLatitude: z.number().min(-90).max(90).nullable().optional(),
+    deliveryLongitude: z.number().min(-180).max(180).nullable().optional(),
+    deliveryAddress: z.string().max(1000).nullable().optional(),
+    deliveryLandmark: z.string().max(1000).nullable().optional(),
+  }).optional(),
+});
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -17,9 +26,13 @@ Deno.serve(async (req) => {
       throw new Error('No authorization header');
     }
 
+    const url = Deno.env.get('SUPABASE_URL');
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!url || !anonKey || !serviceKey) throw new Error('Payment configuration is unavailable');
     const supabaseAuth = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
+      url,
+      anonKey,
       {
         global: {
           headers: { Authorization: authHeader },
@@ -32,12 +45,11 @@ Deno.serve(async (req) => {
       throw new Error('Unauthorized');
     }
 
-    const admin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    );
+    const admin = createClient(url, serviceKey);
 
-    const { items, deliveryData } = await req.json();
+    const parsed = requestSchema.safeParse(await req.json());
+    if (!parsed.success) return new Response(JSON.stringify({ error: 'Invalid checkout details', fields: parsed.error.flatten() }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    const { items, deliveryData } = parsed.data;
 
     if (!Array.isArray(items) || items.length === 0) {
       throw new Error('No items provided');
@@ -47,12 +59,12 @@ Deno.serve(async (req) => {
 
     const { data: products, error: prodErr } = await admin
       .from('products')
-      .select('id, price, name, store_id, is_active')
+      .select('id, price, name, store_id, is_active, stock')
       .in('id', productIds);
 
     if (prodErr) throw prodErr;
 
-    const priceMap: Record<string, { price: number; name: string; store_id: string; is_active: boolean }> = {};
+    const priceMap: Record<string, { price: number; name: string; store_id: string; is_active: boolean; stock: number | null }> = {};
     for (const p of products || []) {
       priceMap[p.id] = p as any;
     }
@@ -116,6 +128,8 @@ Deno.serve(async (req) => {
 
       resolvedVariant[idx] = chosen;
     });
+
+    assertRequestedStock(items, products || [], allVariants || []);
 
     const subtotal = items.reduce(
       (sum: number, item: any) =>

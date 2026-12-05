@@ -146,9 +146,9 @@ const SellerDashboard = () => {
             <p className="text-muted-foreground">Manage your store, products, and orders</p>
           </div>
           <div className="flex gap-2 flex-wrap">
-            <Button onClick={() => navigate("/seller/pos")} className="gap-2">
+            {user?.id === store.user_id && <Button onClick={() => navigate("/seller/pos")} className="gap-2">
               <Calculator className="h-4 w-4" /> Open POS
-            </Button>
+            </Button>}
             <ShareButton
               url={`/store/${(store as any).slug || store.id}`}
               title={store.name}

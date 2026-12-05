@@ -153,6 +153,13 @@ const ProductDetail = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+  useEffect(() => {
+    if (!id) return;
+    const refresh = () => { void fetchProduct(); void fetchVariants(); };
+    window.addEventListener('inventory-updated', refresh);
+    return () => window.removeEventListener('inventory-updated', refresh);
+  }, [id]);
+
   const fetchProduct = async () => {
     const { data, error } = await supabase
       .from('products')

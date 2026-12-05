@@ -69,6 +69,18 @@ const StorePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
+  useEffect(() => {
+    if (!store?.id) return;
+    const refresh = async () => {
+      const { data } = await supabase.from('products')
+        .select('id, name, description, price, image_url, category, is_service, stock')
+        .eq('store_id', store.id).eq('is_active', true).order('created_at', { ascending: false });
+      if (data) setProducts(data);
+    };
+    window.addEventListener('inventory-updated', refresh);
+    return () => window.removeEventListener('inventory-updated', refresh);
+  }, [store?.id]);
+
   const fetchStoreData = async () => {
     if (!slug) return;
     setLoading(true);

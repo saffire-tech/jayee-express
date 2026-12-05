@@ -2,6 +2,8 @@ import { Eye, DollarSign, ShoppingBag, TrendingUp } from "lucide-react";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import type { Store, Product, Order } from "@/hooks/useStore";
 
+import { usePosSummary } from "@/hooks/usePosSummary";
+
 interface AnalyticsProps {
   store: Store;
   products: Product[];
@@ -10,10 +12,12 @@ interface AnalyticsProps {
 
 const Analytics = ({ store, products, orders }: AnalyticsProps) => {
   const totalViews = store.total_views + products.reduce((sum, p) => sum + p.views, 0);
-  const totalSales = orders.filter(o => o.status === "completed").length;
-  const totalRevenue = orders
+  const pos = usePosSummary(store.id);
+  const totalSales = (pos.data?.sales ?? 0) + orders.filter(o => o.status === "completed").length;
+  const onlineRevenue = orders
     .filter(o => o.status === "completed")
     .reduce((sum, o) => sum + o.total_amount, 0);
+  const totalRevenue = onlineRevenue + (pos.data?.revenue ?? 0);
   const pendingOrders = orders.filter(o => o.status === "pending").length;
 
   const stats = [
@@ -21,14 +25,14 @@ const Analytics = ({ store, products, orders }: AnalyticsProps) => {
       label: "Total Views",
       value: totalViews,
       icon: Eye,
-      color: "bg-blue-100 text-blue-600",
+      color: "bg-muted text-muted-foreground",
       isCurrency: false,
     },
     {
       label: "Completed Sales",
       value: totalSales,
       icon: ShoppingBag,
-      color: "bg-green-100 text-green-600",
+      color: "bg-accent text-accent-foreground",
       isCurrency: false,
     },
     {
@@ -42,12 +46,13 @@ const Analytics = ({ store, products, orders }: AnalyticsProps) => {
       label: "Pending Orders",
       value: pendingOrders,
       icon: TrendingUp,
-      color: "bg-yellow-100 text-yellow-600",
+      color: "bg-secondary text-secondary-foreground",
       isCurrency: false,
     },
   ];
 
   return (
+    <div>
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {stats.map((stat) => (
         <div
@@ -68,6 +73,11 @@ const Analytics = ({ store, products, orders }: AnalyticsProps) => {
           <p className="text-sm text-muted-foreground">{stat.label}</p>
         </div>
       ))}
+    </div>
+    <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+      <span>Online revenue: <b className="text-foreground">₵{onlineRevenue.toFixed(2)}</b></span>
+      <span>In-store revenue: <b className="text-foreground">{pos.isLoading ? "…" : pos.isError ? "Unavailable" : `₵${(pos.data?.revenue ?? 0).toFixed(2)}`}</b></span>
+    </div>
     </div>
   );
 };

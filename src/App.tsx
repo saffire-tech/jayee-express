@@ -15,6 +15,7 @@ import { AdminRoute } from "@/components/admin/AdminRoute";
 import { PWABadgeManager } from "@/components/PWABadgeManager";
 import { PushNotificationManager } from "@/components/PushNotificationManager";
 import SplashScreen from "@/components/SplashScreen";
+import InventorySync from "@/components/InventorySync";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Loader2 } from "lucide-react";
 
@@ -124,6 +125,7 @@ const App = () => {
           <Sonner />
           <BrowserRouter>
             <AuthProvider>
+              <InventorySync />
               <PWABadgeManager />
               <PushNotificationManager />
               <RequireCity />
