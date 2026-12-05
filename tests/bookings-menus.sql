@@ -1,3 +1,4 @@
+DO $g$ BEGIN IF NOT has_function_privilege('authenticated','public.store_visible_to_caller(uuid)','EXECUTE') OR NOT has_function_privilege('anon','public.store_visible_to_caller(uuid)','EXECUTE') THEN RAISE EXCEPTION 'store_visible_to_caller must be executable by anon and authenticated (used by RLS on services/service_settings)'; END IF; END $g$;
 -- Run through the Supabase migration tool. All fixture writes are rolled back.
 DO $tests$
 DECLARE _store uuid; _owner uuid; _cust uuid; _p uuid; _svc uuid; _res jsonb; _b uuid; _rejected bool; _w0 numeric; _w1 numeric; _today int := extract(isodow from current_date)::int;

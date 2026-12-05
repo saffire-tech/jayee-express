@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.store_visible_to_caller(uuid) TO anon, authenticated, service_role;

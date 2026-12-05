@@ -189,13 +189,13 @@ const ServicesManager = ({ storeId }: { storeId: string }) => {
       sort_order: services?.length || 0,
     });
     setSaving(false);
-    if (error) return toast.error("Couldn't add the service");
+    if (error) { console.error(error); return toast.error(`Couldn't add the service: ${error.message}`); }
     setForm(emptyService);
     qc.invalidateQueries({ queryKey: ["owner-services", storeId] });
   };
   const update = async (id: string, patch: Partial<Service>) => {
     const { error } = await db.from("services").update(patch).eq("id", id);
-    if (error) toast.error("Couldn't save");
+    if (error) { console.error(error); toast.error(`Couldn't save: ${error.message}`); }
     qc.invalidateQueries({ queryKey: ["owner-services", storeId] });
   };
   const remove = async (id: string) => {
@@ -250,7 +250,7 @@ const SettingsForm = ({ storeId, onSaved }: { storeId: string; onSaved: () => vo
     setSaving(true);
     const { error } = await db.from("service_settings").upsert({ store_id: storeId, ...s, open_days: [...s.open_days].sort() });
     setSaving(false);
-    if (error) return toast.error("Couldn't save settings");
+    if (error) { console.error(error); return toast.error(`Couldn't save settings: ${error.message}`); }
     toast.success("Settings saved");
     onSaved();
   };
