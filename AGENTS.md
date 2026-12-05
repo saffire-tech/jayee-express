@@ -4,3 +4,9 @@
 - Paid online order items reserve stock on insertion, and cancellation restores only items flagged `inventory_deducted`; historical orders must not be retroactively decremented or restored.
 - Use `InventorySync` for catalog invalidation and `usePosSummary` for owner-scoped receipt subscriptions; remove channels in effect cleanup to avoid duplicate listeners.
 - Use database aggregate POS totals rather than paginated receipt rows for dashboard revenue; receipt-history pagination must not cap financial totals.
+
+# Store-run delivery
+- Riders are linked to shops via `store_riders`; assignment, billing, invites go only through `invite_rider`/`respond_rider_invite`/`assign_order_rider`/`bill_delivery` RPCs, which enforce owner/rider checks and the ±₵3 bound server-side.
+- Delivery fees are paid in cash to the rider: online checkout charges goods only (`delivery_fee` = 0); `suggested_delivery_fee`/`final_delivery_fee` are informational.
+- Fee formula lives in both `src/lib/deliveryFee.ts` and `public.delivery_fee_for_km`; change both together.
+- `orders.delivery_person_id` is the assigned rider; riders can only read orders assigned to them.

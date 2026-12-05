@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Package, Truck } from 'lucide-react';
 import MapPicker from '@/components/maps/MapPicker';
 import { haversineDistance } from '@/lib/distance';
-import { supabase } from '@/integrations/supabase/client';
+import { suggestedDeliveryFee } from '@/lib/deliveryFee';
 import { Input } from '@/components/ui/input';
 import { MapPin } from 'lucide-react';
 
@@ -28,87 +28,12 @@ interface DeliveryOptionProps {
   }) => void;
 }
 
-interface DeliveryZone {
-  id: string;
-  name: string;
-  min_distance_km: number;
-  max_distance_km: number;
-  fee: number;
-}
-
-/**
- * Nearest-neighbor ordering: start from first store, visit nearest unvisited, then buyer.
- * Returns ordered stores and total route distance.
- */
-function computeRouteDistance(
-  stores: Array<{ name: string; latitude: number; longitude: number }>,
-  buyerLat: number,
-  buyerLng: number
-): { orderedStores: typeof stores; totalDistance: number } {
-  if (stores.length === 0) return { orderedStores: [], totalDistance: 0 };
-  if (stores.length === 1) {
-    const dist = haversineDistance(stores[0].latitude, stores[0].longitude, buyerLat, buyerLng);
-    return { orderedStores: stores, totalDistance: dist };
-  }
-
-  const remaining = [...stores];
-  const ordered: typeof stores = [];
-  let current = remaining.shift()!;
-  ordered.push(current);
-
-  while (remaining.length > 0) {
-    let nearestIdx = 0;
-    let nearestDist = Infinity;
-    for (let i = 0; i < remaining.length; i++) {
-      const d = haversineDistance(current.latitude, current.longitude, remaining[i].latitude, remaining[i].longitude);
-      if (d < nearestDist) {
-        nearestDist = d;
-        nearestIdx = i;
-      }
-    }
-    current = remaining.splice(nearestIdx, 1)[0];
-    ordered.push(current);
-  }
-
-  let total = 0;
-  for (let i = 0; i < ordered.length - 1; i++) {
-    total += haversineDistance(
-      ordered[i].latitude,
-      ordered[i].longitude,
-      ordered[i + 1].latitude,
-      ordered[i + 1].longitude
-    );
-  }
-  total += haversineDistance(
-    ordered[ordered.length - 1].latitude,
-    ordered[ordered.length - 1].longitude,
-    buyerLat,
-    buyerLng
-  );
-
-  return { orderedStores: ordered, totalDistance: total };
-}
-
 const DeliveryOption = ({ stores, onDeliveryChange }: DeliveryOptionProps) => {
   const [deliveryType, setDeliveryType] = useState<'pickup' | 'delivery'>('pickup');
   const [deliveryFee, setDeliveryFee] = useState(0);
-  const [routeInfo, setRouteInfo] = useState<{ totalDistance: number; orderedStores: Array<{ name: string }> } | null>(null);
-  const [zones, setZones] = useState<DeliveryZone[]>([]);
-  const [noZoneMatch, setNoZoneMatch] = useState(false);
+  const [routeInfo, setRouteInfo] = useState<Array<{ name: string; km: number; fee: number }> | null>(null);
   const [landmark, setLandmark] = useState('');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-
-  useEffect(() => {
-    const fetchZones = async () => {
-      const { data } = await supabase
-        .from('delivery_zones')
-        .select('*')
-        .eq('is_active', true)
-        .order('min_distance_km', { ascending: true });
-      setZones((data as DeliveryZone[]) || []);
-    };
-    fetchZones();
-  }, []);
 
   useEffect(() => {
     if (deliveryType === 'pickup') {
@@ -154,24 +79,18 @@ const DeliveryOption = ({ stores, onDeliveryChange }: DeliveryOptionProps) => {
 
     setCoords({ lat, lng });
 
-    const { orderedStores, totalDistance } = computeRouteDistance(
-      storesWithCoords.map((s) => ({ name: s.name, latitude: s.latitude, longitude: s.longitude })),
-      lat,
-      lng
-    );
-
-    setRouteInfo({ totalDistance, orderedStores });
-
-    const zone = zones.find(
-      (z) => totalDistance >= z.min_distance_km && totalDistance < z.max_distance_km
-    );
-    const fee = zone?.fee ?? 0;
+    // Each shop sends its own rider, so estimate per shop (store pin -> buyer pin).
+    const perStore = storesWithCoords.map((st) => {
+      const km = haversineDistance(st.latitude, st.longitude, lat, lng);
+      return { name: st.name, km, fee: suggestedDeliveryFee(km) };
+    });
+    setRouteInfo(perStore);
+    const fee = perStore.reduce((sum, r) => sum + r.fee, 0);
     setDeliveryFee(fee);
-    setNoZoneMatch(!zone);
 
     onDeliveryChange({
       deliveryType: 'delivery',
-      deliveryFee: fee,
+      deliveryFee: 0, // paid to the rider in cash, not charged online
       deliveryLatitude: lat,
       deliveryLongitude: lng,
       deliveryLandmark: landmark.trim() || undefined,
@@ -184,7 +103,7 @@ const DeliveryOption = ({ stores, onDeliveryChange }: DeliveryOptionProps) => {
     if (deliveryType === 'delivery' && coords) {
       onDeliveryChange({
         deliveryType: 'delivery',
-        deliveryFee,
+        deliveryFee: 0,
         deliveryLatitude: coords.lat,
         deliveryLongitude: coords.lng,
         deliveryAddress: undefined,
@@ -226,7 +145,7 @@ const DeliveryOption = ({ stores, onDeliveryChange }: DeliveryOptionProps) => {
           <div>
             <p className="font-medium text-sm">Deliver to Me</p>
             <p className="text-xs text-muted-foreground">
-              {hasDeliveryStores ? 'Set your location' : 'No store map locations'}
+              {hasDeliveryStores ? 'Pay rider in cash' : storesBlockingDelivery.length ? 'Pickup only' : 'No store map locations'}
             </p>
           </div>
         </Label>
@@ -254,23 +173,22 @@ const DeliveryOption = ({ stores, onDeliveryChange }: DeliveryOptionProps) => {
 
           {routeInfo && (
             <div className="bg-muted/50 rounded-lg p-3 text-sm space-y-1">
+              {routeInfo.length > 1 &&
+                routeInfo.map((r) => (
+                  <p key={r.name} className="text-xs text-muted-foreground">
+                    {r.name}: {r.km.toFixed(1)} km · about GH¢{r.fee.toFixed(2)}
+                  </p>
+                ))}
+              {routeInfo.length === 1 && (
+                <p className="text-xs text-muted-foreground">Distance: {routeInfo[0].km.toFixed(1)} km</p>
+              )}
+              <p>
+                Estimated delivery cost: <strong>about GH¢{deliveryFee.toFixed(2)}</strong>
+              </p>
               <p className="text-xs text-muted-foreground">
-                Route: {routeInfo.orderedStores.map((s) => s.name).join(' → ')} → You
-              </p>
-              <p>
-                Total route: <strong>{routeInfo.totalDistance.toFixed(1)} km</strong> across{' '}
-                {storesWithCoords.length} store{storesWithCoords.length > 1 ? 's' : ''}
-              </p>
-              <p>
-                Delivery fee: <strong>₵{deliveryFee.toFixed(2)}</strong>
+                The shop's rider confirms the final fee (may differ by up to GH¢3) and you pay them in cash on delivery.
               </p>
             </div>
-          )}
-
-          {noZoneMatch && (
-            <p className="text-xs text-muted-foreground bg-amber-500/10 border border-amber-500/20 rounded-lg p-2">
-              No delivery zone matches this route yet. Please choose Pick Up or try another location.
-            </p>
           )}
 
           <div className="space-y-2">

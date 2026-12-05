@@ -27,28 +27,22 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const { months } = await req.json();
-    const monthsInt = Math.max(1, Math.min(12, parseInt(months) || 1));
+    const body = await req.json().catch(() => ({}));
+    const weeksInt = Math.max(1, Math.min(12, parseInt((body as any)?.weeks) || 1));
 
+    const { data: role } = await admin.from("user_roles").select("role")
+      .eq("user_id", user.id).eq("role", "delivery").maybeSingle();
+    if (!role) throw new Error("Only signed-on delivery riders can subscribe");
 
-    const { data: app, error: appErr } = await admin
-      .from("rider_applications")
-      .select("monthly_fee, status")
-      .eq("user_id", user.id)
-      .eq("status", "approved")
-      .order("reviewed_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (appErr || !app) throw new Error("No approved rider application found");
-    if (!app.monthly_fee || Number(app.monthly_fee) <= 0) throw new Error("Monthly fee not set by admin");
-
-    const totalGhs = Number((Number(app.monthly_fee) * monthsInt).toFixed(2));
+    const { data: setting } = await admin.from("platform_settings").select("value")
+      .eq("key", "rider_weekly_fee").maybeSingle();
+    const weeklyFee = Number(setting?.value ?? 50) || 50;
+    const totalGhs = Number((weeklyFee * weeksInt).toFixed(2));
 
     const metadata = {
       user_id: user.id,
-      monthly_fee: Number(app.monthly_fee),
-      months: monthsInt,
+      weekly_fee: weeklyFee,
+      weeks: weeksInt,
     };
 
     let reference = newReference("jxr");

@@ -4,7 +4,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDeliveryRole } from '@/hooks/useDeliveryRole';
 import { supabase } from '@/integrations/supabase/client';
 import Navbar from '@/components/layout/Navbar';
-import AvailableOrders from '@/components/delivery/AvailableOrders';
+import AssignedDeliveries from '@/components/delivery/AssignedDeliveries';
+import RiderInvites from '@/components/delivery/RiderInvites';
 import ActiveDelivery from '@/components/delivery/ActiveDelivery';
 import RiderSubscriptionCard from '@/components/delivery/RiderSubscriptionCard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,7 +21,7 @@ import { format } from 'date-fns';
 
 const DeliveryDashboard = () => {
   const { user, loading: authLoading } = useAuth();
-  const { isDeliveryPerson, hasActiveSubscription, loading: roleLoading } = useDeliveryRole();
+  const { isDeliveryPerson, hasActiveSubscription, loading: roleLoading, refresh } = useDeliveryRole();
   const navigate = useNavigate();
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [history, setHistory] = useState<any[]>([]);
@@ -63,7 +64,7 @@ const DeliveryDashboard = () => {
   const toggleOnline = async (next: boolean) => {
     if (!user) return;
     if (next && !hasActiveSubscription) {
-      toast.error('Pay your monthly rider subscription before going online.');
+      toast.error('Pay your weekly rider subscription before going online.');
       return;
     }
     setTogglingOnline(true);
@@ -116,7 +117,7 @@ const DeliveryDashboard = () => {
       setLoadingHistory(true);
       const { data } = await supabase
         .from('orders')
-        .select('id, total_amount, delivery_fee, delivery_status, created_at, store_id')
+        .select('id, total_amount, delivery_fee, final_delivery_fee, delivery_status, created_at, store_id')
         .eq('delivery_person_id', user.id)
         .eq('delivery_status', 'confirmed')
         .order('created_at', { ascending: false });
@@ -152,13 +153,6 @@ const DeliveryDashboard = () => {
             <Truck className="h-7 w-7 text-primary" />
             <h1 className="text-2xl font-bold">Delivery Dashboard</h1>
           </div>
-          {!activeOrderId && (
-            <div className={`flex items-center gap-2 rounded-full border px-3 py-1.5 ${isOnline ? 'border-primary/40 bg-primary/10' : 'border-border bg-muted/40'}`}>
-              <Radio className={`h-4 w-4 ${isOnline ? 'text-primary' : 'text-muted-foreground'}`} />
-              <span className="text-sm font-medium">{isOnline ? 'Online' : 'Offline'}</span>
-              <Switch checked={isOnline} disabled={togglingOnline} onCheckedChange={toggleOnline} />
-            </div>
-          )}
         </div>
 
         {activeOrderId ? (
@@ -171,7 +165,7 @@ const DeliveryDashboard = () => {
             <TabsList className="w-full">
               <TabsTrigger value="available" className="flex-1 gap-2">
                 <Package className="h-4 w-4" />
-                Available
+                Deliveries
               </TabsTrigger>
               <TabsTrigger value="wallet" className="flex-1 gap-2">
                 <Wallet className="h-4 w-4" />
@@ -184,16 +178,9 @@ const DeliveryDashboard = () => {
             </TabsList>
 
             <TabsContent value="available" className="mt-4 space-y-4">
-              <RiderSubscriptionCard />
-              {hasActiveSubscription ? (
-                <AvailableOrders onAccept={(id) => setActiveOrderId(id)} isOnline={isOnline} />
-              ) : (
-                <Card>
-                  <CardContent className="p-6 text-center text-sm text-muted-foreground">
-                    Pay your monthly subscription above to start receiving delivery orders.
-                  </CardContent>
-                </Card>
-              )}
+              <RiderSubscriptionCard onPaid={refresh} />
+              <RiderInvites onChange={refresh} />
+              <AssignedDeliveries active={hasActiveSubscription} onStart={(id) => setActiveOrderId(id)} />
             </TabsContent>
 
             <TabsContent value="wallet" className="mt-4">
@@ -228,7 +215,7 @@ const DeliveryDashboard = () => {
                           <p className="text-sm text-muted-foreground">{format(new Date(h.created_at), 'MMM d, yyyy')}</p>
                         </div>
                         <Badge variant="outline" className="text-primary border-primary">
-                          ₵{Number(h.delivery_fee).toLocaleString()}
+                          GH¢{Number(h.final_delivery_fee ?? h.delivery_fee ?? 0).toFixed(2)}
                         </Badge>
                       </CardContent>
                     </Card>

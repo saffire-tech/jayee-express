@@ -326,7 +326,7 @@ const Cart = () => {
                     <span>₵{deliveryData.deliveryFee.toLocaleString()}</span>
                   ) : (
                     <span className="text-primary">
-                      {deliveryData.deliveryType === 'pickup' ? 'Pickup' : 'Free'}
+                      {deliveryData.deliveryType === 'pickup' ? 'Pickup' : 'Cash to rider'}
                     </span>
                   )}
                 </div>

@@ -161,27 +161,21 @@ async function processStoreAdminSubscription(supabase: any, metadata: any, refer
 }
 
 async function processRiderSubscription(supabase: any, metadata: any, reference: string) {
-  const { user_id, months } = metadata;
-  const monthsInt = Math.max(1, Math.min(12, parseInt(months) || 1));
-  const { data: app } = await supabase
-    .from("rider_applications")
-    .select("monthly_fee, status")
-    .eq("user_id", user_id)
-    .eq("status", "approved")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (!app || !app.monthly_fee || Number(app.monthly_fee) <= 0) throw new Error("Rider monthly fee not set");
-  const monthlyFee = Number(app.monthly_fee);
-  const amountPaid = monthlyFee * monthsInt;
+  const { user_id } = metadata;
+  // Weekly rider subscription; older monthly payloads are still honoured.
+  const weeksInt = Math.max(1, Math.min(12, parseInt(metadata.weeks) || 0));
+  const monthsInt = weeksInt ? 0 : Math.max(1, Math.min(12, parseInt(metadata.months) || 1));
+  const fee = Number(metadata.weekly_fee ?? metadata.monthly_fee ?? 50);
+  const amountPaid = fee * (weeksInt || monthsInt);
   const { data: latest } = await supabase.from("delivery_subscriptions")
     .select("expires_at").eq("user_id", user_id).order("expires_at", { ascending: false }).limit(1).maybeSingle();
   const now = new Date();
   const baseDate = latest?.expires_at && new Date(latest.expires_at) > now ? new Date(latest.expires_at) : now;
   const newExpiry = new Date(baseDate);
-  newExpiry.setMonth(newExpiry.getMonth() + monthsInt);
+  if (weeksInt) newExpiry.setDate(newExpiry.getDate() + 7 * weeksInt);
+  else newExpiry.setMonth(newExpiry.getMonth() + monthsInt);
   await supabase.from("delivery_subscriptions").insert({
-    user_id, monthly_fee: monthlyFee, months: monthsInt, amount_paid: amountPaid,
+    user_id, monthly_fee: fee, months: monthsInt, weeks: weeksInt || null, amount_paid: amountPaid,
     starts_at: baseDate.toISOString(), expires_at: newExpiry.toISOString(),
     status: "active", payment_reference: reference,
   });

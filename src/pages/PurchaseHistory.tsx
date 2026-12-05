@@ -26,7 +26,8 @@ const ConfirmReceivedButton = ({ orderId, onConfirmed }: { orderId: string; onCo
         .eq("id", orderId);
       if (error) throw error;
 
-      // Trigger delivery person payout
+      // Legacy orders paid delivery online; new orders are paid to the rider in cash
+      // (payout-delivery ignores orders with no online delivery fee).
       try {
         await supabase.functions.invoke('payout-delivery', {
           body: { order_id: orderId },
@@ -35,7 +36,7 @@ const ConfirmReceivedButton = ({ orderId, onConfirmed }: { orderId: string; onCo
         console.error("Payout error (non-blocking):", payoutErr);
       }
 
-      toast.success("Delivery confirmed! Payout sent to delivery person.");
+      toast.success("Delivery confirmed. Thank you!");
       onConfirmed();
     } catch {
       toast.error("Failed to confirm. Please try again.");
@@ -135,6 +136,8 @@ interface Order {
   created_at: string;
   delivery_type?: string;
   delivery_fee?: number;
+  final_delivery_fee?: number | null;
+  suggested_delivery_fee?: number | null;
   delivery_status?: string | null;
   delivery_latitude?: number | null;
   delivery_longitude?: number | null;
@@ -376,6 +379,8 @@ const PurchaseHistory = () => {
           created_at,
           delivery_type,
           delivery_fee,
+          final_delivery_fee,
+          suggested_delivery_fee,
           delivery_status,
           delivery_latitude,
           delivery_longitude,
@@ -677,8 +682,14 @@ const PurchaseHistory = () => {
                   <div className="flex items-center gap-2 mb-4 text-sm">
                     <Truck className="h-4 w-4 text-primary" />
                     <span>Delivery</span>
-                    {order.delivery_fee && order.delivery_fee > 0 && (
+                    {order.final_delivery_fee != null ? (
+                      <span className="text-muted-foreground">Rider fee: GH¢{Number(order.final_delivery_fee).toFixed(2)} (cash on delivery)</span>
+                    ) : order.suggested_delivery_fee != null ? (
+                      <span className="text-muted-foreground">Estimated: about GH¢{Number(order.suggested_delivery_fee).toFixed(2)} (cash on delivery)</span>
+                    ) : order.delivery_fee && order.delivery_fee > 0 ? (
                       <span className="text-muted-foreground">Fee: ₵{Number(order.delivery_fee).toLocaleString()}</span>
+                    ) : (
+                      <span className="text-muted-foreground">Fee paid to rider in cash</span>
                     )}
                   </div>
                 )}

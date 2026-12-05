@@ -204,6 +204,7 @@ export type Database = {
           starts_at: string
           status: string
           user_id: string
+          weeks: number | null
         }
         ComputedFields: never
         Insert: {
@@ -217,6 +218,7 @@ export type Database = {
           starts_at?: string
           status?: string
           user_id: string
+          weeks?: number | null
         }
         Update: {
           amount_paid?: number
@@ -229,6 +231,7 @@ export type Database = {
           starts_at?: string
           status?: string
           user_id?: string
+          weeks?: number | null
         }
         Relationships: []
       }
@@ -660,20 +663,24 @@ export type Database = {
           city: string
           created_at: string
           delivery_address: string | null
+          delivery_billed_at: string | null
           delivery_fee: number
           delivery_landmark: string | null
           delivery_latitude: number | null
           delivery_longitude: number | null
+          delivery_payment_method: string
           delivery_payout_status: string | null
           delivery_person_id: string | null
           delivery_status: string | null
           delivery_type: string
+          final_delivery_fee: number | null
           id: string
           notes: string | null
           payment_reference: string | null
           payment_status: string
           status: string
           store_id: string
+          suggested_delivery_fee: number | null
           total_amount: number
           updated_at: string
         }
@@ -684,20 +691,24 @@ export type Database = {
           city: string
           created_at?: string
           delivery_address?: string | null
+          delivery_billed_at?: string | null
           delivery_fee?: number
           delivery_landmark?: string | null
           delivery_latitude?: number | null
           delivery_longitude?: number | null
+          delivery_payment_method?: string
           delivery_payout_status?: string | null
           delivery_person_id?: string | null
           delivery_status?: string | null
           delivery_type?: string
+          final_delivery_fee?: number | null
           id?: string
           notes?: string | null
           payment_reference?: string | null
           payment_status?: string
           status?: string
           store_id: string
+          suggested_delivery_fee?: number | null
           total_amount: number
           updated_at?: string
         }
@@ -707,20 +718,24 @@ export type Database = {
           city?: string
           created_at?: string
           delivery_address?: string | null
+          delivery_billed_at?: string | null
           delivery_fee?: number
           delivery_landmark?: string | null
           delivery_latitude?: number | null
           delivery_longitude?: number | null
+          delivery_payment_method?: string
           delivery_payout_status?: string | null
           delivery_person_id?: string | null
           delivery_status?: string | null
           delivery_type?: string
+          final_delivery_fee?: number | null
           id?: string
           notes?: string | null
           payment_reference?: string | null
           payment_status?: string
           status?: string
           store_id?: string
+          suggested_delivery_fee?: number | null
           total_amount?: number
           updated_at?: string
         }
@@ -1652,6 +1667,45 @@ export type Database = {
           },
         ]
       }
+      store_riders: {
+        Row: {
+          created_at: string
+          id: string
+          invited_by: string
+          rider_user_id: string
+          status: string
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          invited_by: string
+          rider_user_id: string
+          status?: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invited_by?: string
+          rider_user_id?: string
+          status?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_riders_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_subscriptions: {
         Row: {
           amount_paid: number
@@ -2152,6 +2206,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_order_rider: {
+        Args: { _order_id: string; _rider_id: string }
+        Returns: Json
+      }
+      bill_delivery: {
+        Args: { _fee: number; _order_id: string }
+        Returns: Json
+      }
       bump_location_usage: { Args: { _id: string }; Returns: undefined }
       compute_delivery_fee: {
         Args: {
@@ -2181,6 +2243,7 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      delivery_fee_for_km: { Args: { _km: number }; Returns: number }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -2245,6 +2308,22 @@ export type Database = {
         Returns: undefined
       }
       increment_store_views: { Args: { store_id: string }; Returns: undefined }
+      invite_rider: {
+        Args: { _contact: string; _store_id: string }
+        Returns: Json
+      }
+      list_store_riders: {
+        Args: { _store_id: string }
+        Returns: {
+          created_at: string
+          full_name: string
+          id: string
+          phone: string
+          rider_user_id: string
+          status: string
+          subscription_active: boolean
+        }[]
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -2254,6 +2333,7 @@ export type Database = {
         }
         Returns: number
       }
+      order_delivery_km: { Args: { _order_id: string }; Returns: number }
       platform_revenue_summary: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2274,6 +2354,11 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      remove_store_rider: { Args: { _id: string }; Returns: undefined }
+      respond_rider_invite: {
+        Args: { _accept: boolean; _id: string }
+        Returns: undefined
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }

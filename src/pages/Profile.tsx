@@ -7,12 +7,11 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "sonner";
 import { User, Phone, ArrowLeft, Loader2, Store, ShoppingBag, Bell, BellOff, History, MapPin, Truck } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import LocationSelector from "@/components/ui/LocationSelector";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
-import RiderApplicationForm from "@/components/delivery/RiderApplicationForm";
 import { Badge } from "@/components/ui/badge";
 
 const Profile = () => {
@@ -24,7 +23,7 @@ const Profile = () => {
   const [saving, setSaving] = useState(false);
   const [riderApp, setRiderApp] = useState<any>(null);
   const [riderLoading, setRiderLoading] = useState(true);
-  const [showRiderForm, setShowRiderForm] = useState(false);
+
 
   const { 
     isSupported, 
@@ -67,14 +66,14 @@ const Profile = () => {
   const loadRiderApp = async () => {
     if (!user) return;
     setRiderLoading(true);
-    const { data } = await supabase
-      .from("rider_applications")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    setRiderApp(data);
+    // Riders are signed on by shop owners; any invite or active link counts.
+    const { data } = await (supabase as any)
+      .from("store_riders")
+      .select("id, status")
+      .eq("rider_user_id", user.id)
+      .in("status", ["invited", "active"]);
+    const rows = (data || []) as { status: string }[];
+    setRiderApp(rows.length ? { status: rows.some((r) => r.status === "active") ? "active" : "invited" } : null);
     setRiderLoading(false);
   };
 
@@ -85,12 +84,11 @@ const Profile = () => {
   const handleModeSwitch = async (mode: "buyer" | "seller" | "delivery") => {
     if (mode === "delivery") {
       if (!riderApp) {
-        setShowRiderForm(true);
+        toast.info("Ask a shop owner to invite you as their delivery rider.");
         return;
       }
-      if (riderApp.status !== "approved") {
-        return; // status banners explain
-      }
+      navigate("/delivery");
+      return;
     }
     await switchMode(mode as any);
   };
@@ -179,45 +177,21 @@ const Profile = () => {
           {/* Rider application status */}
           {!riderLoading && (
             <div className="mt-4">
-              {riderApp?.status === "pending" && (
+              {riderApp?.status === "invited" && (
                 <div className="rounded-lg bg-yellow-500/10 border border-yellow-500/30 p-3 text-sm">
-                  <Badge variant="outline" className="mb-2 border-yellow-600 text-yellow-700">Under Review</Badge>
-                  <p className="text-muted-foreground">Your rider application is being reviewed by an admin.</p>
+                  <Badge variant="outline" className="mb-2 border-yellow-600 text-yellow-700">Rider invite waiting</Badge>
+                  <p className="text-muted-foreground">A shop invited you to deliver for them. Tap Delivery to respond.</p>
                 </div>
               )}
-              {riderApp?.status === "rejected" && (
-                <div className="rounded-lg bg-destructive/10 border border-destructive/30 p-3 text-sm space-y-2">
-                  <Badge variant="destructive">Rejected</Badge>
-                  {riderApp.rejection_reason && <p className="text-muted-foreground">Reason: {riderApp.rejection_reason}</p>}
-                  <Button size="sm" variant="outline" onClick={() => setShowRiderForm(true)}>Re-apply</Button>
-                </div>
-              )}
-              {riderApp?.status === "approved" && (
+              {riderApp?.status === "active" && (
                 <div className="rounded-lg bg-green-500/10 border border-green-500/30 p-3 text-sm">
-                  <Badge variant="outline" className="mb-2 border-green-600 text-green-700">Approved Rider</Badge>
-                  <p className="text-muted-foreground">
-                    Monthly fee: ₵{Number(riderApp.monthly_fee).toFixed(2)}. Visit the Delivery Dashboard to pay & start receiving orders.
-                  </p>
+                  <Badge variant="outline" className="mb-2 border-green-600 text-green-700">Delivery rider</Badge>
+                  <p className="text-muted-foreground">Weekly fee: GH¢50.00. Open the Delivery Dashboard to see your assigned deliveries.</p>
                 </div>
               )}
             </div>
           )}
         </div>
-
-        {/* Rider Application Form Dialog */}
-        <Dialog open={showRiderForm} onOpenChange={setShowRiderForm}>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Become a Delivery Rider</DialogTitle>
-            </DialogHeader>
-            <RiderApplicationForm
-              onSubmitted={() => {
-                setShowRiderForm(false);
-                loadRiderApp();
-              }}
-            />
-          </DialogContent>
-        </Dialog>
 
         {/* City Selector */}
         <div className="bg-card rounded-2xl border border-border p-6 mb-8">

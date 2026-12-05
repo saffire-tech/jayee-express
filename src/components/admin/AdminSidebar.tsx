@@ -32,7 +32,6 @@ const menuItems = [
   { title: 'Products', url: '/admin/products', icon: Package },
   { title: 'Orders', url: '/admin/orders', icon: ShoppingCart },
   { title: 'Reports', url: '/admin/reports', icon: AlertTriangle },
-  { title: 'Rider Applications', url: '/admin/riders', icon: Truck },
   { title: 'Payouts', url: '/admin/payouts', icon: Wallet },
   { title: 'Payments', url: '/admin/payments', icon: CreditCard },
   { title: 'Help Center', url: '/admin/help', icon: HelpCircle },

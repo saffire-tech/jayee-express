@@ -8,34 +8,29 @@ import { Loader2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { format, differenceInDays } from "date-fns";
 import MoMoPaymentDialog from "@/components/payments/MoMoPaymentDialog";
+import { RIDER_WEEKLY_FEE } from "@/lib/deliveryFee";
 
-const RiderSubscriptionCard = () => {
+const RiderSubscriptionCard = ({ onPaid }: { onPaid?: () => void }) => {
   const { user } = useAuth();
   const [sub, setSub] = useState<any>(null);
-  const [app, setApp] = useState<any>(null);
+  const [fee, setFee] = useState(RIDER_WEEKLY_FEE);
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
 
   const load = async () => {
     if (!user) return;
-    const [{ data: subs }, { data: apps }] = await Promise.all([
+    const [{ data: subs }, { data: setting }] = await Promise.all([
       supabase
         .from("delivery_subscriptions")
         .select("*")
         .eq("user_id", user.id)
         .order("expires_at", { ascending: false })
         .limit(1),
-      supabase
-        .from("rider_applications")
-        .select("monthly_fee, status")
-        .eq("user_id", user.id)
-        .eq("status", "approved")
-        .order("reviewed_at", { ascending: false })
-        .limit(1),
+      supabase.from("platform_settings").select("value").eq("key", "rider_weekly_fee").maybeSingle(),
     ]);
     setSub(subs?.[0] || null);
-    setApp(apps?.[0] || null);
+    if (setting?.value) setFee(Number(setting.value) || RIDER_WEEKLY_FEE);
     setLoading(false);
   };
 
@@ -43,10 +38,7 @@ const RiderSubscriptionCard = () => {
     load();
   }, [user]);
 
-  const handleRenew = () => {
-    if (!app?.monthly_fee) return;
-    setPayOpen(true);
-  };
+  const handleRenew = () => setPayOpen(true);
 
   if (loading) return <Loader2 className="h-5 w-5 animate-spin" />;
 
@@ -68,7 +60,7 @@ const RiderSubscriptionCard = () => {
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="text-sm text-muted-foreground">
-          Monthly fee: <span className="font-semibold text-foreground">₵{Number(app?.monthly_fee || 0).toFixed(2)}</span>
+          Weekly fee: <span className="font-semibold text-foreground">GH¢{fee.toFixed(2)}</span>
         </div>
         {isActive ? (
           <div className="text-sm">
@@ -77,10 +69,10 @@ const RiderSubscriptionCard = () => {
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Pay your monthly subscription to start receiving delivery orders.
+            You're inactive. Pay your weekly subscription to receive deliveries from your shops.
           </p>
         )}
-        <Button onClick={handleRenew} disabled={paying || !app?.monthly_fee} className="w-full" variant="hero">
+        <Button onClick={handleRenew} disabled={paying} className="w-full" variant="hero">
           {paying && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
           {isActive ? "Renew Now" : "Pay & Activate"}
         </Button>
@@ -89,14 +81,15 @@ const RiderSubscriptionCard = () => {
       <MoMoPaymentDialog
         open={payOpen}
         onOpenChange={setPayOpen}
-        amount={Number(app?.monthly_fee || 0)}
+        amount={fee}
         title="Pay your rider fee"
-        description={`You are paying ₵${Number(app?.monthly_fee || 0).toFixed(2)} for one month.`}
+        description={`You are paying GH¢${fee.toFixed(2)} for one week.`}
         functionName="initialize-delivery-subscription"
-        body={{ months: 1 }}
+        body={{ weeks: 1 }}
         onSuccess={async () => {
           toast.success("Subscription activated");
           await load();
+          onPaid?.();
         }}
       />
     </Card>

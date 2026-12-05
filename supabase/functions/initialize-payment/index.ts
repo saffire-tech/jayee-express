@@ -163,22 +163,11 @@ Deno.serve(async (req) => {
         throw new Error('One or more stores in your cart is missing a delivery location.');
       }
 
-      const { data: feeRes, error: feeErr } = await admin.rpc('compute_delivery_fee', {
-        _store_ids: uniqueStoreIds,
-        _dest_lat: destLat,
-        _dest_lng: destLng,
-        _delivery_type: deliveryType,
-      });
-
-      if (feeErr) {
-        throw new Error(feeErr.message || 'Could not compute delivery fee');
+      if (destLat == null || destLng == null) {
+        throw new Error('Please set your delivery location on the map.');
       }
-
-      if (!feeRes || (feeRes as any).ok !== true) {
-        throw new Error(`Delivery unavailable: ${(feeRes as any)?.reason || 'out_of_zone'}`);
-      }
-
-      deliveryFee = Number((feeRes as any).fee) || 0;
+      // Delivery is billed by the shop's rider and paid in cash on delivery,
+      // so only the goods are charged online.
     }
 
     const totalGhs = Number((subtotal + deliveryFee).toFixed(2));

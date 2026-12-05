@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
+import StoreDeliverySettings from "@/components/seller/StoreDeliverySettings";
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
@@ -232,6 +233,7 @@ const SellerDashboard = () => {
             <div className="bg-card border border-border rounded-xl p-6">
               <h2 className="text-xl font-bold mb-6">Store Settings</h2>
               <div className="space-y-6">
+                <StoreDeliverySettings storeId={store.id} initialEnabled={(store as any).delivery_enabled !== false} />
                 {/* Store Images Section */}
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>

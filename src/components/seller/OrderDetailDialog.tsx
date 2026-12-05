@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Package, User, MapPin, Truck, Phone, Clock, CreditCard } from "lucide-react";
 import { format } from "date-fns";
 import type { Order } from "@/hooks/useStore";
+import AssignRider from "./AssignRider";
 
 interface OrderDetailDialogProps {
   order: Order | null;
@@ -44,6 +45,9 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
     };
     fetchBuyer();
   }, [order?.id, open]);
+
+  const [assigned, setAssigned] = useState<{ riderId: string; fee: number } | null>(null);
+  useEffect(() => setAssigned(null), [order?.id]);
 
   if (!order) return null;
 
@@ -124,6 +128,25 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
                 <p>
                   <span className="text-muted-foreground">Delivery Fee: </span> ₵{Number(orderData.delivery_fee).toLocaleString()}
                 </p>
+              )}
+              {(assigned?.fee ?? orderData.suggested_delivery_fee) != null && orderData.final_delivery_fee == null && (
+                <p>
+                  <span className="text-muted-foreground">Suggested rider fee: </span> GH¢{Number(assigned?.fee ?? orderData.suggested_delivery_fee).toFixed(2)}
+                </p>
+              )}
+              {orderData.final_delivery_fee != null && (
+                <p>
+                  <span className="text-muted-foreground">Rider's bill: </span> GH¢{Number(orderData.final_delivery_fee).toFixed(2)} (cash)
+                </p>
+              )}
+              {orderData.delivery_type === "delivery" && order.status !== "completed" && order.status !== "cancelled" && (
+                <AssignRider
+                  orderId={order.id}
+                  storeId={order.store_id}
+                  currentRiderId={assigned?.riderId ?? orderData.delivery_person_id ?? null}
+                  deliveryStatus={assigned ? "assigned" : orderData.delivery_status}
+                  onAssigned={(riderId, fee) => setAssigned({ riderId, fee })}
+                />
               )}
             </div>
           </div>
