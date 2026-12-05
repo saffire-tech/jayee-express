@@ -192,7 +192,7 @@ const Profile = () => {
               {riderApp?.status === "active" && (
                 <div className="rounded-lg bg-green-500/10 border border-green-500/30 p-3 text-sm">
                   <Badge variant="outline" className="mb-2 border-green-600 text-green-700">Delivery rider</Badge>
-                  <p className="text-muted-foreground">Weekly fee: GH¢50.00. Open the Delivery Dashboard to see your assigned deliveries.</p>
+                  <p className="text-muted-foreground">Weekly fee: GH¢0.02. Open the Delivery Dashboard to see your assigned deliveries.</p>
                 </div>
               )}
             </div>
