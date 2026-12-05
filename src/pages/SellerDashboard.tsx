@@ -239,7 +239,14 @@ const SellerDashboard = () => {
             <div className="bg-card border border-border rounded-xl p-6">
               <h2 className="text-xl font-bold mb-6">Store Settings</h2>
               <div className="space-y-6">
-                <StoreTypeSettings storeId={store.id} initialType={(store as any).store_type || "retail"} />
+                <StoreTypeSettings
+                  initialType={store.store_type || "retail"}
+                  initialLocked={store.store_type_locked}
+                  onSave={(storeType) => updateStore(
+                    { store_type: storeType, store_type_locked: true },
+                    "Shop type saved and locked",
+                  )}
+                />
                 <StorePaymentSettings storeId={store.id} initialEnabled={(store as any).online_payment_enabled !== false} />
                 <StoreDeliverySettings storeId={store.id} initialEnabled={(store as any).delivery_enabled !== false} />
                 {/* Store Images Section */}

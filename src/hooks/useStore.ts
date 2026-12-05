@@ -18,6 +18,8 @@ export interface Store {
   is_active: boolean;
   total_views: number;
   total_sales: number;
+  store_type: string;
+  store_type_locked: boolean;
   latitude: number | null;
   longitude: number | null;
   created_at: string;
@@ -89,7 +91,7 @@ export const useStore = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const STORE_COLUMNS = "id, user_id, name, description, logo_url, cover_url, location, phone, campus, is_verified, is_active, is_featured, is_suspended, total_views, total_sales, latitude, longitude, current_plan_id, product_limit, subscription_expires_at, created_at, updated_at";
+  const STORE_COLUMNS = "id, user_id, name, description, logo_url, cover_url, location, phone, campus, is_verified, is_active, is_featured, is_suspended, total_views, total_sales, store_type, store_type_locked, latitude, longitude, current_plan_id, product_limit, subscription_expires_at, created_at, updated_at";
 
   const fetchStore = async () => {
     if (!user) return null;
@@ -277,7 +279,7 @@ export const useStore = () => {
     }
   };
 
-  const updateStore = async (updates: Partial<Store>) => {
+  const updateStore = async (updates: Partial<Store>, successMessage = "Store updated!") => {
     if (!store) throw new Error("No store found");
 
     const { error } = await supabase
@@ -286,9 +288,9 @@ export const useStore = () => {
       .eq("id", store.id);
 
     if (error) throw error;
-    
+
     setStore({ ...store, ...updates });
-    toast({ title: "Store updated!" });
+    toast({ title: successMessage });
   };
 
   const createProduct = async (

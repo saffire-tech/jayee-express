@@ -2054,6 +2054,7 @@ export type Database = {
           rejection_reason: string | null
           slug: string
           store_type: string
+          store_type_locked: boolean
           subscription_expires_at: string | null
           total_sales: number | null
           total_views: number | null
@@ -2086,6 +2087,7 @@ export type Database = {
           rejection_reason?: string | null
           slug: string
           store_type?: string
+          store_type_locked?: boolean
           subscription_expires_at?: string | null
           total_sales?: number | null
           total_views?: number | null
@@ -2117,6 +2119,7 @@ export type Database = {
           rejection_reason?: string | null
           slug?: string
           store_type?: string
+          store_type_locked?: boolean
           subscription_expires_at?: string | null
           total_sales?: number | null
           total_views?: number | null
