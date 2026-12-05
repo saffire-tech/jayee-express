@@ -32,10 +32,7 @@ var search_products_default = defineTool({
     let q = supabase.from("products").select(
       "id, name, description, price, category, image_url, store:stores!inner(id, name, slug, city, is_verified, is_suspended, subscription_expires_at)"
     ).eq("is_active", true).eq("store.is_verified", true).eq("store.is_suspended", false).gt("store.subscription_expires_at", (/* @__PURE__ */ new Date()).toISOString()).limit(limit ?? 20);
-    if (query) {
-      const safe = query.replace(/[^\p{L}\p{N}\s\-']/gu, " ").trim().slice(0, 100);
-      if (safe) q = q.or(`name.ilike.%${safe}%,description.ilike.%${safe}%`);
-    }
+    if (query) q = q.or(`name.ilike.%${query}%,description.ilike.%${query}%`);
     if (category) q = q.eq("category", category);
     if (city) q = q.eq("store.city", city);
     const { data, error } = await q;
