@@ -147,8 +147,12 @@ Deno.serve(async (req) => {
     if (type === 'product') {
       const { data: product, error } = await supabase
         .from('products')
-        .select('name, description, image_url, price, store_id')
+        .select('name, description, image_url, price, store_id, stores!inner(is_verified, is_suspended, subscription_expires_at)')
         .eq('id', id)
+        .eq('is_active', true)
+        .eq('stores.is_verified', true)
+        .not('stores.is_suspended', 'is', true)
+        .gt('stores.subscription_expires_at', new Date().toISOString())
         .single();
 
       if (error || !product) {
@@ -181,7 +185,10 @@ Deno.serve(async (req) => {
       const isUuid = uuidRegex.test(id);
       const lookup = supabase
         .from('stores')
-        .select('id, slug, name, description, logo_url, cover_url, location, updated_at');
+        .select('id, slug, name, description, logo_url, cover_url, location, updated_at')
+        .eq('is_verified', true)
+        .not('is_suspended', 'is', true)
+        .gt('subscription_expires_at', new Date().toISOString());
       const { data: store, error } = isUuid
         ? await lookup.eq('id', id).single()
         : await lookup.eq('slug', id).single();
@@ -209,8 +216,12 @@ Deno.serve(async (req) => {
     } else if (type === 'service') {
       const { data: service, error } = await supabase
         .from('store_web_services')
-        .select('name, description, image_url, url, store_id')
+        .select('name, description, image_url, url, store_id, stores!inner(is_verified, is_suspended, subscription_expires_at)')
         .eq('id', id)
+        .eq('is_active', true)
+        .eq('stores.is_verified', true)
+        .not('stores.is_suspended', 'is', true)
+        .gt('stores.subscription_expires_at', new Date().toISOString())
         .single();
 
       if (error || !service) {

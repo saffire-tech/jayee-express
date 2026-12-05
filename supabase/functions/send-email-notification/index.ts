@@ -292,6 +292,17 @@ const handler = async (req: Request): Promise<Response> => {
         const storeOwner = (order as { stores?: { user_id?: string } } | null)?.stores?.user_id;
         const buyerId = (order as { buyer_id?: string } | null)?.buyer_id;
         allowed = !!order && buyerId === callerUserId && storeOwner === recipientUserId;
+        if (allowed) {
+          const { data: full } = await supabaseAdmin.from("orders")
+            .select("total_amount, order_items(quantity, price, products(name))").eq("id", data.orderId).maybeSingle();
+          const { data: buyer } = await supabaseAdmin.from("public_profiles").select("full_name").eq("user_id", callerUserId).maybeSingle();
+          const f = full as { total_amount?: number; order_items?: Array<{ quantity: number; price: number; products?: { name?: string } | null }> } | null;
+          Object.assign(data, {
+            buyerName: (buyer as { full_name?: string } | null)?.full_name || "a customer",
+            orderAmount: Number(f?.total_amount ?? 0),
+            items: (f?.order_items || []).map((i) => ({ name: i.products?.name || "Item", quantity: i.quantity, price: Number(i.price) })),
+          });
+        }
       } else if (type === "order_status" && data?.orderId) {
         // Caller is the store owner updating the order; recipient must be the buyer
         const { data: order } = await supabaseAdmin
@@ -302,16 +313,30 @@ const handler = async (req: Request): Promise<Response> => {
         const storeOwner = (order as { stores?: { user_id?: string } } | null)?.stores?.user_id;
         const buyerId = (order as { buyer_id?: string } | null)?.buyer_id;
         allowed = !!order && storeOwner === callerUserId && buyerId === recipientUserId;
+        if (allowed) {
+          const { data: full } = await supabaseAdmin.from("orders").select("status, stores(name)").eq("id", data.orderId).maybeSingle();
+          const f = full as { status?: string; stores?: { name?: string } | null } | null;
+          Object.assign(data, { status: f?.status, storeName: f?.stores?.name || "the shop" });
+        }
       } else if (type === "new_message") {
         // Caller must have sent a message to recipient
         const { data: msg } = await supabaseAdmin
           .from("messages")
-          .select("id")
+          .select("id, content, media_type")
           .eq("sender_id", callerUserId)
           .eq("receiver_id", recipientUserId)
+          .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
         allowed = !!msg;
+        if (msg) {
+          const { data: sender } = await supabaseAdmin.from("public_profiles").select("full_name").eq("user_id", callerUserId).maybeSingle();
+          const m = msg as { content?: string | null; media_type?: string | null };
+          Object.assign(data, {
+            senderName: (sender as { full_name?: string } | null)?.full_name || "someone",
+            messagePreview: m.content?.trim() || (m.media_type ? "Sent an attachment" : "New message"),
+          });
+        }
       }
       // low_stock is restricted to service role (seller-side server jobs)
 
@@ -339,7 +364,7 @@ const handler = async (req: Request): Promise<Response> => {
     const recipientEmail = userData.user.email;
     const emailContent = getEmailContent(type, data);
 
-    console.log(`Sending ${type} email to ${recipientEmail}`);
+    console.log(`Sending ${type} email`);
 
     const emailResponse = await resend.emails.send({
       from: "Jayee Express <support@jayeeexpress.com>",
@@ -348,7 +373,7 @@ const handler = async (req: Request): Promise<Response> => {
       html: emailContent.html,
     });
 
-    console.log("Email sent successfully:", emailResponse);
+    console.log("Email sent");
 
     // Log notification to database
     const { error: logError } = await supabaseAdmin

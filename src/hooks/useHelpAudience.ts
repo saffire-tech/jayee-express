@@ -34,10 +34,7 @@ export function useHelpAudience() {
           return;
         }
         // Delivery: has active rider subscription
-        const { data: rider } = await supabase.rpc(
-          "has_active_rider_subscription",
-          { _user_id: user.id }
-        );
+        const { data: rider } = await supabase.rpc("my_rider_subscription_active");
         if (rider === true) {
           if (!cancelled) setAudience("delivery");
           return;

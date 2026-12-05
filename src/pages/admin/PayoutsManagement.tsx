@@ -137,7 +137,11 @@ const PayoutsManagement = () => {
         r.momo_number,
         r.status,
         r.admin_payment_reference || "",
-      ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")
+      ].map((v) => {
+        const t = String(v ?? "");
+        const safe = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
+        return `"${safe.replace(/"/g, '""')}"`;
+      }).join(",")
     );
     const csv = [headers.join(","), ...lines].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });

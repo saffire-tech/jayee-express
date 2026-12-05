@@ -14,3 +14,11 @@
 # Shop payment choice
 - `stores.online_payment_enabled=false` shops are paid directly by MoMo: create orders only via `create_direct_orders`, reveal the number only via `get_direct_payment_details` (buyer + confirmed), mark paid only via `mark_direct_payment_received` (owner); `initialize-payment` rejects such shops. Why: the payout number must never leak before confirmation and payment state is server-owned.
 - Commission is off (all `category_commissions` = 0); keep the ledger code for history rather than removing it. Why: platform revenue is subscriptions only.
+
+# Security hardening
+- Store columns (verification, featured, suspension, subscription, plan, fee, product limit, counters) and `profiles.is_suspended` are locked by SECURITY INVOKER triggers for end-user callers; change them only via admin, service role or SECURITY DEFINER code. Why: owners could self-verify or self-unsuspend.
+- Email queue RPCs (`enqueue_email`, `read_email_batch`, `delete_email`, `move_to_dlq`) are service_role only. Why: anon could read/delete auth mail.
+- Rider access to orders, contacts and billing requires an active `store_riders` row (`is_active_store_rider`). Why: removed riders kept access.
+- Checkout/delivery-estimate RPCs and edge functions accept only stores visible to the buyer (`store_visible_to_caller` / same predicate in `initialize-payment`).
+- Push/email notification text for user-initiated sends is built server-side from DB rows; never log recipient emails or push endpoints.
+- Security regression checks live in `tests/security-hardening.sql` (run via the migration tool; rolls back).

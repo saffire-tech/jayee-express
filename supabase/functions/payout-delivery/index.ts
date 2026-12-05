@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
 
     if (orderError || !order) throw new Error("Order not found");
     if (order.buyer_id !== user.id) throw new Error("Not your order");
+    if (order.status !== "completed" || order.delivery_status !== "confirmed") throw new Error("Delivery not confirmed yet");
     if (order.delivery_payout_status === "paid") throw new Error("Already paid out");
     if (!order.delivery_person_id) throw new Error("No delivery person assigned");
     if (order.delivery_fee <= 0) throw new Error("No delivery fee to pay out");

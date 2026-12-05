@@ -80,10 +80,22 @@ Deno.serve(async (req) => {
 
     const { data: storeRows, error: storeErr } = await admin
       .from('stores')
-      .select('id, name, delivery_enabled, latitude, longitude, online_payment_enabled')
+      .select('id, name, delivery_enabled, latitude, longitude, online_payment_enabled, user_id, is_verified, is_suspended, subscription_expires_at, city')
       .in('id', uniqueStoreIds);
 
     if (storeErr) throw storeErr;
+
+    // Only shops the buyer can actually see may be bought from
+    const { data: buyerProfile } = await admin.from('profiles').select('city').eq('user_id', user.id).maybeSingle();
+    const buyerCity = (buyerProfile as { city?: string | null } | null)?.city ?? null;
+    for (const s of storeRows || []) {
+      const st = s as any;
+      const visible = st.user_id === user.id || (st.is_verified === true && !st.is_suspended
+        && st.subscription_expires_at && new Date(st.subscription_expires_at) > new Date()
+        && (!buyerCity || st.city === buyerCity));
+      if (!visible) throw new Error(`${st.name} is not available right now`);
+    }
+    if ((storeRows || []).length !== uniqueStoreIds.length) throw new Error('Some products are not available');
 
     const storeMap = new Map((storeRows || []).map((store: any) => [store.id, store]));
 

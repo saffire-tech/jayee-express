@@ -457,6 +457,33 @@ export type Database = {
         }
         Relationships: []
       }
+      location_usage_bumps: {
+        Row: {
+          created_at: string
+          location_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          location_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          location_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "location_usage_bumps_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "community_locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       locations: {
         Row: {
           city: string
@@ -2332,6 +2359,11 @@ export type Database = {
         Args: { _contact: string; _store_id: string }
         Returns: Json
       }
+      is_active_store_rider: {
+        Args: { _store_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_end_user_caller: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_store_riders: {
         Args: { _store_id: string }
         Returns: {
@@ -2356,6 +2388,10 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      my_rider_subscription_active: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       order_delivery_km: { Args: { _order_id: string }; Returns: number }
       platform_revenue_summary: {
@@ -2387,6 +2423,7 @@ export type Database = {
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       slugify: { Args: { _input: string }; Returns: string }
+      store_visible_to_caller: { Args: { _store_id: string }; Returns: boolean }
       update_wallet_balance: {
         Args: {
           _amount: number

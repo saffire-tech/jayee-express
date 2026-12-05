@@ -146,7 +146,7 @@ async function sendFCMNotification(
       return false;
     }
 
-    console.log('FCM notification sent successfully to token:', token.substring(0, 20) + '...');
+    console.log('FCM notification sent');
     return true;
   } catch (error) {
     console.error('Error sending FCM notification:', error);
@@ -183,7 +183,7 @@ async function sendWebPushNotification(
       JSON.stringify(payload)
     );
 
-    console.log('Web push notification sent successfully to:', subscription.endpoint);
+    console.log('Web push notification sent');
     return true;
   } catch (error) {
     console.error('Error sending web push notification:', error);
@@ -267,16 +267,27 @@ serve(async (req) => {
       if (ntype === 'message') {
         const { data: msg } = await supabase
           .from('messages')
-          .select('id')
+          .select('id, content, media_type')
           .eq('sender_id', callerUserId)
           .eq('receiver_id', user_id)
+          .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
         allowed = !!msg;
+        if (msg) {
+          // Build the text on the server so callers can't send made-up content
+          const { data: sender } = await supabase
+            .from('public_profiles').select('full_name').eq('user_id', callerUserId).maybeSingle();
+          const raw = (msg as { content?: string | null }).content?.trim()
+            || ((msg as { media_type?: string | null }).media_type ? 'Sent an attachment' : 'New message');
+          notification.title = `New message from ${(sender as { full_name?: string } | null)?.full_name || 'someone'}`;
+          notification.body = raw.length > 100 ? raw.slice(0, 97) + '...' : raw;
+          notification.data = { type: 'message', url: '/messages' };
+        }
       } else if (ntype === 'order' && orderId) {
         const { data: order } = await supabase
           .from('orders')
-          .select('buyer_id, store_id, stores!inner(user_id)')
+          .select('buyer_id, store_id, status, total_amount, delivery_person_id, stores!inner(user_id)')
           .eq('id', orderId)
           .maybeSingle();
         const storeOwner = (order as { stores?: { user_id?: string } } | null)?.stores?.user_id;
@@ -284,8 +295,15 @@ serve(async (req) => {
         // Either: caller is buyer notifying store owner, or caller is store owner notifying buyer
         allowed = !!order && (
           (buyerId === callerUserId && storeOwner === user_id) ||
-          (storeOwner === callerUserId && buyerId === user_id)
+          (storeOwner === callerUserId && buyerId === user_id) ||
+          ((order as { delivery_person_id?: string } | null)?.delivery_person_id === callerUserId && buyerId === user_id)
         );
+        if (allowed && order) {
+          const o = order as { status?: string; total_amount?: number };
+          notification.title = 'Order update';
+          notification.body = `Order #${orderId.slice(0, 8)} is ${o.status ?? 'updated'} (₵${Number(o.total_amount ?? 0).toFixed(2)})`;
+          notification.data = { type: 'order', orderId, url: buyerId === user_id ? '/purchases' : '/seller' };
+        }
       }
 
       if (!allowed) {
@@ -300,7 +318,6 @@ serve(async (req) => {
 
 
     console.log('Sending notification to user:', user_id);
-    console.log('Notification payload:', notification);
 
     let webSuccessCount = 0;
     let webFailedCount = 0;
