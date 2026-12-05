@@ -2,7 +2,7 @@
 export const DELIVERY_BASE_FEE = 12; // first km
 export const DELIVERY_PER_EXTRA_KM = 2;
 export const RIDER_ADJUST_LIMIT = 3;
-export const RIDER_WEEKLY_FEE = 50;
+export const RIDER_WEEKLY_FEE = 0.02;
 
 /** ₵12 for the first km + ₵2 for each additional km (partial km rounded up). */
 export function suggestedDeliveryFee(km: number): number {
