@@ -43,7 +43,7 @@ const Index = () => {
         />
       </div>
       <RecommendedProducts />
-      <FeaturedProducts selectedCategory={selectedCategory} />
+      {selectedCategory && <FeaturedProducts selectedCategory={selectedCategory} />}
       <FeaturedStores />
       <HowItWorks />
       <DownloadBanner />
@@ -71,7 +71,7 @@ const Index = () => {
           />
           <div className="flex-1 min-w-0 space-y-2">
             <RecommendedProducts />
-            <FeaturedProducts selectedCategory={selectedCategory} />
+            {selectedCategory && <FeaturedProducts selectedCategory={selectedCategory} />}
             <FeaturedStores />
           </div>
         </div>
