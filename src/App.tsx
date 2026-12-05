@@ -29,6 +29,7 @@ const SellerDashboard = lazy(() => import("./pages/SellerDashboard"));
 const SellerPOS = lazy(() => import("./pages/SellerPOS"));
 const SellerBookings = lazy(() => import("./pages/SellerBookings"));
 const MyBookings = lazy(() => import("./pages/MyBookings"));
+const ServiceRedirect = lazy(() => import("./pages/ServiceRedirect"));
 const ProductDetail = lazy(() => import("./pages/ProductDetailWithReviews"));
 const Products = lazy(() => import("./pages/Products"));
 const StorePage = lazy(() => import("./pages/StorePage"));
@@ -149,6 +150,8 @@ const App = () => {
                       <Route path="/bookings" element={<MyBookings />} />
                       <Route path="/products" element={<Products />} />
                       <Route path="/product/:id" element={<ProductDetail />} />
+                      <Route path="/products/:id" element={<ProductDetail />} />
+                      <Route path="/service/:id" element={<ServiceRedirect />} />
                       <Route path="/stores" element={<Stores />} />
                       <Route path="/store/:slug" element={<StorePage />} />
                       <Route path="/cart" element={<Cart />} />

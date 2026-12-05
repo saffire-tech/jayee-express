@@ -126,7 +126,7 @@ const ProductsList = ({ products, onAdd, onUpdate, onDelete, isRestaurant }: Pro
                     Edit
                   </Button>
                   <ShareButton 
-                    url={`/product/${product.id}`}
+                    url={`/products/${(product as any).slug || product.id}`}
                     title={product.name}
                     description={product.description || undefined}
                     variant="outline"

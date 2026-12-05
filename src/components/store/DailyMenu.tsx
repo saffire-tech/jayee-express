@@ -8,6 +8,7 @@ import { next7Days, isOnMenu, formatMenuDate } from "@/lib/menuDays";
 import { useCart } from "@/contexts/CartContext";
 
 export interface MenuProduct {
+  slug?: string | null;
   id: string;
   name: string;
   description: string | null;
@@ -53,7 +54,7 @@ const DailyMenu = ({ products }: { products: MenuProduct[] }) => {
             const soldOut = !p.is_service && (!p.stock || p.stock <= 0);
             return (
               <div key={p.id} className="flex gap-4 rounded-2xl border border-border bg-card p-3">
-                <Link to={`/product/${p.id}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-muted">
+                <Link to={`/products/${p.slug || p.id}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-muted">
                   {p.image_url ? (
                     <img src={getCdnImageUrl(p.image_url)} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
                   ) : (

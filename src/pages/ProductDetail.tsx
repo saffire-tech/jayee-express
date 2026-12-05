@@ -1,6 +1,7 @@
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect, useMemo, useRef, type TouchEvent, type PointerEvent } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useProductIdFromParam } from '@/hooks/useProductIdFromParam';
 import SEO from '@/components/SEO';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -68,7 +69,8 @@ interface Review {
 const norm = (v: string | null | undefined) => (v == null ? null : String(v).trim());
 
 const ProductDetail = () => {
-  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { id, isUuid: isUuidParam } = useProductIdFromParam();
   const { user } = useAuth();
   const { addToCart } = useCart();
   const swipeStartX = useRef<number | null>(null);
@@ -173,6 +175,7 @@ const ProductDetail = () => {
     if (error) {
       console.error('Error fetching product:', error);
     } else if (data) {
+      if (isUuidParam && (data as any).slug) navigate(`/products/${(data as any).slug}`, { replace: true });
       setProduct({
         ...data,
         store: Array.isArray(data.store) ? data.store[0] : data.store
@@ -404,7 +407,7 @@ const ProductDetail = () => {
       <SEO
         title={`${product.name} — ₵${displayedPrice.toLocaleString()} | Jayee Express`}
         description={productDescription}
-        canonicalPath={`/product/${product.id}`}
+        canonicalPath={`/products/${(product as any).slug || product.id}`}
         image={productImage}
         type="product"
       />
@@ -641,7 +644,7 @@ const ProductDetail = () => {
                   productName={product.name}
                 />
                 <ShareButton
-                  url={`/product/${product.id}`}
+                  url={`/products/${(product as any).slug || product.id}`}
                   title={product.name}
                   description={displayedDescription || undefined}
                   size="lg"

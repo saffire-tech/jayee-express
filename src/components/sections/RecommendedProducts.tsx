@@ -11,6 +11,7 @@ import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 
 interface RecommendedProduct {
+  slug?: string | null;
   id: string;
   name: string;
   description: string | null;
@@ -143,7 +144,7 @@ const RecommendedProducts = () => {
             <Card
               key={product.id}
               className="group cursor-pointer overflow-hidden hover:shadow-lg transition-all border-border hover:border-primary/30 rounded-2xl"
-              onClick={() => navigate(`/product/${product.id}`)}
+              onClick={() => navigate(`/products/${product.slug || product.id}`)}
             >
               <CardContent className="p-0">
                 <div className="aspect-square relative overflow-hidden bg-muted">

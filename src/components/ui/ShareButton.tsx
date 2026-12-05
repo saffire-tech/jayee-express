@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Share2, Copy, Check, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { PUBLIC_SITE_URL } from '@/lib/siteUrl';
 
 interface ShareButtonProps {
   url: string;
@@ -20,36 +21,11 @@ interface ShareButtonProps {
 const ShareButton = ({ url, title, description, variant = 'outline', size = 'default' }: ShareButtonProps) => {
   const [copied, setCopied] = useState(false);
 
-  // Get the OG redirect URL for social media sharing (enables image previews)
+  // Always share the clean public address; link-preview bots are served previews by the host.
   const getShareableUrl = () => {
-    const origin = window.location.origin;
+    if (/^https?:\/\//.test(url)) return url;
     const path = url.startsWith('/') ? url : `/${url}`;
-    
-    // Check if this is a product, store, or service URL to use the OG redirect
-    const productMatch = path.match(/^\/product\/([a-zA-Z0-9-]+)/);
-    const storeMatch = path.match(/^\/store\/([a-zA-Z0-9-]+)/);
-    const serviceMatch = path.match(/^\/service\/([a-zA-Z0-9-]+)/);
-    
-    if (productMatch) {
-      // Use edge function URL for product sharing
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      return `${supabaseUrl}/functions/v1/og-redirect?type=product&id=${productMatch[1]}&origin=${encodeURIComponent(origin)}`;
-    }
-    
-    if (storeMatch) {
-      // Use edge function URL for store sharing
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      return `${supabaseUrl}/functions/v1/og-redirect?type=store&id=${storeMatch[1]}&origin=${encodeURIComponent(origin)}`;
-    }
-    
-    if (serviceMatch) {
-      // Use edge function URL for service sharing
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      return `${supabaseUrl}/functions/v1/og-redirect?type=service&id=${serviceMatch[1]}&origin=${encodeURIComponent(origin)}`;
-    }
-    
-    // For other URLs, use the direct URL
-    return `${origin}${path}`;
+    return `${PUBLIC_SITE_URL}${path}`;
   };
 
   const fullUrl = getShareableUrl();

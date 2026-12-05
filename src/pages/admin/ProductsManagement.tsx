@@ -142,7 +142,7 @@ export default function ProductsManagement() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="bg-popover">
         <DropdownMenuItem asChild>
-          <Link to={`/product/${product.id}`} className="flex items-center">
+          <Link to={`/products/${product.slug || product.id}`} className="flex items-center">
             <ExternalLink className="mr-2 h-4 w-4" />
             View Product
           </Link>

@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
     if (type === 'service') {
       targetUrl = origin; // Will be updated with store URL after fetching data
     } else {
-      targetUrl = `${origin}/${type === 'product' ? 'product' : 'store'}/${id}`;
+      targetUrl = `${origin}/${type === 'product' ? 'products' : 'store'}/${id}`;
     }
     
     // For non-crawlers, just redirect immediately
@@ -147,8 +147,8 @@ Deno.serve(async (req) => {
     if (type === 'product') {
       const { data: product, error } = await supabase
         .from('products')
-        .select('name, description, image_url, price, store_id, stores!inner(is_verified, is_suspended, subscription_expires_at)')
-        .eq('id', id)
+        .select('name, slug, description, image_url, price, store_id, stores!inner(is_verified, is_suspended, subscription_expires_at)')
+        .eq(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? 'id' : 'slug', id)
         .eq('is_active', true)
         .eq('stores.is_verified', true)
         .not('stores.is_suspended', 'is', true)
@@ -174,6 +174,7 @@ Deno.serve(async (req) => {
         if (store) storeName = store.name;
       }
 
+      targetUrl = `${origin}/products/${(product as any).slug || id}`;
       title = product.name;
       description = product.description 
         ? `${product.description.substring(0, 150)}${product.description.length > 150 ? '...' : ''}`

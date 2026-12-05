@@ -28,3 +28,7 @@
 - Bookings change only via `create_booking`/`confirm_booking`(service_role, from payment-finalize kind `booking_deposit`)/`call_next_booking`/`mark_booking`/`cancel_my_booking`. Why: numbers, slot capacity and deposits must be server-decided.
 - Booking deposits credit the shop wallet and have no refund path. Booking push text is built server-side in `send-push-notification` (type `booking`).
 - DB checks: `tests/bookings-menus.sql` (run via the migration tool; rolls back).
+
+# Share links
+- Shared/canonical links always use `PUBLIC_SITE_URL` (`src/lib/siteUrl.ts`) + `/products/<slug>`, `/store/<slug>`, `/service/<id>`; never the backend function URL. Why: owners want clean links on their own domain.
+- Link-preview bots get OG HTML through user-agent rewrites in `vercel.json` to `og-redirect`; keep those rules above the SPA fallback. Product slugs are set once by trigger and never change on rename, so shared links stay valid.

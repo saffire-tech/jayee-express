@@ -95,7 +95,7 @@ const GlobalSearch = ({ variant = "navbar", placeholder = "Search products, stor
     setIsOpen(false);
     setQuery("");
     if (result.type === "product") {
-      navigate(`/product/${result.id}`);
+      navigate(`/products/${result.slug || result.id}`);
     } else {
       navigate(`/store/${result.slug || result.id}`);
     }

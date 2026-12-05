@@ -12,7 +12,7 @@ interface SEOProps {
   noindex?: boolean;
 }
 
-const SITE_URL = "https://jayeeexpress.com";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteUrl";
 const DEFAULT_IMAGE =
   "https://storage.googleapis.com/gpt-engineer-file-uploads/pUKptGpdl1OV5MDWb5P8hRjCVWI2/social-images/social-1781157791512-ChatGPT_Image_May_6,_2026,_03_29_35_PM.webp";
 

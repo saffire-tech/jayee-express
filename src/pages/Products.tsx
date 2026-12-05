@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/pagination';
 
 interface Product {
+  slug?: string | null;
   id: string;
   name: string;
   description: string | null;
@@ -216,7 +217,7 @@ const Products = () => {
             itemListElement: paginatedProducts.map((product, index) => ({
               "@type": "ListItem",
               position: index + 1,
-              url: `https://jayeeexpress.com/product/${product.id}`,
+              url: `https://jayeeexpress.com/products/${product.slug || product.id}`,
               name: product.name,
             })),
           },
@@ -364,7 +365,7 @@ const Products = () => {
                   className="group bg-card rounded-xl overflow-hidden border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover w-[calc(50%-6px)] sm:w-auto"
                 >
                   {/* Image */}
-                  <Link to={`/product/${product.id}`}>
+                  <Link to={`/products/${product.slug || product.id}`}>
                     <div className="relative aspect-square overflow-hidden">
                       {product.image_url && !product.image_url.startsWith('data:') ? (
                         <img
@@ -402,7 +403,7 @@ const Products = () => {
 
                   {/* Content */}
                   <div className="p-2.5 sm:p-3">
-                    <Link to={`/product/${product.id}`}>
+                    <Link to={`/products/${product.slug || product.id}`}>
                       <h2 className="font-semibold text-sm text-foreground mb-0.5 group-hover:text-primary transition-colors line-clamp-1">
                         {product.name}
                       </h2>

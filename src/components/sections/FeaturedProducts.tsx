@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import SectionHeader from "@/components/home/SectionHeader";
 
 interface Product {
+  slug?: string | null;
   id: string;
   name: string;
   price: number;
@@ -121,7 +122,7 @@ const FeaturedProducts = ({ selectedCategory }: FeaturedProductsProps) => {
               transition={{ delay: i * 0.04, duration: 0.3 }}
               className="group bg-card rounded-2xl overflow-hidden border border-border/60 hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover"
             >
-              <Link to={`/product/${product.id}`} className="block">
+              <Link to={`/products/${product.slug || product.id}`} className="block">
                 <div className="relative aspect-square overflow-hidden bg-muted">
                   {product.image_url && !product.image_url.startsWith('data:') ? (
                     <img
@@ -163,7 +164,7 @@ const FeaturedProducts = ({ selectedCategory }: FeaturedProductsProps) => {
               </Link>
 
               <div className="p-2.5 md:p-3">
-                <Link to={`/product/${product.id}`}>
+                <Link to={`/products/${product.slug || product.id}`}>
                   <h3 className="font-semibold text-sm text-foreground mb-1 group-hover:text-primary transition-colors line-clamp-1">
                     {product.name}
                   </h3>

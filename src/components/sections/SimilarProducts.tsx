@@ -16,6 +16,7 @@ interface SimilarProductsProps {
 }
 
 interface Product {
+  slug?: string | null;
   id: string;
   name: string;
   price: number;
@@ -100,7 +101,7 @@ const SimilarProducts = ({ currentProductId, category, price }: SimilarProductsP
       
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {similarProducts.map((product) => (
-          <Link key={product.id} to={`/product/${product.id}`}>
+          <Link key={product.id} to={`/products/${product.slug || product.id}`}>
             <Card className="group cursor-pointer overflow-hidden hover:shadow-lg transition-all h-full">
               <CardContent className="p-0">
                 <div className="aspect-square relative overflow-hidden bg-muted">

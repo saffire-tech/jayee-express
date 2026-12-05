@@ -246,7 +246,7 @@ const Cart = () => {
 
                     <div className="flex-1 min-w-0">
                       <Link
-                        to={`/product/${item.product_id}`}
+                        to={`/products/${item.product_id}`}
                         className="font-semibold hover:text-primary truncate block text-sm md:text-base"
                       >
                         {item.product?.name}

@@ -10,6 +10,7 @@ import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface FeaturedProduct {
+  slug?: string | null;
   id: string;
   name: string;
   price: number;
@@ -81,7 +82,7 @@ const AdvertisementCarousel = () => {
             <div
               key={product.id}
               className="flex-[0_0_100%] min-w-0 relative aspect-[16/9] sm:aspect-[21/9] max-h-[400px] cursor-pointer bg-card flex items-center justify-center"
-              onClick={() => navigate(`/product/${product.id}`)}
+              onClick={() => navigate(`/products/${product.slug || product.id}`)}
             >
               {product.image_url ? (
                 <img
@@ -125,7 +126,7 @@ const AdvertisementCarousel = () => {
                     className="bg-primary hover:bg-primary/90 text-primary-foreground gap-1"
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigate(`/product/${product.id}`);
+                      navigate(`/products/${product.slug || product.id}`);
                     }}
                   >
                     <ShoppingBag className="h-4 w-4" /> Shop Now

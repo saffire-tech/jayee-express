@@ -1301,6 +1301,7 @@ export type Database = {
           menu_days: number[] | null
           name: string
           price: number
+          slug: string | null
           stock: number | null
           store_id: string
           updated_at: string
@@ -1321,6 +1322,7 @@ export type Database = {
           menu_days?: number[] | null
           name: string
           price: number
+          slug?: string | null
           stock?: number | null
           store_id: string
           updated_at?: string
@@ -1340,6 +1342,7 @@ export type Database = {
           menu_days?: number[] | null
           name?: string
           price?: number
+          slug?: string | null
           stock?: number | null
           store_id?: string
           updated_at?: string

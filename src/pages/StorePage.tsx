@@ -35,6 +35,7 @@ interface Store {
 }
 
 interface Product {
+  slug?: string | null;
   id: string;
   name: string;
   description: string | null;
@@ -333,7 +334,7 @@ const StorePage = () => {
                   className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover"
                 >
                   {/* Image */}
-                  <Link to={`/product/${product.id}`}>
+                  <Link to={`/products/${product.slug || product.id}`}>
                     <div className="relative aspect-square overflow-hidden">
                       {product.image_url ? (
                         <img
@@ -364,7 +365,7 @@ const StorePage = () => {
 
                   {/* Content */}
                   <div className="p-4">
-                    <Link to={`/product/${product.id}`}>
+                    <Link to={`/products/${product.slug || product.id}`}>
                       <h3 className="font-semibold text-foreground mb-1 group-hover:text-primary transition-colors line-clamp-1">
                         {product.name}
                       </h3>

@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.products_set_slug() FROM public, anon, authenticated;
