@@ -22,6 +22,7 @@ interface StoreInfo {
   latitude: number | null;
   longitude: number | null;
   delivery_enabled?: boolean | null;
+  online_payment_enabled?: boolean | null;
 }
 
 const Cart = () => {
@@ -80,7 +81,7 @@ const Cart = () => {
 
     supabase
       .from('stores')
-      .select('id, name, latitude, longitude, delivery_enabled')
+      .select('id, name, latitude, longitude, delivery_enabled, online_payment_enabled')
       .in('id', uniqueStoreIds)
       .then(({ data }) => {
         if (data) {
@@ -104,7 +105,34 @@ const Cart = () => {
       return;
     }
 
+    if (directItems.length > 0) {
+      void placeDirectOrders();
+      return;
+    }
     setPayOpen(true);
+  };
+
+  const directStoreIds = new Set(cartStores.filter((s) => s.online_payment_enabled === false).map((s) => s.id));
+  const directItems = items.filter((i) => directStoreIds.has(i.product?.store_id));
+  const onlineItems = items.filter((i) => !directStoreIds.has(i.product?.store_id));
+  const onlineTotal = onlineItems.reduce((sum, i) => sum + Number(i.product?.price || 0) * i.quantity, 0);
+
+  const placeDirectOrders = async () => {
+    setCheckingOut(true);
+    const { error } = await (supabase.rpc as any)('create_direct_orders', {
+      _items: directItems.map((i) => ({ product_id: i.product_id, variant_id: i.variant_id || null, quantity: i.quantity })),
+      _delivery: deliveryData,
+    });
+    setCheckingOut(false);
+    if (error) return toast.error(error.message);
+    window.dispatchEvent(new Event('inventory-updated'));
+    if (onlineItems.length > 0) {
+      toast.success('Direct MoMo orders placed. Now pay for the rest in the app.');
+      setPayOpen(true);
+    } else {
+      toast.success("Order placed! You'll see the shop's MoMo number once they confirm.");
+      navigate('/purchases');
+    }
   };
 
   if (!user) {
@@ -331,6 +359,12 @@ const Cart = () => {
                   )}
                 </div>
 
+                {directItems.length > 0 && (
+                  <p className="text-xs text-muted-foreground rounded-md bg-muted/50 p-2">
+                    {directItems.length === items.length ? 'This shop takes' : 'Some shops take'} payment directly by MoMo. After the shop confirms your order, you'll see their number to pay.
+                  </p>
+                )}
+
                 <Separator />
 
                 <div className="flex justify-between font-bold text-base md:text-lg">
@@ -387,12 +421,12 @@ const Cart = () => {
       <MoMoPaymentDialog
         open={payOpen}
         onOpenChange={setPayOpen}
-        amount={totalPrice + deliveryData.deliveryFee}
+        amount={onlineTotal + deliveryData.deliveryFee}
         title="Complete payment"
-        description={`You are paying ₵${(totalPrice + deliveryData.deliveryFee).toLocaleString()} for your order.`}
+        description={`You are paying ₵${(onlineTotal + deliveryData.deliveryFee).toLocaleString()} for your order.`}
         functionName="initialize-payment"
         body={{
-          items: items.map((item) => ({
+          items: onlineItems.map((item) => ({
             product_id: item.product_id,
             quantity: item.quantity,
             variant_id: item.variant_id || null,

@@ -80,12 +80,17 @@ Deno.serve(async (req) => {
 
     const { data: storeRows, error: storeErr } = await admin
       .from('stores')
-      .select('id, delivery_enabled, latitude, longitude')
+      .select('id, name, delivery_enabled, latitude, longitude, online_payment_enabled')
       .in('id', uniqueStoreIds);
 
     if (storeErr) throw storeErr;
 
     const storeMap = new Map((storeRows || []).map((store: any) => [store.id, store]));
+
+    const directStore = (storeRows || []).find((s: any) => s.online_payment_enabled === false);
+    if (directStore) {
+      throw new Error(`${directStore.name} takes payment directly by MoMo, not in the app.`);
+    }
 
     const { data: allVariants, error: varErr } = await admin
       .from('product_variants')

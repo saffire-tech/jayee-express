@@ -8,6 +8,8 @@ import { Package, User, MapPin, Truck, Phone, Clock, CreditCard } from "lucide-r
 import { format } from "date-fns";
 import type { Order } from "@/hooks/useStore";
 import AssignRider from "./AssignRider";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 interface OrderDetailDialogProps {
   order: Order | null;
@@ -47,6 +49,9 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
   }, [order?.id, open]);
 
   const [assigned, setAssigned] = useState<{ riderId: string; fee: number } | null>(null);
+  const [paidDirect, setPaidDirect] = useState(false);
+  const [marking, setMarking] = useState(false);
+  useEffect(() => setPaidDirect(false), [order?.id]);
   useEffect(() => setAssigned(null), [order?.id]);
 
   if (!order) return null;
@@ -216,10 +221,36 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
             <div className="bg-muted/50 rounded-lg p-3 space-y-1 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Payment Status</span>
-                <Badge variant={orderData.payment_status === "paid" ? "default" : "secondary"}>
-                  {orderData.payment_status || "unpaid"}
+                <Badge variant={["paid", "paid_direct"].includes(orderData.payment_status) || paidDirect ? "default" : "secondary"}>
+                  {paidDirect || orderData.payment_status === "paid_direct"
+                    ? "Paid by MoMo"
+                    : orderData.payment_status === "awaiting_direct"
+                    ? "Awaiting payment"
+                    : orderData.payment_status || "unpaid"}
                 </Badge>
               </div>
+              {orderData.payment_method === "direct_momo" && (
+                <p className="text-xs text-muted-foreground">
+                  Customer pays your MoMo number directly. They see it after you confirm the order.
+                </p>
+              )}
+              {orderData.payment_status === "awaiting_direct" && !paidDirect && order.status !== "cancelled" && (
+                <Button
+                  size="sm"
+                  className="w-full mt-2"
+                  disabled={marking}
+                  onClick={async () => {
+                    setMarking(true);
+                    const { error } = await (supabase.rpc as any)("mark_direct_payment_received", { _order_id: order.id });
+                    setMarking(false);
+                    if (error) return toast.error(error.message);
+                    setPaidDirect(true);
+                    toast.success("Marked as paid");
+                  }}
+                >
+                  Mark payment received
+                </Button>
+              )}
               {orderData.delivery_fee > 0 && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Delivery Fee</span>

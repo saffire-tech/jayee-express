@@ -676,6 +676,7 @@ export type Database = {
           final_delivery_fee: number | null
           id: string
           notes: string | null
+          payment_method: string
           payment_reference: string | null
           payment_status: string
           status: string
@@ -704,6 +705,7 @@ export type Database = {
           final_delivery_fee?: number | null
           id?: string
           notes?: string | null
+          payment_method?: string
           payment_reference?: string | null
           payment_status?: string
           status?: string
@@ -731,6 +733,7 @@ export type Database = {
           final_delivery_fee?: number | null
           id?: string
           notes?: string | null
+          payment_method?: string
           payment_reference?: string | null
           payment_status?: string
           status?: string
@@ -1831,6 +1834,7 @@ export type Database = {
           longitude: number | null
           monthly_fee: number | null
           name: string
+          online_payment_enabled: boolean
           phone: string | null
           product_limit: number
           rejection_reason: string | null
@@ -1861,6 +1865,7 @@ export type Database = {
           longitude?: number | null
           monthly_fee?: number | null
           name: string
+          online_payment_enabled?: boolean
           phone?: string | null
           product_limit?: number
           rejection_reason?: string | null
@@ -1890,6 +1895,7 @@ export type Database = {
           longitude?: number | null
           monthly_fee?: number | null
           name?: string
+          online_payment_enabled?: boolean
           phone?: string | null
           product_limit?: number
           rejection_reason?: string | null
@@ -2224,6 +2230,10 @@ export type Database = {
         }
         Returns: Json
       }
+      create_direct_orders: {
+        Args: { _delivery?: Json; _items: Json }
+        Returns: Json
+      }
       create_pos_sale: {
         Args: {
           _amount_received: number
@@ -2251,6 +2261,16 @@ export type Database = {
       finalize_order_payment: {
         Args: { _amount: number; _reference: string }
         Returns: Json
+      }
+      get_direct_payment_details: {
+        Args: { _order_id: string }
+        Returns: {
+          account_name: string
+          amount: number
+          momo_number: string
+          momo_provider: string
+          store_name: string
+        }[]
       }
       get_my_momo: {
         Args: Record<PropertyKey, never>
@@ -2323,6 +2343,10 @@ export type Database = {
           status: string
           subscription_active: boolean
         }[]
+      }
+      mark_direct_payment_received: {
+        Args: { _order_id: string }
+        Returns: undefined
       }
       move_to_dlq: {
         Args: {

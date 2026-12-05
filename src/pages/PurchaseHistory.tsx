@@ -1,4 +1,5 @@
 import { getCdnImageUrl } from "@/lib/cdn";
+import DirectPaymentCard from "@/components/payments/DirectPaymentCard";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -129,6 +130,8 @@ interface OrderItem {
 
 interface Order {
   id: string;
+  payment_method?: string | null;
+  payment_status?: string | null;
   store_id: string;
   total_amount: number;
   status: string;
@@ -384,7 +387,9 @@ const PurchaseHistory = () => {
           delivery_status,
           delivery_latitude,
           delivery_longitude,
-          delivery_person_id
+          delivery_person_id,
+          payment_method,
+          payment_status
         `)
         .eq("buyer_id", user.id)
         .order("created_at", { ascending: false });
@@ -608,6 +613,12 @@ const PurchaseHistory = () => {
 
                 {/* Status Tracker */}
                 <OrderStatusTracker status={order.status} />
+
+                {order.payment_method === "direct_momo" && (
+                  <div className="mt-4">
+                    <DirectPaymentCard orderId={order.id} status={order.status} paymentStatus={order.payment_status} />
+                  </div>
+                )}
 
                 <div className="space-y-3 mb-4 mt-4">
                   {order.order_items.map((item) => (
