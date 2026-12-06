@@ -1,7 +1,7 @@
-# Variant selection
 # Rider payment activation
-- [ ] Fix weekly subscription activation and prevent false success responses.
-- [ ] Recover verified paid rider subscriptions and validate activation without another charge.
+- [x] Fix weekly subscription activation and prevent false success responses.
+- [x] Recover both Paystack-verified paid weeks and validate active access without another charge.
+- [ ] Verify the restored Active badge in the signed-in rider dashboard (external Supabase sign-in unavailable).
 
 # Variant selection
 - [x] Require explicit variant selection across add-to-cart and checkout.
