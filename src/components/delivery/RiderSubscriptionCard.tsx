@@ -36,6 +36,11 @@ const RiderSubscriptionCard = ({ onPaid }: { onPaid?: () => void }) => {
 
   useEffect(() => {
     load();
+    if (!user) return;
+    const channel = supabase.channel(`rider-weekly-fee-${crypto.randomUUID()}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "platform_settings", filter: "key=eq.rider_weekly_fee" }, () => { load(); })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
   }, [user]);
 
   const handleRenew = () => setPayOpen(true);

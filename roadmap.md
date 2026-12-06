@@ -1,3 +1,9 @@
+# Admin rider fee
+- [x] Replace unused plan controls with the current weekly rider fee and a save action.
+- [x] Allow signed-in fee reads while retaining admin-only writes and live rider price updates.
+- [x] Validate saving and fee permissions with rollback tests and seven passing fee tests.
+- [ ] Verify the admin save on screen (signed-in access unavailable for external Supabase).
+
 # Rider payment activation
 - [x] Fix weekly subscription activation and prevent false success responses.
 - [x] Recover both Paystack-verified paid weeks and validate active access without another charge.

@@ -6,7 +6,7 @@ import { Users, Store, Package, ShoppingCart, TrendingUp, Eye } from 'lucide-rea
 import { Skeleton } from '@/components/ui/skeleton';
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
 import AnnouncementsManager from '@/components/admin/AnnouncementsManager';
-import SubscriptionPlansManager from '@/components/admin/SubscriptionPlansManager';
+import RiderSubscriptionFeeManager from '@/components/admin/RiderSubscriptionFeeManager';
 import LocationsManager from '@/components/admin/LocationsManager';
 import MaintenanceModeCard from '@/components/admin/MaintenanceModeCard';
 
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="mt-8">
-        <SubscriptionPlansManager />
+        <RiderSubscriptionFeeManager />
       </div>
 
       <div className="mt-8">
