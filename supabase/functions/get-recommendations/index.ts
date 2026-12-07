@@ -91,7 +91,7 @@ serve(async (req) => {
         image_url,
         store:stores!inner(name, campus, city, is_verified, is_suspended, subscription_expires_at)
       `)
-      .eq('is_active', true)
+      .eq('is_active', true).or(`menu_days.is.null,menu_days.cs.{${((new Date().getUTCDay()+6)%7)+1}}`)
       .eq('store.is_verified', true)
       .eq('store.is_suspended', false)
       .gt('store.subscription_expires_at', new Date().toISOString())

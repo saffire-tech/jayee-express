@@ -1,4 +1,5 @@
 import { getCdnImageUrl } from "@/lib/cdn";
+import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X, Package, Store, Loader2 } from "lucide-react";
@@ -52,7 +53,7 @@ const GlobalSearch = ({ variant = "navbar", placeholder = "Search products, stor
           supabase
             .from("products")
             .select("id, name, image_url, price, category")
-            .eq("is_active", true)
+            .eq("is_active", true).or(onMenuTodayFilter())
             .ilike("name", `%${query}%`)
             .limit(5),
           supabase

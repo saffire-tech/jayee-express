@@ -1,4 +1,5 @@
 import { getCdnImageUrl } from "@/lib/cdn";
+import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -68,7 +69,7 @@ const RecommendedProducts = () => {
           image_url,
           store:stores!inner(name, campus, is_verified, is_suspended, subscription_expires_at)
         `)
-        .eq('is_active', true)
+        .eq('is_active', true).or(onMenuTodayFilter())
         .eq('is_featured', true)
         .eq('store.is_verified', true)
         .eq('store.is_suspended', false)

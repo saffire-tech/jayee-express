@@ -1,4 +1,5 @@
 import { getCdnImageUrl } from "@/lib/cdn";
+import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -29,7 +30,7 @@ const AdvertisementCarousel = () => {
       const { data, error } = await supabase
         .from("products")
         .select("id, name, price, image_url, description, store:stores(name, campus)")
-        .eq("is_active", true)
+        .eq("is_active", true).or(onMenuTodayFilter())
         .eq("is_featured", true)
         .order("created_at", { ascending: false })
         .limit(12);

@@ -1,4 +1,5 @@
 import { getCdnImageUrl } from "@/lib/cdn";
+import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -77,7 +78,7 @@ const fetchAllProducts = async (): Promise<Product[]> => {
       views,
       store:stores(name, campus)
     `)
-    .eq('is_active', true);
+    .eq('is_active', true).or(onMenuTodayFilter());
 
   if (error) throw error;
   

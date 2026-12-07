@@ -1,4 +1,5 @@
 import { getCdnImageUrl } from "@/lib/cdn";
+import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
@@ -48,7 +49,7 @@ const SimilarProducts = ({ currentProductId, category, price }: SimilarProductsP
           category,
           store:stores(name, campus)
         `)
-        .eq('is_active', true)
+        .eq('is_active', true).or(onMenuTodayFilter())
         .eq('category', category)
         .neq('id', currentProductId)
         .gte('price', minPrice)

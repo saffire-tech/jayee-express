@@ -37,3 +37,16 @@ export const buildSlots = (open: string, close: string, durationMin: number) => 
   for (let m = toMin(open); m + durationMin <= toMin(close); m += step) out.push(toTime(m));
   return out;
 };
+
+/** ISO weekday (1=Mon…7=Sun) in Accra, which runs on UTC all year. */
+export const accraIsoDow = (d: Date = new Date()) => ((d.getUTCDay() + 6) % 7) + 1;
+
+/** PostgREST `.or()` filter: non-menu products, or menu dishes served today. */
+export const onMenuTodayFilter = (d: Date = new Date()) => `menu_days.is.null,menu_days.cs.{${accraIsoDow(d)}}`;
+
+/** Client-side equivalent of onMenuTodayFilter. */
+export const isAvailableToday = (menuDays: number[] | null | undefined, d: Date = new Date()) =>
+  !menuDays?.length || menuDays.includes(accraIsoDow(d));
+
+/** Restaurant dishes are not stock-tracked; this stands in for "unlimited". */
+export const UNTRACKED_STOCK = 100000;

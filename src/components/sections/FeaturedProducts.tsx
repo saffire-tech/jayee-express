@@ -1,4 +1,5 @@
 import { getCdnImageUrl } from "@/lib/cdn";
+import { onMenuTodayFilter } from "@/lib/menuDays";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Star, Package } from "lucide-react";
@@ -28,7 +29,7 @@ const fetchFeaturedProducts = async (category: string | null): Promise<Product[]
   let query = supabase
     .from('products')
     .select(`id, name, price, image_url, category, views, store:stores(name, logo_url)`)
-    .eq('is_active', true);
+    .eq('is_active', true).or(onMenuTodayFilter());
 
   if (category) {
     query = query.eq('category', category);

@@ -11,7 +11,9 @@ import MultiImageUpload from "./MultiImageUpload";
 import ProductVideoUpload from "./ProductVideoUpload";
 import ImageUpload from "./ImageUpload";
 import type { Product } from "@/hooks/useStore";
-import { WEEKDAYS } from "@/lib/menuDays";
+import { WEEKDAYS, UNTRACKED_STOCK } from "@/lib/menuDays";
+
+const FOOD_SIZES = ["Small", "Medium", "Large"];
 
 const categories = [
   "Food",
@@ -96,7 +98,7 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
     name: product?.name || "",
     description: product?.description || "",
     price: product?.price?.toString() || "",
-    category: product?.category || "",
+    category: isRestaurant ? "Food" : product?.category || "",
     images: getInitialImages(),
     video_url: (product as any)?.video_url || null as string | null,
     is_service: product?.is_service || false,
@@ -119,9 +121,9 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
         video_url: formData.video_url || null,
         is_service: formData.is_service,
         is_active: formData.is_active,
-        stock: parseInt(formData.stock) || 0,
+        stock: isRestaurant ? UNTRACKED_STOCK : parseInt(formData.stock) || 0,
         ...(isRestaurant ? { menu_days: formData.menu_days.length ? [...formData.menu_days].sort() : null } : {}),
-        variants: variants,
+        variants: isRestaurant ? variants.map((v) => ({ ...v, material: "", stock: UNTRACKED_STOCK })) : variants,
       });
     } finally {
       setLoading(false);
@@ -202,7 +204,7 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
           />
         </div>
 
-        <div>
+        {!isRestaurant && <div>
           <Label htmlFor="category">Category *</Label>
           <Select 
             value={formData.category} 
@@ -217,9 +219,9 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </div>}
 
-        <div>
+        {!isRestaurant && <div>
           <Label htmlFor="stock">Base Stock Quantity</Label>
           <Input
             id="stock"
@@ -231,8 +233,48 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
             className="mt-1"
             disabled={formData.is_service}
           />
-        </div>
+        </div>}
 
+        {isRestaurant ? (
+        <div className="md:col-span-2 border p-4 rounded-lg space-y-4 bg-card">
+          <div>
+            <h4 className="font-medium">Food Varieties</h4>
+            <p className="text-sm text-muted-foreground">Add each variety with its size, price and picture.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
+            <Input placeholder="Variety name (e.g. Jollof with chicken)" aria-label="Variety name" value={newColor} onChange={(e) => setNewColor(e.target.value)} />
+            <Select value={newSize} onValueChange={setNewSize}>
+              <SelectTrigger aria-label="Size"><SelectValue placeholder="Size" /></SelectTrigger>
+              <SelectContent className="bg-background border border-border">
+                {FOOD_SIZES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Input type="number" step="0.01" min="0" placeholder="Price (₵)" aria-label="Variety price" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
+            <ImageUpload currentImageUrl={newImageUrl || undefined} onImageUploaded={(url) => setNewImageUrl(url)} onImageRemoved={() => setNewImageUrl(null)} />
+          </div>
+          <Button type="button" variant="outline" disabled={!newColor.trim() || !newSize || !newPrice}
+            onClick={() => {
+              setVariants([...variants, { color: newColor.trim(), size: newSize, material: "", stock: UNTRACKED_STOCK, imageUrl: newImageUrl || null, price: parseFloat(newPrice), description: null }]);
+              setNewColor(""); setNewSize(""); setNewPrice(""); setNewImageUrl(null);
+            }}>
+            + Add Variety
+          </Button>
+          {variants.length > 0 && (
+            <div className="space-y-2 mt-2">
+              {variants.map((v, index) => (
+                <div key={index} className="flex justify-between items-center bg-muted p-2 rounded text-sm gap-2">
+                  <div className="flex items-center gap-3">
+                    {v.imageUrl && <img src={v.imageUrl} alt={v.color} className="h-12 w-12 rounded object-cover" />}
+                    <span><strong>{v.color}</strong>{v.size ? ` · ${v.size}` : ""}{v.price != null ? ` · ₵${Number(v.price).toLocaleString()}` : ""}</span>
+                  </div>
+                  <button type="button" onClick={() => setVariants(variants.filter((_, i) => i !== index))} className="text-destructive text-xs hover:underline">Remove</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        ) : (
+        <>
         {/* Product Variants Section with Image Upload, Price & Description */}
         <div className="md:col-span-2 border p-4 rounded-lg space-y-4 bg-card">
           <div>
@@ -348,6 +390,8 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
             </div>
           )}
         </div>
+        </>
+        )}
 
         {isRestaurant && (
           <div className="p-4 bg-muted rounded-lg space-y-3">
@@ -367,7 +411,7 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
                 );
               })}
             </div>
-            <p className="text-xs text-muted-foreground">Stock is how many plates you can sell in total; update it each day.</p>
+            <p className="text-xs text-muted-foreground">On other days this dish is hidden from the homepage and products page.</p>
           </div>
         )}
 

@@ -1,3 +1,4 @@
+import { UNTRACKED_STOCK } from "@/lib/menuDays";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect, useMemo, useRef, type TouchEvent, type PointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -596,7 +597,7 @@ const ProductDetail = () => {
               <p className="text-sm">
                 <span className="text-muted-foreground">Stock: </span>
                 <span className={availableStock > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'}>
-                  {availableStock > 0 ? `${availableStock} available` : 'Out of stock'}
+                  {availableStock >= UNTRACKED_STOCK ? 'Available' : availableStock > 0 ? `${availableStock} available` : 'Out of stock'}
                 </span>
               </p>
             )}
