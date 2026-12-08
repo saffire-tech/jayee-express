@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import {
-  Utensils, Shirt, Laptop, Droplet, BookOpen, Sparkles, Camera,
+  Utensils, Shirt, Laptop, Droplet, BookOpen, Sparkles, Camera, Pill,
   ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ const categories = [
   { name: "Stationary", icon: BookOpen },
   { name: "Cosmetics", icon: Sparkles },
   { name: "Photography", icon: Camera },
+  { name: "Pharmacy", icon: Pill },
 ];
 
 interface CategoriesSectionProps {

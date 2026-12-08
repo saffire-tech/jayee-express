@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Utensils, Shirt, Laptop, Droplet, BookOpen, Sparkles, Camera,
+  Utensils, Shirt, Laptop, Droplet, BookOpen, Sparkles, Camera, Pill,
   ChevronLeft, ChevronRight, LayoutGrid,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ const categories = [
   { name: "Stationary", icon: BookOpen },
   { name: "Cosmetics", icon: Sparkles },
   { name: "Photography", icon: Camera },
+  { name: "Pharmacy", icon: Pill },
 ];
 
 interface Props {

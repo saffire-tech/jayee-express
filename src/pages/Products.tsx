@@ -52,6 +52,7 @@ const CATEGORIES = [
   'Services',
   'Beauty',
   'Sports',
+  'Pharmacy',
   'Other'
 ];
 

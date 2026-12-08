@@ -23,6 +23,7 @@ const categories = [
   "Stationary",
   "Cosmetics",
   "Photography",
+  "Pharmacy",
 ];
 
 export interface ProductVariantInput {
