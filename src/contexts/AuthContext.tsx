@@ -1,3 +1,4 @@
+import type React from "react";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,7 +28,9 @@ interface AuthContextType {
   switchMode: (mode: "buyer" | "seller" | "delivery") => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+// Keep one context instance across hot reloads so providers and consumers always match.
+const g = globalThis as unknown as { __authContext?: React.Context<AuthContextType | undefined> };
+const AuthContext = g.__authContext ?? (g.__authContext = createContext<AuthContextType | undefined>(undefined));
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
