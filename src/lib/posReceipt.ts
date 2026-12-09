@@ -32,7 +32,7 @@ export function receiptText(r: ReceiptData) {
   return lines.filter((l, idx, a) => l !== "" || a[idx - 1] !== "").join("\n");
 }
 
-export function receiptPdf(r: ReceiptData, logo?: string): jsPDF {
+export function receiptPdf(r: ReceiptData, storeLogo?: string, appLogo?: string): jsPDF {
   const doc = new jsPDF({ unit: "mm", format: [80, 297] });
   let y = 10;
   const ensureSpace = (height: number) => {
@@ -49,7 +49,7 @@ export function receiptPdf(r: ReceiptData, logo?: string): jsPDF {
     doc.text(left, 5, y); doc.text(right, 75, y, { align: "right" }); y += 5;
   };
   const rule = () => { ensureSpace(4); doc.setLineDashPattern([1, 1], 0); doc.line(5, y - 2, 75, y - 2); y += 2; };
-  if (logo) { try { doc.addImage(logo, "PNG", 30, y, 20, 20); y += 24; } catch { /* Text branding is always available. */ } }
+  if (storeLogo) { try { doc.addImage(storeLogo, "PNG", 30, y, 20, 20); y += 24; } catch { /* Store name remains available as text. */ } }
   center(r.storeName, 13, true);
   if (r.storeLocation) center(r.storeLocation, 8);
   if (r.storePhone) center(`Tel: ${r.storePhone}`, 8);
@@ -82,6 +82,10 @@ export function receiptPdf(r: ReceiptData, logo?: string): jsPDF {
   row("Paid by", PAYMENT_LABELS[r.paymentMethod] ?? r.paymentMethod);
   if (r.paymentMethod === "cash") { row("Received", c(r.amountReceived ?? r.total)); row("Change", c(r.changeDue)); }
   y += 4; center("Thank you for shopping with us!", 8);
+  if (appLogo) {
+    ensureSpace(24);
+    try { doc.addImage(appLogo, "PNG", 30, y, 20, 12); y += 15; } catch { /* Keep text branding if the image cannot be embedded. */ }
+  }
   center("Powered by Jayee Express", 7);
   return doc;
 }
