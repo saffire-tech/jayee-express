@@ -1,3 +1,8 @@
+# WhatsApp Status sharing
+- [x] Separate picture preparation from sharing and retain pictures for retries/downloads.
+- [x] Verify five sharing regression tests and isolated phone/desktop preparation plus blocked-share retries.
+- [ ] Verify posting in WhatsApp on the owner's phone (requires their device and WhatsApp).
+
 # Admin rider fee
 - [x] Replace unused plan controls with the current weekly rider fee and a save action.
 - [x] Allow signed-in fee reads while retaining admin-only writes and live rider price updates.

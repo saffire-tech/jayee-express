@@ -9,6 +9,15 @@ export const chunk = <T,>(items: T[], size = STATUS_BATCH_SIZE): T[][] => {
   return out;
 };
 
+/** Invoke directly from a click, with already-generated files, to retain user activation. */
+export function shareStatusFiles(files: File[]): Promise<void> {
+  const data: ShareData = { files };
+  if (!navigator.share || !navigator.canShare?.(data)) {
+    throw new DOMException("File sharing is unavailable", "NotSupportedError");
+  }
+  return navigator.share(data);
+}
+
 export interface StatusCardProduct {
   id: string;
   name: string;
@@ -44,7 +53,8 @@ export async function makeStatusCard(p: StatusCardProduct, shopName: string): Pr
   const W = 1080, H = 1920;
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("Picture creation is unavailable in this browser");
   ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0, 0, W, H);
 
   const src = p.image_url || p.images?.[0];
@@ -77,6 +87,7 @@ export async function makeStatusCard(p: StatusCardProduct, shopName: string): Pr
   try { blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.9)); } catch { blob = null; }
   if (!blob) {
     // Image host blocked reuse; redraw without the photo.
+    if (!src) throw new Error("Could not create a product picture");
     return makeStatusCard({ ...p, image_url: null, images: [] }, shopName);
   }
   const safe = p.name.replace(/[^a-z0-9]+/gi, "-").slice(0, 40) || "product";
