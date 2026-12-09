@@ -5,10 +5,11 @@ import { Download, Printer, Share2, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { PAYMENT_LABELS, receiptNo, receiptPdf, receiptText, type ReceiptData } from "@/lib/posReceipt";
+import jayeeLogo from "@/assets/shodel-logo.png";
 
 interface Props { receipt: ReceiptData | null; onClose: () => void }
 
-function loadLogo(url?: string | null): Promise<string | undefined> {
+function loadLogo(url?: string | null, isStoreLogo = true): Promise<string | undefined> {
   if (!url) return Promise.resolve(undefined);
   return new Promise((resolve) => {
     const image = new Image(); image.crossOrigin = "anonymous";
@@ -26,20 +27,20 @@ function loadLogo(url?: string | null): Promise<string | undefined> {
       } catch { resolve(undefined); }
     };
     image.onerror = () => { clearTimeout(timer); resolve(undefined); };
-    image.src = getCdnImageUrl(url);
+    image.src = isStoreLogo ? getCdnImageUrl(url) : url;
   });
 }
 
 const ReceiptDialog = ({ receipt, onClose }: Props) => {
-  const [prepared, setPrepared] = useState<{ receipt: ReceiptData; file: File; logo?: string } | null>(null);
+  const [prepared, setPrepared] = useState<{ receipt: ReceiptData; file: File; storeLogo?: string; appLogo?: string } | null>(null);
   useEffect(() => {
     let cancelled = false;
     setPrepared(null);
     if (receipt) {
-      void loadLogo(receipt.storeLogo).then((logo) => {
+      void Promise.all([loadLogo(receipt.storeLogo), loadLogo(jayeeLogo, false)]).then(([storeLogo, appLogo]) => {
         if (cancelled) return;
-        const file = new File([receiptPdf(receipt, logo).output("blob")], `receipt-${receiptNo(receipt.receiptNumber).slice(1)}.pdf`, { type: "application/pdf" });
-        setPrepared({ receipt, file, logo });
+        const file = new File([receiptPdf(receipt, storeLogo, appLogo).output("blob")], `receipt-${receiptNo(receipt.receiptNumber).slice(1)}.pdf`, { type: "application/pdf" });
+        setPrepared({ receipt, file, storeLogo, appLogo });
       });
     }
     return () => { cancelled = true; };
@@ -56,7 +57,7 @@ const ReceiptDialog = ({ receipt, onClose }: Props) => {
   };
   const print = () => {
     if (!ready) return;
-    const doc = receiptPdf(r, ready.logo); doc.autoPrint();
+    const doc = receiptPdf(r, ready.storeLogo, ready.appLogo); doc.autoPrint();
     const url = URL.createObjectURL(doc.output("blob"));
     const popup = window.open(url, "_blank");
     if (!popup) toast.error("Allow pop-ups to print, or download the PDF.");
@@ -110,6 +111,10 @@ const ReceiptDialog = ({ receipt, onClose }: Props) => {
               <div className="flex justify-between text-muted-foreground"><span>Received</span><span>₵{(r.amountReceived ?? r.total).toFixed(2)}</span></div>
               <div className="flex justify-between text-muted-foreground"><span>Change</span><span>₵{r.changeDue.toFixed(2)}</span></div>
             </>}
+          </div>
+          <div className="border-t border-dashed border-border pt-3 text-center">
+            <img src={jayeeLogo} alt="Jayee Express" className="h-8 w-auto object-contain mx-auto" />
+            <p className="text-xs text-muted-foreground mt-1">Powered by Jayee Express</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
