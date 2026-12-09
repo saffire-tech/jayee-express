@@ -1,4 +1,4 @@
-import { UNTRACKED_STOCK } from "@/lib/menuDays";
+import { UNTRACKED_STOCK, defaultFoodOrderDate, foodOrderDates, formatMenuDate } from "@/lib/menuDays";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect, useMemo, useRef, type TouchEvent, type PointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -45,6 +45,7 @@ interface Product {
   stock: number | null;
   is_service: boolean | null;
   store_id: string;
+  menu_days?: number[] | null;
   store: {
     id: string;
     name: string;
@@ -52,6 +53,7 @@ interface Product {
     description: string | null;
     location: string | null;
     user_id: string;
+    store_type?: string;
   };
 }
 
@@ -89,6 +91,13 @@ const ProductDetail = () => {
   const [submittingReview, setSubmittingReview] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showVideo, setShowVideo] = useState(true);
+  const [chosenMenuDate, setChosenMenuDate] = useState<string | null>(null);
+  const isFood = product?.store?.store_type === 'restaurant' || !!product?.menu_days?.length;
+  const automaticMenuDate = defaultFoodOrderDate(product?.menu_days);
+  const availableMenuDates = foodOrderDates(product?.menu_days);
+  const menuDate = automaticMenuDate || (availableMenuDates.some(d => d.date === chosenMenuDate) ? chosenMenuDate : null);
+
+  useEffect(() => { setChosenMenuDate(null); }, [id]);
 
   useProductViewTracking(id);
 
@@ -168,7 +177,7 @@ const ProductDetail = () => {
       .from('products')
       .select(`
         *,
-        store:stores(id, name, logo_url, description, location, user_id)
+        store:stores(id, name, logo_url, description, location, user_id, store_type)
       `)
       .eq('id', id)
       .maybeSingle();
@@ -294,6 +303,10 @@ const ProductDetail = () => {
 
   const handleAddToCart = async () => {
     if (!product) return;
+    if (isFood && !menuDate) {
+      toast.error('Please select an available menu day.');
+      return;
+    }
 
     if (variants.length > 0) {
       const needColor = colors.length > 0 && !selectedColor;
@@ -313,14 +326,15 @@ const ProductDetail = () => {
     await addToCart(
       product.id,
       quantity,
-      selectedVariant
-        ? {
+      {
+        ...(selectedVariant ? {
             variantId: selectedVariant.id,
             color: selectedVariant.color,
             size: selectedVariant.size,
             material: selectedVariant.material,
-          }
-        : undefined
+          } : {}),
+        ...(isFood ? { menuDate } : {}),
+      }
     );
   };
 
@@ -605,6 +619,24 @@ const ProductDetail = () => {
             <Separator />
 
             <div className="space-y-4">
+              {isFood && (
+                automaticMenuDate ? (
+                  <p className="text-sm font-medium">For today · {formatMenuDate(automaticMenuDate)}</p>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">Available menu days</p>
+                    <div className="flex flex-wrap gap-2">
+                      {availableMenuDates.map(day => (
+                        <Button key={day.date} size="sm" variant={menuDate === day.date ? 'default' : 'outline'}
+                          onClick={() => setChosenMenuDate(day.date)}>
+                          {formatMenuDate(day.date)}
+                        </Button>
+                      ))}
+                    </div>
+                    {!availableMenuDates.length && <p className="text-sm text-muted-foreground">Not available this week.</p>}
+                  </div>
+                )
+              )}
               <div className="flex items-center gap-4">
                 <span className="text-sm font-medium">Quantity:</span>
                 <div className="flex items-center border rounded-md">
@@ -631,7 +663,7 @@ const ProductDetail = () => {
                   size="lg"
                   className="flex-1"
                   onClick={handleAddToCart}
-                  disabled={!product.is_service && availableStock <= 0}
+                  disabled={(!product.is_service && availableStock <= 0) || (isFood && !menuDate)}
                 >
                   <ShoppingCart className="mr-2 h-5 w-5" />
                   Add to Cart

@@ -1,3 +1,9 @@
+# Food order dates
+- [x] Automatically select today's Accra date for available dishes; show valid dates otherwise.
+- [x] Preserve the food date when choosing a required variety.
+- [ ] Run date tests and check the product date display.
+- [ ] Verify a real food order in the signed-in cart (owner/buyer sign-in unavailable).
+
 # WhatsApp Status sharing
 - [x] Separate picture preparation from sharing and retain pictures for retries/downloads.
 - [x] Verify five sharing regression tests and isolated phone/desktop preparation plus blocked-share retries.

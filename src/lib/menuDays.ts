@@ -48,5 +48,15 @@ export const onMenuTodayFilter = (d: Date = new Date()) => `menu_days.is.null,me
 export const isAvailableToday = (menuDays: number[] | null | undefined, d: Date = new Date()) =>
   !menuDays?.length || menuDays.includes(accraIsoDow(d));
 
+/** Order dates use the shop's Accra date, not the customer's device timezone. */
+export const foodOrderDates = (menuDays: number[] | null | undefined, from = new Date()) =>
+  Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate() + i));
+    return { date: day.toISOString().slice(0, 10), iso: accraIsoDow(day) };
+  }).filter((day) => !menuDays?.length || menuDays.includes(day.iso));
+
+export const defaultFoodOrderDate = (menuDays: number[] | null | undefined, from = new Date()) =>
+  isAvailableToday(menuDays, from) ? from.toISOString().slice(0, 10) : null;
+
 /** Restaurant dishes are not stock-tracked; this stands in for "unlimited". */
 export const UNTRACKED_STOCK = 100000;

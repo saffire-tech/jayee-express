@@ -3,6 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './AuthContext';
 import { toast } from 'sonner';
 import VariantPickerDialog, { PickedVariant } from '@/components/cart/VariantPickerDialog';
+import { defaultFoodOrderDate } from '@/lib/menuDays';
+import { useNavigate } from 'react-router-dom';
 
 interface CartItem {
   id: string;
@@ -44,6 +46,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -203,7 +206,24 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       toast.error('Please login to add items to cart');
       return;
     }
-    if (variantMeta?.variantId || variantMeta?.menuDate) {
+    if (!variantMeta?.menuDate) {
+      const { data: product, error } = await supabase.from('products')
+        .select('menu_days, slug, store:stores(store_type)').eq('id', productId).maybeSingle();
+      if (error) {
+        toast.error('Could not check food availability. Please try again.');
+        return;
+      }
+      const store = Array.isArray(product?.store) ? product.store[0] : product?.store;
+      if (store?.store_type === 'restaurant' || product?.menu_days?.length) {
+        const menuDate = defaultFoodOrderDate(product?.menu_days);
+        if (!menuDate) {
+          navigate(`/products/${product?.slug || productId}`);
+          return;
+        }
+        variantMeta = { ...variantMeta, menuDate };
+      }
+    }
+    if (variantMeta?.variantId) {
       await addToCartWithMeta(productId, quantity, variantMeta);
       return;
     }
@@ -217,12 +237,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         productId,
         onConfirm: async (v) => {
           setPicker(null);
-          await addToCartWithMeta(productId, quantity, v);
+          await addToCartWithMeta(productId, quantity, { ...variantMeta, ...v });
         },
       });
       return;
     }
-    await addToCartWithMeta(productId, quantity, undefined);
+    await addToCartWithMeta(productId, quantity, variantMeta);
   };
 
   const itemNeedsVariant = (item: CartItem) =>

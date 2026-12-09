@@ -26,6 +26,7 @@
 - Security regression checks live in `tests/security-hardening.sql` (run via the migration tool; rolls back).
 
 # Daily menus and bookings
+- Product food orders default to today's Accra date when on-menu; otherwise require an available date within today..+6, preserving that date through variant selection. Why: today's orders need no redundant day choice.
 - Menu dishes are products with `menu_days` (ISO weekdays); `cart_items`/`order_items.menu_date` are validated by the `validate_menu_date` trigger (today..+6, weekday match). Why: one check covers cart, online and direct-MoMo checkout.
 - Bookings change only via `create_booking`/`confirm_booking`(service_role, from payment-finalize kind `booking_deposit`)/`call_next_booking`/`mark_booking`/`cancel_my_booking`. Why: numbers, slot capacity and deposits must be server-decided.
 - Booking deposits credit the shop wallet and have no refund path. Booking push text is built server-side in `send-push-notification` (type `booking`).
