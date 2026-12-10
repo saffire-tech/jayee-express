@@ -25,6 +25,8 @@ interface Store {
   logo_url: string | null;
   cover_url: string | null;
   location: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   phone: string | null;
   is_verified: boolean | null;
   total_views: number | null;
@@ -270,11 +272,22 @@ const StorePage = () => {
                   )}
 
                   <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-4">
-                    {store.location && (
-                      <div className="flex items-center gap-1">
+                    {(store.location || (store.latitude != null && store.longitude != null)) && (
+                      <a
+                        href={
+                          store.latitude != null && store.longitude != null
+                            ? `https://www.google.com/maps/dir/?api=1&destination=${store.latitude},${store.longitude}`
+                            : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${store.name}, ${store.location}, Accra, Ghana`)}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-primary hover:underline"
+                        title="Get directions to this shop"
+                      >
                         <MapPin className="h-4 w-4" />
-                        <span>{store.location}</span>
-                      </div>
+                        <span>{store.location || 'View on map'}</span>
+                        <span className="text-xs">· Directions</span>
+                      </a>
                     )}
                     <div className="flex items-center gap-1">
                       <Package className="h-4 w-4" />
