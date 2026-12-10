@@ -1,7 +1,7 @@
 # Food order dates
 - [x] Automatically select today's Accra date for available dishes; show valid dates otherwise.
 - [x] Preserve the food date when choosing a required variety.
-- [ ] Run date tests and check the product date display.
+- [x] Verify 12 date tests and product-page today/future date choices on phone size.
 - [ ] Verify a real food order in the signed-in cart (owner/buyer sign-in unavailable).
 
 # WhatsApp Status sharing
