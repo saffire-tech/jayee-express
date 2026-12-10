@@ -32,7 +32,7 @@ const SellerBookings = () => {
   if (!user) return <Shell><p>Please <Link to="/auth" className="text-primary underline">sign in</Link>.</p></Shell>;
   if (isLoading) return <Shell><Loader2 className="h-6 w-6 animate-spin" /></Shell>;
   if (!store) return <Shell><p>You don't have a shop yet.</p></Shell>;
-  if (store.store_type !== "service") return <Shell><p>Set your shop type to Barber / Salon in <Link to="/seller" className="text-primary underline">My Store → Settings</Link> to use bookings.</p></Shell>;
+  if (store.store_type !== "service") return <Shell><p>Set your shop type to Service provider in <Link to="/seller" className="text-primary underline">My Store → Settings</Link> to use bookings.</p></Shell>;
 
   return (
     <Shell>

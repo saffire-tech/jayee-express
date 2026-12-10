@@ -75,7 +75,7 @@ const MyBookings = () => {
         <h1 className="mb-6 flex items-center gap-2 text-2xl font-bold"><CalendarClock className="h-6 w-6 text-primary" /> My bookings</h1>
         {!user ? <p className="text-muted-foreground">Please <Link to="/auth" className="text-primary underline">sign in</Link> to see your bookings.</p>
           : isLoading ? <Loader2 className="h-6 w-6 animate-spin" />
-          : !bookings?.length ? <p className="text-muted-foreground">No bookings yet. Find a barber or salon in <Link to="/stores" className="text-primary underline">Stores</Link>.</p>
+          : !bookings?.length ? <p className="text-muted-foreground">No bookings yet. Find a service provider in <Link to="/stores" className="text-primary underline">Stores</Link>.</p>
           : (
             <div className="space-y-4">
               {bookings.map((b) => {

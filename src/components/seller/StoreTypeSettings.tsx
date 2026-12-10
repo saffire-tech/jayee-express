@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const TYPES = [
   { value: "retail", label: "Regular shop", hint: "Sell products", icon: Store },
   { value: "restaurant", label: "Restaurant", hint: "Daily menu by day", icon: UtensilsCrossed },
-  { value: "service", label: "Barber / Salon", hint: "Bookings & live queue", icon: Scissors },
+  { value: "service", label: "Service provider", hint: "Bookings & live queue", icon: Scissors },
 ];
 
 interface StoreTypeSettingsProps {
@@ -62,7 +62,7 @@ const StoreTypeSettings = ({ initialType, initialLocked, onSave }: StoreTypeSett
     <div className="space-y-3 rounded-xl border border-border p-4">
       <div>
         <p className="font-medium">Choose your shop type</p>
-        <p className="text-sm text-muted-foreground">Restaurants get a daily menu. Barbers and salons get bookings and a live queue.</p>
+        <p className="text-sm text-muted-foreground">Restaurants get a daily menu. Service providers get bookings and a live queue.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {TYPES.map((item) => (
