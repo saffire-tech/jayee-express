@@ -72,7 +72,7 @@ export const StoreCardSkeleton = () => (
 );
 
 export const ProductGridSkeleton = ({ count = 6 }: { count?: number }) => (
-  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+  <div className="grid grid-cols-3 lg:grid-cols-4 gap-1.5 sm:gap-3 md:gap-4">
     {Array.from({ length: count }).map((_, i) => (
       <ProductCardSkeleton key={i} />
     ))}
@@ -88,7 +88,7 @@ export const RecommendedGridSkeleton = ({ count = 4 }: { count?: number }) => (
 );
 
 export const StoreGridSkeleton = ({ count = 3 }: { count?: number }) => (
-  <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
+  <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
     {Array.from({ length: count }).map((_, i) => (
       <StoreCardSkeleton key={i} />
     ))}

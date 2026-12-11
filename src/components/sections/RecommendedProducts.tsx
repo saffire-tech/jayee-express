@@ -140,11 +140,11 @@ const RecommendedProducts = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+        <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-1.5 sm:gap-3 md:gap-4">
           {productsToShow.slice(0, 8).map((product) => (
             <Card
               key={product.id}
-              className="group cursor-pointer overflow-hidden hover:shadow-lg transition-all border-border hover:border-primary/30 rounded-2xl"
+              className="group cursor-pointer overflow-hidden hover:shadow-lg transition-all border-border hover:border-primary/30 rounded-md sm:rounded-2xl"
               onClick={() => navigate(`/products/${product.slug || product.id}`)}
             >
               <CardContent className="p-0">
@@ -171,12 +171,12 @@ const RecommendedProducts = () => {
                     <ShoppingCart className="h-3.5 w-3.5 md:h-4 md:w-4" />
                   </Button>
                 </div>
-                <div className="p-2.5 md:p-3">
-                  <h3 className="font-semibold text-sm line-clamp-1">{product.name}</h3>
-                  <p className="text-[11px] text-muted-foreground line-clamp-1">
+                <div className="p-1.5 sm:p-2.5 md:p-3">
+                  <h3 className="font-medium sm:font-semibold text-[11px] leading-tight sm:text-sm line-clamp-2 sm:line-clamp-1">{product.name}</h3>
+                  <p className="text-[10px] sm:text-[11px] text-muted-foreground line-clamp-1">
                     {product.store?.name} {product.store?.campus && `• ${product.store.campus}`}
                   </p>
-                  <p className="text-foreground font-bold text-sm mt-1">
+                  <p className="text-foreground font-bold text-xs sm:text-sm mt-0.5 sm:mt-1">
                     ₵{product.price.toFixed(2)}
                   </p>
                 </div>

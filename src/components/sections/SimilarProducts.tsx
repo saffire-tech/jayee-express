@@ -77,7 +77,7 @@ const SimilarProducts = ({ currentProductId, category, price }: SimilarProductsP
     return (
       <section className="mt-12">
         <h2 className="text-2xl font-bold mb-6">Similar Products</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-3 md:grid-cols-4 gap-1.5 sm:gap-4">
           {[...Array(4)].map((_, i) => (
             <Card key={i}>
               <CardContent className="p-0">
@@ -100,7 +100,7 @@ const SimilarProducts = ({ currentProductId, category, price }: SimilarProductsP
     <section className="mt-12">
       <h2 className="text-2xl font-bold mb-6">Similar Products</h2>
       
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-3 md:grid-cols-4 gap-1.5 sm:gap-4">
         {similarProducts.map((product) => (
           <Link key={product.id} to={`/products/${product.slug || product.id}`}>
             <Card className="group cursor-pointer overflow-hidden hover:shadow-lg transition-all h-full">

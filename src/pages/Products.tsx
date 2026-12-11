@@ -360,11 +360,11 @@ const Products = () => {
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap gap-3 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4">
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4">
               {paginatedProducts.map((product) => (
                 <div
                   key={product.id}
-                  className="group bg-card rounded-xl overflow-hidden border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover w-[calc(50%-6px)] sm:w-auto"
+                  className="group bg-card rounded-xl overflow-hidden border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover rounded-md sm:rounded-xl"
                 >
                   {/* Image */}
                   <Link to={`/products/${product.slug || product.id}`}>
@@ -381,10 +381,10 @@ const Products = () => {
                           <Package className="h-8 w-8 text-muted-foreground" />
                         </div>
                       )}
-                      <button aria-label={`Save ${product.name} to favourites`} className="absolute top-2 right-2 p-1.5 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors">
+                      <button aria-label={`Save ${product.name} to favourites`} className="absolute top-1 right-1 sm:top-2 sm:right-2 p-1 sm:p-1.5 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors">
                         <Heart className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive transition-colors" />
                       </button>
-                      <div className="absolute bottom-2 left-2 flex gap-1">
+                      <div className="absolute bottom-2 left-2 hidden sm:flex gap-1">
                         <span className="px-1.5 py-0.5 rounded-full bg-background/80 backdrop-blur-sm text-[10px] font-medium">
                           {product.category}
                         </span>
@@ -395,7 +395,7 @@ const Products = () => {
                         )}
                       </div>
                       {(product.views ?? 0) > 0 && (
-                        <div className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-background/80 backdrop-blur-sm text-[10px] font-medium text-muted-foreground">
+                        <div className="absolute top-2 left-2 hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-background/80 backdrop-blur-sm text-[10px] font-medium text-muted-foreground">
                           <Eye className="h-3 w-3" />
                           {product.views}
                         </div>
@@ -404,27 +404,27 @@ const Products = () => {
                   </Link>
 
                   {/* Content */}
-                  <div className="p-2.5 sm:p-3">
+                  <div className="p-1.5 sm:p-3">
                     <Link to={`/products/${product.slug || product.id}`}>
-                      <h2 className="font-semibold text-sm text-foreground mb-0.5 group-hover:text-primary transition-colors line-clamp-1">
+                      <h2 className="font-medium sm:font-semibold text-[11px] leading-tight sm:text-sm text-foreground mb-0.5 group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1">
                         {product.name}
                       </h2>
                     </Link>
-                    <p className="text-xs text-muted-foreground mb-1 line-clamp-1">
+                    <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 line-clamp-1">
                       by {product.store?.name || 'Unknown Seller'}
                     </p>
                     {product.store?.campus && (
-                      <p className="text-[10px] text-primary font-medium mb-2 flex items-center gap-1">
+                      <p className="text-[10px] text-primary font-medium mb-2 hidden sm:flex items-center gap-1">
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary/60" />
                         {product.store.campus}
                       </p>
                     )}
                     
-                    <div className="flex items-center justify-between gap-1">
-                      <p className="text-sm font-bold text-foreground">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                      <p className="text-xs sm:text-sm font-bold text-foreground">
                         ₵{product.price.toFixed(2)}
                       </p>
-                      <Button size="sm" className="gap-1 h-7 px-2 text-xs" onClick={() => handleAddToCart(product.id)}>
+                      <Button size="sm" className="gap-1 h-6 sm:h-7 px-2 text-[10px] sm:text-xs w-full sm:w-auto" onClick={() => handleAddToCart(product.id)}>
                         <ShoppingCart className="h-3 w-3" />
                         Add
                       </Button>

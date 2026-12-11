@@ -114,14 +114,14 @@ const FeaturedProducts = ({ selectedCategory }: FeaturedProductsProps) => {
       <div className="container px-4">
         <SectionHeader title={sectionTitle} viewAllHref={viewAllHref} />
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+        <div className="grid grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-1.5 sm:gap-3 md:gap-4">
           {products.map((product, i) => (
             <motion.div
               key={product.id}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04, duration: 0.3 }}
-              className="group bg-card rounded-2xl overflow-hidden border border-border/60 hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover"
+              className="group bg-card rounded-md sm:rounded-2xl overflow-hidden border border-border/60 hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover"
             >
               <Link to={`/products/${product.slug || product.id}`} className="block">
                 <div className="relative aspect-square overflow-hidden bg-muted">
@@ -140,7 +140,7 @@ const FeaturedProducts = ({ selectedCategory }: FeaturedProductsProps) => {
 
                   {/* Store chip overlay */}
                   {product.store && (
-                    <div className="absolute bottom-2 left-2 right-2 flex items-center gap-1.5 px-2 py-1 rounded-full bg-background/85 backdrop-blur-md border border-border/40 shadow-sm">
+                    <div className="absolute bottom-2 left-2 right-2 hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-full bg-background/85 backdrop-blur-md border border-border/40 shadow-sm">
                       <div className="w-4 h-4 rounded-full bg-muted overflow-hidden flex-shrink-0 flex items-center justify-center">
                         {product.store.logo_url ? (
                           <img loading="lazy" src={getCdnImageUrl(product.store.logo_url)} alt="" className="w-full h-full object-cover" />
@@ -157,36 +157,36 @@ const FeaturedProducts = ({ selectedCategory }: FeaturedProductsProps) => {
                   )}
 
                   {/* Rating badge */}
-                  <div className="absolute top-2 right-2 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-background/85 backdrop-blur-md text-[10px] font-bold shadow-sm">
+                  <div className="absolute top-2 right-2 hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-background/85 backdrop-blur-md text-[10px] font-bold shadow-sm">
                     <Star className="h-2.5 w-2.5 fill-warning text-warning" style={{ color: 'hsl(var(--warning))', fill: 'hsl(var(--warning))' }} />
                     <span>4.7</span>
                   </div>
                 </div>
               </Link>
 
-              <div className="p-2.5 md:p-3">
+              <div className="p-1.5 sm:p-2.5 md:p-3">
                 <Link to={`/products/${product.slug || product.id}`}>
-                  <h3 className="font-semibold text-sm text-foreground mb-1 group-hover:text-primary transition-colors line-clamp-1">
+                  <h3 className="font-medium sm:font-semibold text-[11px] leading-tight sm:text-sm text-foreground mb-0.5 sm:mb-1 group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1">
                     {product.name}
                   </h3>
                 </Link>
-                <p className="text-sm font-bold text-foreground mb-2">
+                <p className="text-xs sm:text-sm font-bold text-foreground mb-1 sm:mb-2">
                   ₵{product.price.toFixed(2)}
-                  <span className="text-[10px] font-normal text-muted-foreground ml-1">(per item)</span>
+                  <span className="hidden sm:inline text-[10px] font-normal text-muted-foreground ml-1">(per item)</span>
                 </p>
 
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-8 px-2 text-[11px] rounded-lg border-primary/40 text-primary hover:bg-primary/5"
+                    className="hidden sm:inline-flex h-8 px-2 text-[11px] rounded-lg border-primary/40 text-primary hover:bg-primary/5"
                     onClick={(e) => handleAddToCart(e, product.id)}
                   >
                     Add to Cart
                   </Button>
                   <Button
                     size="sm"
-                    className="h-8 px-2 text-[11px] rounded-lg"
+                    className="h-6 sm:h-8 px-1 sm:px-2 text-[10px] sm:text-[11px] rounded sm:rounded-lg"
                     onClick={(e) => handleBuyNow(e, product.id)}
                   >
                     Buy Now
