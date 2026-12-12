@@ -112,28 +112,36 @@ const VariantBuilder = ({ value, onChange }: { value: ProductVariantInput[]; onC
       {rows.length > 0 && (
         <div className="space-y-3">
           <p className="text-sm font-medium">3. Check stock and price ({rows.filter((r) => r.enabled).length} options)</p>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="flex gap-1">
-              <Input type="number" min="0" aria-label="Same stock for all" placeholder="Stock" value={sameStock} onChange={(e) => setSameStock(e.target.value)} />
-              <Button type="button" size="sm" variant="outline" onClick={() => setRows((r) => r.map((row) => ({ ...row, stock: Number(sameStock) || 0 })))}>Stock for all</Button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="flex gap-2">
+              <Input type="number" min="0" aria-label="Same stock for all" placeholder="Stock" className="h-11 text-base" value={sameStock} onChange={(e) => setSameStock(e.target.value)} />
+              <Button type="button" variant="outline" className="h-11 shrink-0" onClick={() => setRows((r) => r.map((row) => ({ ...row, stock: Number(sameStock) || 0 })))}>Stock for all</Button>
             </div>
-            <div className="flex gap-1">
-              <Input type="number" min="0" step="0.01" aria-label="Same price for all" placeholder="Price ₵" value={samePrice} onChange={(e) => setSamePrice(e.target.value)} />
-              <Button type="button" size="sm" variant="outline" onClick={() => setRows((r) => r.map((row) => ({ ...row, price: samePrice ? parseFloat(samePrice) : null })))}>Price for all</Button>
+            <div className="flex gap-2">
+              <Input type="number" min="0" step="0.01" aria-label="Same price for all" placeholder="Price ₵" className="h-11 text-base" value={samePrice} onChange={(e) => setSamePrice(e.target.value)} />
+              <Button type="button" variant="outline" className="h-11 shrink-0" onClick={() => setRows((r) => r.map((row) => ({ ...row, price: samePrice ? parseFloat(samePrice) : null })))}>Price for all</Button>
             </div>
           </div>
           <div className="divide-y rounded-md border">
             {rows.map((r, i) => {
               const name = [r.color, r.size, r.material].filter(Boolean).join(" · ") || "Option";
               return (
-                <div key={i} className={`p-2 space-y-1 ${r.enabled ? "" : "opacity-50"}`}>
+                <div key={i} className={`p-3 space-y-2 ${r.enabled ? "" : "opacity-50"}`}>
                   <div className="flex items-center gap-2">
                     <Switch checked={r.enabled} onCheckedChange={(on) => update(i, { enabled: on })} aria-label={`Sell ${name}`} />
                     {r.imageUrl && <img src={r.imageUrl} alt="" className="h-8 w-8 rounded object-cover" />}
                     <span className="flex-1 text-sm font-medium truncate">{name}</span>
-                    <Input type="number" min="0" aria-label={`Stock for ${name}`} className="h-8 w-16" value={r.stock} disabled={!r.enabled} onChange={(e) => update(i, { stock: Number(e.target.value) || 0 })} />
-                    <Input type="number" min="0" step="0.01" aria-label={`Price for ${name}`} placeholder="₵ same" className="h-8 w-20" value={r.price ?? ""} disabled={!r.enabled}
-                      onChange={(e) => update(i, { price: e.target.value ? parseFloat(e.target.value) : null })} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Stock</span>
+                      <Input type="number" inputMode="numeric" min="0" aria-label={`Stock for ${name}`} className="h-11 text-base" value={r.stock} disabled={!r.enabled} onChange={(e) => update(i, { stock: Number(e.target.value) || 0 })} />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Price (₵)</span>
+                      <Input type="number" inputMode="decimal" min="0" step="0.01" aria-label={`Price for ${name}`} placeholder="Same as main" className="h-11 text-base" value={r.price ?? ""} disabled={!r.enabled}
+                        onChange={(e) => update(i, { price: e.target.value ? parseFloat(e.target.value) : null })} />
+                    </label>
                   </div>
                   {noteOpen === i || r.description ? (
                     <Input placeholder="Note (optional)" className="h-8 text-xs" value={r.description ?? ""} onChange={(e) => update(i, { description: e.target.value || null })} />
