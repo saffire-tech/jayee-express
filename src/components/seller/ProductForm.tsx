@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import MultiImageUpload from "./MultiImageUpload";
 import ProductVideoUpload from "./ProductVideoUpload";
 import ImageUpload from "./ImageUpload";
+import VariantBuilder from "./VariantBuilder";
 import type { Product } from "@/hooks/useStore";
 import { WEEKDAYS, UNTRACKED_STOCK } from "@/lib/menuDays";
 
@@ -276,120 +277,12 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
         </div>
         ) : (
         <>
-        {/* Product Variants Section with Image Upload, Price & Description */}
         <div className="md:col-span-2 border p-4 rounded-lg space-y-4 bg-card">
           <div>
-            <h4 className="font-medium">Product Specifications & Variations</h4>
-            <p className="text-sm text-muted-foreground">Add sizes, colors, materials, stock options, variant price/description and a specific image per variant.</p>
+            <h4 className="font-medium">Options (colour, size)</h4>
+            <p className="text-sm text-muted-foreground">Only add these if customers must choose a colour or size.</p>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-6 gap-2 items-center">
-            <Input
-              placeholder="Color (e.g. Black)"
-              value={newColor}
-              onChange={(e) => setNewColor(e.target.value)}
-            />
-            <Input
-              placeholder="Size (e.g. 42)"
-              value={newSize}
-              onChange={(e) => setNewSize(e.target.value)}
-            />
-            <Input
-              placeholder="Material"
-              value={newMaterial}
-              onChange={(e) => setNewMaterial(e.target.value)}
-            />
-            <Input
-              type="number"
-              min="0"
-              placeholder="Stock Qty"
-              value={newStock}
-              onChange={(e) => setNewStock(Number(e.target.value))}
-            />
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder="Variant Price (optional)"
-              value={newPrice}
-              onChange={(e) => setNewPrice(e.target.value)}
-            />
-            <div>
-              <ImageUpload
-                currentImageUrl={newImageUrl || undefined}
-                onImageUploaded={(url) => setNewImageUrl(url)}
-                onImageRemoved={() => setNewImageUrl(null)}
-              />
-            </div>
-          </div>
-
-          <div>
-            <Label>Variant Description (optional)</Label>
-            <Textarea
-              placeholder="Optional variant description"
-              value={newDescription}
-              onChange={(e) => setNewDescription(e.target.value)}
-              className="mt-1"
-            />
-          </div>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              if (!newColor && !newSize && !newMaterial) return;
-              setVariants([...variants, { 
-                color: newColor, 
-                size: newSize, 
-                material: newMaterial, 
-                stock: newStock,
-                imageUrl: newImageUrl || null,
-                price: newPrice ? parseFloat(newPrice) : null,
-                description: newDescription || null,
-              }]);
-              setNewColor("");
-              setNewSize("");
-              setNewMaterial("");
-              setNewStock(0);
-              setNewImageUrl(null);
-              setNewPrice("");
-              setNewDescription("");
-            }}
-          >
-            + Add Variant Combination
-          </Button>
-
-          {variants.length > 0 && (
-            <div className="space-y-2 mt-2">
-              {variants.map((v, index) => (
-                <div key={index} className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-muted p-2 rounded text-sm gap-2">
-                  <div className="flex items-center gap-3">
-                    {v.imageUrl && (
-                      <img src={v.imageUrl} alt="Variant" className="h-12 w-12 rounded object-cover" />
-                    )}
-                    <div className="text-sm">
-                      <div>
-                        <strong>{v.color || 'N/A'}</strong> {v.size ? `• ${v.size}` : ''} {v.material ? `• ${v.material}` : ''}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        Stock: {v.stock} {v.price != null && <>• ₵{Number(v.price).toLocaleString()}</>}
-                      </div>
-                      {v.description && <div className="mt-1 text-xs">{v.description}</div>}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setVariants(variants.filter((_, i) => i !== index))}
-                      className="text-destructive text-xs hover:underline"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <VariantBuilder value={variants} onChange={setVariants} />
         </div>
         </>
         )}
