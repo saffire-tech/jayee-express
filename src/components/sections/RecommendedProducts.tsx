@@ -75,7 +75,7 @@ const RecommendedProducts = () => {
         .eq('store.is_suspended', false)
         .gt('store.subscription_expires_at', new Date().toISOString())
         .order('created_at', { ascending: false })
-        .limit(8);
+        .limit(30);
       
       if (error) throw error;
       
@@ -141,7 +141,7 @@ const RecommendedProducts = () => {
         </div>
 
         <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-1.5 sm:gap-3 md:gap-4">
-          {productsToShow.slice(0, 8).map((product) => (
+          {productsToShow.slice(0, 30).map((product) => (
             <Card
               key={product.id}
               className="group cursor-pointer overflow-hidden hover:shadow-lg transition-all border-border hover:border-primary/30 rounded-md sm:rounded-2xl"

@@ -1,6 +1,6 @@
 import { getCdnImageUrl } from "@/lib/cdn";
 import { onMenuTodayFilter } from "@/lib/menuDays";
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,15 +17,6 @@ import LocationSelector from '@/components/ui/LocationSelector';
 import { useAuth } from '@/contexts/AuthContext';
 import { Search, Package, Heart, ShoppingCart, X, SlidersHorizontal, Eye } from 'lucide-react';
 import { ProductGridSkeleton } from '@/components/ui/skeletons';
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination';
 
 interface Product {
   slug?: string | null;
@@ -89,7 +80,7 @@ const fetchAllProducts = async (): Promise<Product[]> => {
   })) || [];
 };
 
-const ITEMS_PER_PAGE = 12;
+const ITEMS_PER_PAGE = 24;
 
 const Products = () => {
   const { profile } = useAuth();
@@ -98,7 +89,8 @@ const Products = () => {
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'All');
   const [selectedCampus, setSelectedCampus] = useState(searchParams.get('campus') || 'All');
   const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'newest');
-  const [currentPage, setCurrentPage] = useState(Number(searchParams.get('page')) || 1);
+  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const { addToCart } = useCart();
   const { trackSearch } = useSearchTracking();
@@ -119,13 +111,12 @@ const Products = () => {
     if (selectedCategory !== 'All') params.set('category', selectedCategory);
     if (selectedCampus !== 'All') params.set('campus', selectedCampus);
     if (sortBy !== 'newest') params.set('sort', sortBy);
-    if (currentPage > 1) params.set('page', String(currentPage));
     setSearchParams(params, { replace: true });
-  }, [searchQuery, selectedCategory, selectedCampus, sortBy, currentPage, setSearchParams]);
+  }, [searchQuery, selectedCategory, selectedCampus, sortBy, setSearchParams]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
-    setCurrentPage(1);
+    setVisibleCount(ITEMS_PER_PAGE);
   }, [searchQuery, selectedCategory, selectedCampus, sortBy]);
 
   const { data: products = [], isLoading } = useQuery({
@@ -179,12 +170,22 @@ const Products = () => {
     return result;
   }, [products, searchQuery, selectedCategory, selectedCampus, sortBy]);
 
-  // Pagination
-  const totalPages = Math.ceil(filteredAndSortedProducts.length / ITEMS_PER_PAGE);
-  const paginatedProducts = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredAndSortedProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [filteredAndSortedProducts, currentPage]);
+  // Infinite scroll
+  const paginatedProducts = useMemo(
+    () => filteredAndSortedProducts.slice(0, visibleCount),
+    [filteredAndSortedProducts, visibleCount]
+  );
+  const hasMore = visibleCount < filteredAndSortedProducts.length;
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) setVisibleCount((c) => c + ITEMS_PER_PAGE);
+    }, { rootMargin: '600px' });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, paginatedProducts.length]);
 
   const handleAddToCart = async (productId: string) => {
     await addToCart(productId, 1);
@@ -195,7 +196,7 @@ const Products = () => {
     setSelectedCategory('All');
     setSelectedCampus('All');
     setSortBy('newest');
-    setCurrentPage(1);
+    setVisibleCount(ITEMS_PER_PAGE);
   };
 
   const hasActiveFilters = searchQuery || selectedCategory !== 'All' || selectedCampus !== 'All' || sortBy !== 'newest';
@@ -434,49 +435,9 @@ const Products = () => {
               ))}
             </div>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <Pagination className="mt-8">
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious 
-                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                      className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                    />
-                  </PaginationItem>
-                  
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
-                    if (
-                      page === 1 ||
-                      page === totalPages ||
-                      (page >= currentPage - 1 && page <= currentPage + 1)
-                    ) {
-                      return (
-                        <PaginationItem key={page}>
-                          <PaginationLink
-                            onClick={() => setCurrentPage(page)}
-                            isActive={currentPage === page}
-                            className="cursor-pointer"
-                          >
-                            {page}
-                          </PaginationLink>
-                        </PaginationItem>
-                      );
-                    } else if (page === currentPage - 2 || page === currentPage + 2) {
-                      return <PaginationEllipsis key={page} />;
-                    }
-                    return null;
-                  })}
-                  
-                  <PaginationItem>
-                    <PaginationNext 
-                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                      className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            )}
+            <div ref={sentinelRef} className="py-6 text-center text-xs text-muted-foreground">
+              {hasMore ? 'Loading more products…' : filteredAndSortedProducts.length > 0 ? "You've seen everything" : null}
+            </div>
           </>
         )}
       </main>

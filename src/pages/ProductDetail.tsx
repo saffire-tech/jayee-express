@@ -1,6 +1,6 @@
 import { UNTRACKED_STOCK, defaultFoodOrderDate, foodOrderDates, formatMenuDate } from "@/lib/menuDays";
 import { getCdnImageUrl } from "@/lib/cdn";
-import { useState, useEffect, useMemo, useRef, type TouchEvent, type PointerEvent } from 'react';
+import { useState, useEffect, useMemo, useRef, type PointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProductIdFromParam } from '@/hooks/useProductIdFromParam';
 import SEO from '@/components/SEO';
@@ -90,6 +90,7 @@ const ProductDetail = () => {
   const [newReview, setNewReview] = useState({ rating: 5, comment: '' });
   const [submittingReview, setSubmittingReview] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [browsingGallery, setBrowsingGallery] = useState(false);
   const [showVideo, setShowVideo] = useState(true);
   const [chosenMenuDate, setChosenMenuDate] = useState<string | null>(null);
   const isFood = product?.store?.store_type === 'restaurant' || !!product?.menu_days?.length;
@@ -117,27 +118,11 @@ const ProductDetail = () => {
     if (galleryImages.length <= 1) return;
 
     setShowVideo(false);
+    setBrowsingGallery(true);
     setCurrentImageIndex(prev => {
       const total = galleryImages.length;
       return (prev + direction + total) % total;
     });
-  };
-
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    swipeStartX.current = event.touches[0]?.clientX ?? null;
-  };
-
-  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    if (swipeStartX.current === null) return;
-
-    const endX = event.changedTouches[0]?.clientX ?? swipeStartX.current;
-    const diff = endX - swipeStartX.current;
-
-    if (Math.abs(diff) > 50) {
-      goToImage(diff < 0 ? 1 : -1);
-    }
-
-    swipeStartX.current = null;
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -287,18 +272,21 @@ const ProductDetail = () => {
     const c = norm(color);
     setSelectedColor(prev => (prev === c ? null : c));
     setCurrentImageIndex(0);
+    setBrowsingGallery(false);
   };
 
   const onSelectSize = (size: string) => {
     const s = norm(size);
     setSelectedSize(prev => (prev === s ? null : s));
     setCurrentImageIndex(0);
+    setBrowsingGallery(false);
   };
 
   const onSelectMaterial = (material: string) => {
     const m = norm(material);
     setSelectedMaterial(prev => (prev === m ? null : m));
     setCurrentImageIndex(0);
+    setBrowsingGallery(false);
   };
 
   const handleAddToCart = async () => {
@@ -408,7 +396,7 @@ const ProductDetail = () => {
     );
   }
 
-  const displayedImage = selectedVariant?.image_url || galleryImages[currentImageIndex] || product.image_url || null;
+  const displayedImage = (browsingGallery ? galleryImages[currentImageIndex] : selectedVariant?.image_url) || galleryImages[currentImageIndex] || product.image_url || null;
   const displayedPrice = Number(selectedVariant?.price ?? product.price);
   const displayedDescription = selectedVariant?.description ?? product.description;
 
@@ -439,10 +427,9 @@ const ProductDetail = () => {
           <div className="space-y-4">
             <div
               className="relative aspect-square bg-muted rounded-lg overflow-hidden cursor-grab touch-pan-y active:cursor-grabbing"
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
               onPointerDown={handlePointerDown}
               onPointerUp={handlePointerUp}
+              onPointerCancel={() => { swipeStartX.current = null; }}
             >
               {product.video_url && showVideo && !selectedVariant?.image_url ? (
                 <video
@@ -510,7 +497,7 @@ const ProductDetail = () => {
                 {galleryImages.map((img, idx) => (
                   <button
                     key={idx}
-                    onClick={() => { setShowVideo(false); setCurrentImageIndex(idx); }}
+                    onClick={() => { setShowVideo(false); setBrowsingGallery(true); setCurrentImageIndex(idx); }}
                     className={`w-20 h-20 rounded-md overflow-hidden border-2 ${
                       !(product.video_url && showVideo) && idx === currentImageIndex ? 'border-primary' : 'border-transparent'
                     }`}

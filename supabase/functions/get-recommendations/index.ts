@@ -165,7 +165,7 @@ serve(async (req) => {
             role: 'system',
             content: `You are a product recommendation engine for Jayee Express, where users buy and sell locally in Ghana. 
             Analyze the user's behavior and recommend products they would likely be interested in.
-            Return ONLY a JSON array of product IDs (maximum 8 products).
+            Return ONLY a JSON array of product IDs (maximum 30 products).
             Consider: purchase history, search patterns, category preferences, and area preferences.
             Prioritize products from categories the user has shown interest in.
             If user has no history, recommend popular/diverse products.`
@@ -188,7 +188,7 @@ serve(async (req) => {
       // Fallback: return random products
       const shuffled = allProducts.sort(() => 0.5 - Math.random());
       return new Response(JSON.stringify({ 
-        recommendations: shuffled.slice(0, 8) 
+        recommendations: shuffled.slice(0, 30) 
       }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -218,9 +218,9 @@ serve(async (req) => {
       if (userCategories.length > 0) {
         recommendations = allProducts
           .filter(p => userCategories.includes(p.category))
-          .slice(0, 8);
+          .slice(0, 30);
       } else {
-        recommendations = allProducts.sort(() => 0.5 - Math.random()).slice(0, 8);
+        recommendations = allProducts.sort(() => 0.5 - Math.random()).slice(0, 30);
       }
     }
 
