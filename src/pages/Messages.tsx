@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageCircle, Send, ArrowLeft, Search, Store, Paperclip } from 'lucide-react';
+import { MessageCircle, Send, ArrowLeft, Search, Store, Paperclip, Package } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { sendMessageNotification } from '@/lib/pushNotifications';
@@ -43,11 +43,21 @@ interface Message {
   receiver_id: string;
   created_at: string;
   is_read: boolean;
+  product_id?: string | null;
   media_url?: string | null;
   media_type?: MediaKind | null;
   media_name?: string | null;
   media_size?: number | null;
   media_mime?: string | null;
+}
+
+interface MessageProduct {
+  id: string;
+  name: string;
+  slug: string | null;
+  price: number;
+  image_url: string | null;
+  images: string[] | null;
 }
 
 const ACCEPT = 'image/*,video/*,audio/*,application/pdf';
@@ -69,6 +79,28 @@ const Messages = () => {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [messageProducts, setMessageProducts] = useState<Record<string, MessageProduct>>({});
+
+  const fetchMessageProducts = async (messageList: Message[]) => {
+    const productIds = [...new Set(messageList.map((message) => message.product_id).filter(Boolean))] as string[];
+    if (!productIds.length) return;
+
+    const { data, error } = await supabase
+      .from('products')
+      .select('id, name, slug, price, image_url, images')
+      .in('id', productIds);
+
+    if (error) {
+      console.error('Error fetching products linked to messages:', error);
+      return;
+    }
+
+    const products = (data || []) as MessageProduct[];
+    setMessageProducts((previous) => ({
+      ...previous,
+      ...Object.fromEntries(products.map((product) => [product.id, product])),
+    }));
+  };
 
   useEffect(() => {
     if (user) fetchConversations();
@@ -108,6 +140,7 @@ const Messages = () => {
                 setSignedUrls((prev) => ({ ...prev, ...map }))
               );
             }
+            if (newMsg.product_id) void fetchMessageProducts([newMsg]);
             markMessagesAsRead(newMsg.sender_id);
           }
           fetchConversations();
@@ -219,6 +252,7 @@ const Messages = () => {
     }
     const list = (data || []) as Message[];
     setMessages(list);
+    void fetchMessageProducts(list);
     const paths = list.map((m) => m.media_url).filter(Boolean) as string[];
     if (paths.length) {
       const map = await signMany(paths);
@@ -447,6 +481,8 @@ const Messages = () => {
                     {messages.map((msg) => {
                       const isOwn = msg.sender_id === user.id;
                       const url = msg.media_url ? signedUrls[msg.media_url] : null;
+                      const linkedProduct = msg.product_id ? messageProducts[msg.product_id] : null;
+                      const linkedProductImage = linkedProduct?.images?.[0] || linkedProduct?.image_url;
                       return (
                         <div
                           key={msg.id}
@@ -459,6 +495,32 @@ const Messages = () => {
                                 : 'bg-muted rounded-bl-md'
                             }`}
                           >
+                            {msg.product_id && (
+                              <Link
+                                to={`/products/${linkedProduct?.slug || msg.product_id}`}
+                                className="flex items-center gap-3 rounded-xl border border-border bg-background p-2 text-foreground transition-colors hover:bg-muted"
+                                aria-label={`Open product${linkedProduct ? `: ${linkedProduct.name}` : ''}`}
+                              >
+                                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted flex items-center justify-center">
+                                  {linkedProductImage ? (
+                                    <img
+                                      src={getCdnImageUrl(linkedProductImage)}
+                                      alt={linkedProduct?.name || 'Product'}
+                                      className="h-full w-full object-cover"
+                                    />
+                                  ) : (
+                                    <Package className="h-6 w-6 text-muted-foreground" />
+                                  )}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Product enquiry</p>
+                                  <p className="truncate text-sm font-semibold">{linkedProduct?.name || 'View product'}</p>
+                                  {linkedProduct && (
+                                    <p className="text-sm font-bold text-primary">₵{Number(linkedProduct.price).toLocaleString()}</p>
+                                  )}
+                                </div>
+                              </Link>
+                            )}
                             {msg.media_url && msg.media_type && url && (
                               <MessageMedia
                                 url={url}
