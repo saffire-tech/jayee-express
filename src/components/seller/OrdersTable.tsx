@@ -138,6 +138,10 @@ const OrdersTable = ({ orders, onUpdateStatus, storeLocation }: OrdersTableProps
                   <Badge className="bg-green-100 text-green-800" title="Completed orders are locked">
                     <CheckCircle className="h-3 w-3 mr-1" /> Completed
                   </Badge>
+                ) : order.status === "cancelled" ? (
+                  <Badge className="bg-red-100 text-red-800" title="Cancelled orders are locked">
+                    <XCircle className="h-3 w-3 mr-1" /> Cancelled
+                  </Badge>
                 ) : (
                 <Select
                   value={order.status}
@@ -147,10 +151,10 @@ const OrdersTable = ({ orders, onUpdateStatus, storeLocation }: OrdersTableProps
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="pending">Pending</SelectItem>
+                    {order.status === "pending" && <SelectItem value="pending">Pending</SelectItem>}
                     <SelectItem value="confirmed">Confirmed</SelectItem>
                     <SelectItem value="completed">Completed</SelectItem>
-                    <SelectItem value="cancelled">Cancelled</SelectItem>
+                    {order.status === "pending" && <SelectItem value="cancelled">Cancelled</SelectItem>}
                   </SelectContent>
                 </Select>
                 )}
