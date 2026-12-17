@@ -15,6 +15,7 @@ import { MapPin, Verified, Store as StoreIcon, Package, ShoppingCart, Heart, Eye
 import ShareButton from '@/components/ui/ShareButton';
 import DailyMenu, { MenuProduct } from '@/components/store/DailyMenu';
 import ServiceBooking from '@/components/booking/ServiceBooking';
+import ScsMenu from '@/components/scs/ScsMenu';
 import ContactSellerDialog from '@/components/messaging/ContactSellerDialog';
 
 interface Store {
@@ -34,6 +35,7 @@ interface Store {
   created_at: string;
   user_id: string;
   store_type?: string;
+  is_scs_corner?: boolean;
 }
 
 interface Product {
@@ -256,7 +258,7 @@ const StorePage = () => {
                 {/* Store Details */}
                 <div className="flex-1 pt-2">
                   <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <h1 className="text-2xl md:text-3xl font-bold">{store.name}</h1>
+                    <h1 className="text-2xl md:text-3xl font-bold">{store.is_scs_corner ? "SMSH Catering Services (SCS)" : store.name}</h1>
                     {store.is_verified && (
                       <Badge variant="secondary" className="gap-1">
                         <Verified className="h-3 w-3" />
@@ -324,10 +326,11 @@ const StorePage = () => {
         <WebServicesSection services={webServices} />
 
         {store.store_type === 'service' && <ServiceBooking storeId={store.id} ownerId={store.user_id} />}
-        {store.store_type === 'restaurant' && <DailyMenu products={products.filter((p) => p.menu_days?.length) as MenuProduct[]} />}
+        {store.is_scs_corner && <ScsMenu storeId={store.id} products={products} />}
+        {!store.is_scs_corner && store.store_type === 'restaurant' && <DailyMenu products={products.filter((p) => p.menu_days?.length) as MenuProduct[]} />}
 
         {/* Products Section */}
-        {!(store.store_type && store.store_type !== 'retail' && gridProducts.length === 0) && (
+        {!store.is_scs_corner && !(store.store_type && store.store_type !== 'retail' && gridProducts.length === 0) && (
         <div className="container mx-auto px-4 py-8">
           <h2 className="text-xl font-bold mb-6">{store.store_type === 'restaurant' ? 'Other items' : 'Products & Services'}</h2>
 

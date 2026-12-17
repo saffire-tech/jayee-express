@@ -11,6 +11,7 @@ interface Profile {
   avatar_url: string | null;
   phone: string | null;
   campus: string | null;
+  smsh_verified?: boolean;
   current_mode: "buyer" | "seller" | "delivery" | null;
   is_suspended: boolean | null;
   city: string | null;
@@ -50,7 +51,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const fetchProfile = async (userId: string, shouldCheckSuspension = true) => {
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, user_id, full_name, avatar_url, phone, campus, current_mode, created_at, updated_at, is_suspended, is_online, city")
+      .select("id, user_id, full_name, avatar_url, phone, campus, smsh_verified, current_mode, created_at, updated_at, is_suspended, is_online, city")
       .eq("user_id", userId)
       .maybeSingle();
 

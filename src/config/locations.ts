@@ -10,6 +10,7 @@ export const DEFAULT_CITY = 'Accra';
 
 // Communities grouped by zone in Accra.
 export const LOCATION_GROUPS: LocationGroup[] = [
+  { id: "smsh", name: "SMSH", city: "Accra", locations: ["SMSH"] },
   {
     id: 'accra-central',
     name: 'Accra Central',

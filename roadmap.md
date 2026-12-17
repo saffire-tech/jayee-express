@@ -31,3 +31,9 @@
 - [x] Finish receipt printing, PDF sharing, and live dashboard totals.
 - [x] Validate calculations, access checks, and inventory transaction tests.
 - [ ] Verify an owner completes a sale and reads receipt, stock, and revenue back (owner sign-in unavailable).
+
+# SCS corner
+- [ ] Add protected SMSH verification, private shop access, atomic daily codes and four-plate ordering rules.
+- [ ] Add store-only ordering, Paystack plus 3% and manual MoMo references, seller totals and completion alerts.
+- [ ] Run SCS regression and browser checks, deploy functions and save the changes.
+- [ ] Verify a real Paystack charge and pickup email/push on customer devices (requires customer session and payment).

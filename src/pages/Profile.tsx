@@ -20,6 +20,7 @@ const Profile = () => {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [campus, setCampus] = useState("");
+  const [smshCode, setSmshCode] = useState("");
   const [saving, setSaving] = useState(false);
   const [riderApp, setRiderApp] = useState<any>(null);
   const [riderLoading, setRiderLoading] = useState(true);
@@ -52,11 +53,17 @@ const Profile = () => {
     e.preventDefault();
     setSaving(true);
     try {
+      if (campus === "SMSH" && !profile?.smsh_verified) {
+        const { error } = await supabase.rpc("verify_smsh_area", { _code: smshCode });
+        if (error) throw error;
+      }
       await updateProfile({
         full_name: fullName,
         phone,
         campus,
       } as any);
+    } catch (error: any) {
+      toast.error(error.message || "Could not save your profile");
     } finally {
       setSaving(false);
     }
@@ -312,13 +319,15 @@ const Profile = () => {
               <Label htmlFor="campus">Area</Label>
               <LocationSelector
                 value={campus}
-                onChange={setCampus}
+                onChange={(area) => { setCampus(area); setSmshCode(""); }}
                 placeholder="Select your area"
                 className="mt-1"
                 city={profile?.city}
               />
             </div>
 
+
+            {campus === "SMSH" && !profile?.smsh_verified && <div><Label htmlFor="smsh-code">SMSH access code</Label><Input id="smsh-code" type="password" value={smshCode} onChange={(e) => setSmshCode(e.target.value)} className="mt-1 h-11" autoComplete="off" /><p className="text-xs text-muted-foreground mt-1">Enter your SMSH code to confirm your area.</p></div>}
 
             <Button type="submit" variant="hero" className="w-full" disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}

@@ -31,6 +31,7 @@ import { Textarea } from "@/components/ui/textarea";
 import PayoutMethodForm from "@/components/wallet/PayoutMethodForm";
 import StoreTypeSettings from "@/components/seller/StoreTypeSettings";
 import { CalendarClock } from "lucide-react";
+import ScsSummary from "@/components/scs/ScsSummary";
 import WhatsAppStatusShare from "@/components/seller/WhatsAppStatusShare";
 
 const SellerDashboard = () => {
@@ -175,8 +176,10 @@ const SellerDashboard = () => {
 
         {/* Analytics */}
         <div className="mb-8">
-          <Analytics store={store} products={products} orders={orders} />
+          <Analytics store={store} products={products} orders={store.is_scs_corner ? [...orders].sort((a,b) => a.created_at.localeCompare(b.created_at)) : orders} />
         </div>
+
+        {store.is_scs_corner && <ScsSummary storeId={store.id} />}
 
         {/* Tabs */}
         <Tabs defaultValue="products" className="space-y-6">
@@ -213,7 +216,7 @@ const SellerDashboard = () => {
             <div className="bg-card border border-border rounded-xl p-6">
               <h2 className="text-xl font-bold mb-6">Orders</h2>
               <OrdersTable
-                orders={orders}
+                orders={store.is_scs_corner ? [...orders].sort((a,b) => a.created_at.localeCompare(b.created_at)) : orders}
                 onUpdateStatus={updateOrderStatus}
                 storeLocation={
                   store?.latitude && store?.longitude ? { latitude: store.latitude, longitude: store.longitude } : null

@@ -59,7 +59,7 @@ const OrdersTable = ({ orders, onUpdateStatus, storeLocation }: OrdersTableProps
                     {new Date(order.created_at).toLocaleDateString()}
                   </span>
                 </div>
-                <p className="font-semibold">Order #{order.id.slice(0, 8)}</p>
+                <p className="font-semibold">{(order as any).scs_code || `Order #${order.id.slice(0, 8)}`}</p>
                 <p className="text-2xl font-bold text-primary mt-1">
                   ₡{order.total_amount.toFixed(2)}
                 </p>
@@ -90,7 +90,7 @@ const OrdersTable = ({ orders, onUpdateStatus, storeLocation }: OrdersTableProps
               {variant && <span className="text-xs text-muted-foreground ml-1">· Variant</span>}
             </div>
             <div className="text-xs text-muted-foreground">
-              {item.quantity}x
+              {item.quantity}x {(item as any).serving_style ? ((item as any).serving_style === "eat_in" ? " · Eat in" : " · Package") : ""}
               {item.color ? ` · ${item.color}` : ''}
               {item.size ? ` · ${item.size}` : ''}
               {item.material ? ` · ${item.material}` : ''}

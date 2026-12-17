@@ -58,3 +58,9 @@ verify_jwt = false
 
 [functions.notify-app-email]
 verify_jwt = true
+
+[functions.initialize-scs-payment]
+verify_jwt = false
+
+[functions.scs-pickup-alert]
+verify_jwt = false

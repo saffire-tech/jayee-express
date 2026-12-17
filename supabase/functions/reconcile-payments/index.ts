@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
         const result = await paystackStatus(attempt.reference);
 
         if (result.status === "success") {
-          if (attempt.kind === "rider_subscription" && result.raw?.data?.currency !== attempt.currency) {
+          if (["rider_subscription", "scs_order"].includes(attempt.kind) && result.raw?.data?.currency !== attempt.currency) {
             throw new Error("Rider payment currency does not match");
           }
           const amountPaid = result.amount ?? Number(attempt.amount);

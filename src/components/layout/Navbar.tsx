@@ -60,6 +60,8 @@ const Navbar = () => {
             </Link>
           </div>
 
+          {profile?.campus === "SMSH" && profile?.smsh_verified && <Link to="/store/one-love-restaurant" className="hidden md:inline-flex"><Button variant="outline" size="sm">SCS Corner</Button></Link>}
+
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-1.5 flex-shrink-0">
             <div className="w-56 lg:w-64">

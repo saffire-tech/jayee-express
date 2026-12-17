@@ -118,6 +118,7 @@ const MobileTabBar = () => {
 
                 {user ? (
                   <>
+                    {profile?.campus === "SMSH" && profile?.smsh_verified && <Button variant="ghost" className="w-full justify-start gap-3 h-11" onClick={() => closeAndNavigate("/store/one-love-restaurant")}><Store className="h-4 w-4" />SCS Corner</Button>}
                     <Button variant="ghost" className="w-full justify-start gap-3 rounded-xl h-11" onClick={() => closeAndNavigate("/notifications")}>
                       <Bell className="h-4 w-4 text-muted-foreground" />
                       Notifications

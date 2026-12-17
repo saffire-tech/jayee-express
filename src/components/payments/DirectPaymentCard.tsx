@@ -10,7 +10,7 @@ const networkLabel = (p?: string | null) =>
   !p ? "Mobile Money" : /mtn/i.test(p) ? "MTN MoMo" : /voda|telecel/i.test(p) ? "Telecel Cash" : /airtel|tigo/i.test(p) ? "AirtelTigo Money" : p;
 
 /** Shown to the buyer of a direct-MoMo order. The number only loads once the shop has confirmed. */
-const DirectPaymentCard = ({ orderId, status, paymentStatus }: { orderId: string; status: string; paymentStatus?: string | null }) => {
+const DirectPaymentCard = ({ orderId, status, paymentStatus, reference: bookingReference }: { orderId: string; status: string; paymentStatus?: string | null; reference?: string | null }) => {
   const [details, setDetails] = useState<Details | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const confirmed = status === "confirmed" || status === "completed";
@@ -42,7 +42,7 @@ const DirectPaymentCard = ({ orderId, status, paymentStatus }: { orderId: string
 
   if (!details) return null;
 
-  const reference = `#${orderId.slice(0, 8)}`;
+  const reference = bookingReference || `#${orderId.slice(0, 8)}`;
   const amountText = `₵${Number(details.amount).toLocaleString()}`;
   const network = networkLabel(details.momo_provider);
 

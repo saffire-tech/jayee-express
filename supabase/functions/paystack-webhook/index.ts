@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
     // Re-check with Paystack rather than trusting the body.
     const result = await paystackStatus(reference);
     if (result.status === "success") {
-      if (attempt.kind === "rider_subscription" && result.raw?.data?.currency !== attempt.currency) {
+      if (["rider_subscription", "scs_order"].includes(attempt.kind) && result.raw?.data?.currency !== attempt.currency) {
         throw new Error("Rider payment currency does not match");
       }
       await finalizeSuccessfulPayment(supabase, attempt, result.amount ?? Number(attempt.amount));

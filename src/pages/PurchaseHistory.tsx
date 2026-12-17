@@ -617,7 +617,7 @@ const PurchaseHistory = () => {
 
                 {order.payment_method === "direct_momo" && (
                   <div className="mt-4">
-                    <DirectPaymentCard orderId={order.id} status={order.status} paymentStatus={order.payment_status} />
+                    <DirectPaymentCard orderId={order.id} status={order.status} paymentStatus={order.payment_status} reference={order.scs_code} />
                   </div>
                 )}
 

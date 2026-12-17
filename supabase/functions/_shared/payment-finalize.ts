@@ -18,6 +18,14 @@ export async function finalizeSuccessfulPayment(
   const kind = (attempt.kind as string) || "order";
   const meta = attempt.payload || {};
 
+  if (kind === "scs_order") {
+    const { data, error } = await supabase.rpc("finish_scs_order", {
+      _request_id: meta.request_id, _reference: reference, _amount: amountPaid,
+    });
+    if (error) throw new Error(error.message);
+    return { finalized: true, already: Boolean(data?.already), kind, detail: data };
+  }
+
   if (kind === "order") {
     const { data: rpcRes, error: rpcErr } = await supabase.rpc("finalize_order_payment", {
       _reference: reference,

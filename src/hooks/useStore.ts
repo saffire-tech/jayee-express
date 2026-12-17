@@ -18,6 +18,7 @@ export interface Store {
   is_active: boolean;
   total_views: number;
   total_sales: number;
+  is_scs_corner: boolean;
   store_type: string;
   store_type_locked: boolean;
   latitude: number | null;
@@ -91,7 +92,7 @@ export const useStore = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const STORE_COLUMNS = "id, user_id, name, description, logo_url, cover_url, location, phone, campus, is_verified, is_active, is_featured, is_suspended, total_views, total_sales, store_type, store_type_locked, latitude, longitude, current_plan_id, product_limit, subscription_expires_at, created_at, updated_at";
+  const STORE_COLUMNS = "id, user_id, name, description, logo_url, cover_url, location, phone, campus, is_verified, is_active, is_featured, is_suspended, total_views, total_sales, store_type, store_type_locked, is_scs_corner, latitude, longitude, current_plan_id, product_limit, subscription_expires_at, created_at, updated_at";
 
   const fetchStore = async () => {
     if (!user) return null;
@@ -139,6 +140,7 @@ export const useStore = () => {
           size,
           material,
           menu_date,
+          serving_style,
           product:products (name, image_url)
         )
       `)
@@ -415,7 +417,7 @@ export const useStore = () => {
     setOrders(orders.map(o => (o.id === orderId ? { ...o, status } : o)));
     toast({ title: "Order updated!" });
 
-    if (order) {
+    if (order && !store?.is_scs_corner) {
       sendOrderStatusEmailNotification(order.buyer_id, orderId, status, store?.name || "");
     }
 

@@ -719,6 +719,7 @@ export type Database = {
           price: number
           product_id: string
           quantity: number
+          serving_style: string | null
           size: string | null
           variant_id: string | null
         }
@@ -734,6 +735,7 @@ export type Database = {
           price: number
           product_id: string
           quantity?: number
+          serving_style?: string | null
           size?: string | null
           variant_id?: string | null
         }
@@ -748,6 +750,7 @@ export type Database = {
           price?: number
           product_id?: string
           quantity?: number
+          serving_style?: string | null
           size?: string | null
           variant_id?: string | null
         }
@@ -791,10 +794,13 @@ export type Database = {
           payment_method: string
           payment_reference: string | null
           payment_status: string
+          scs_code: string | null
+          scs_date: string | null
           status: string
           store_id: string
           suggested_delivery_fee: number | null
           total_amount: number
+          transaction_charge: number
           updated_at: string
         }
         ComputedFields: never
@@ -820,10 +826,13 @@ export type Database = {
           payment_method?: string
           payment_reference?: string | null
           payment_status?: string
+          scs_code?: string | null
+          scs_date?: string | null
           status?: string
           store_id: string
           suggested_delivery_fee?: number | null
           total_amount: number
+          transaction_charge?: number
           updated_at?: string
         }
         Update: {
@@ -848,10 +857,13 @@ export type Database = {
           payment_method?: string
           payment_reference?: string | null
           payment_status?: string
+          scs_code?: string | null
+          scs_date?: string | null
           status?: string
           store_id?: string
           suggested_delivery_fee?: number | null
           total_amount?: number
+          transaction_charge?: number
           updated_at?: string
         }
         Relationships: [
@@ -1371,6 +1383,7 @@ export type Database = {
           is_online: boolean
           is_suspended: boolean | null
           phone: string | null
+          smsh_verified: boolean
           updated_at: string
           user_id: string
         }
@@ -1386,6 +1399,7 @@ export type Database = {
           is_online?: boolean
           is_suspended?: boolean | null
           phone?: string | null
+          smsh_verified?: boolean
           updated_at?: string
           user_id: string
         }
@@ -1400,6 +1414,7 @@ export type Database = {
           is_online?: boolean
           is_suspended?: boolean | null
           phone?: string | null
+          smsh_verified?: boolean
           updated_at?: string
           user_id?: string
         }
@@ -1700,6 +1715,148 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      scs_daily_counters: {
+        Row: {
+          created_at: string
+          last_number: number
+          service_date: string
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          last_number?: number
+          service_date: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          last_number?: number
+          service_date?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scs_daily_counters_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scs_pickup_events: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          email_sent: boolean
+          id: string
+          order_id: string
+          push_sent: boolean
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          email_sent?: boolean
+          id?: string
+          order_id: string
+          push_sent?: boolean
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          email_sent?: boolean
+          id?: string
+          order_id?: string
+          push_sent?: boolean
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scs_pickup_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scs_requests: {
+        Row: {
+          buyer_id: string
+          charge: number
+          created_at: string
+          id: string
+          items: NonNullable<Json>
+          order_id: string | null
+          payment_method: string
+          plates: number
+          service_date: string
+          status: string
+          store_id: string
+          subtotal: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_id: string
+          charge: number
+          created_at?: string
+          id: string
+          items: NonNullable<Json>
+          order_id?: string | null
+          payment_method: string
+          plates: number
+          service_date: string
+          status?: string
+          store_id: string
+          subtotal: number
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          charge?: number
+          created_at?: string
+          id?: string
+          items?: NonNullable<Json>
+          order_id?: string | null
+          payment_method?: string
+          plates?: number
+          service_date?: string
+          status?: string
+          store_id?: string
+          subtotal?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scs_requests_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scs_requests_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       service_settings: {
         Row: {
@@ -2043,6 +2200,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_featured: boolean | null
+          is_scs_corner: boolean
           is_suspended: boolean | null
           is_verified: boolean | null
           latitude: number | null
@@ -2076,6 +2234,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_featured?: boolean | null
+          is_scs_corner?: boolean
           is_suspended?: boolean | null
           is_verified?: boolean | null
           latitude?: number | null
@@ -2108,6 +2267,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_featured?: boolean | null
+          is_scs_corner?: boolean
           is_suspended?: boolean | null
           is_verified?: boolean | null
           latitude?: number | null
@@ -2493,6 +2653,10 @@ export type Database = {
         Returns: boolean
       }
       delivery_fee_for_km: { Args: { _km: number }; Returns: number }
+      dispatch_scs_pickup: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -2503,6 +2667,10 @@ export type Database = {
       }
       finalize_rider_subscription: {
         Args: { _amount: number; _reference: string }
+        Returns: Json
+      }
+      finish_scs_order: {
+        Args: { _amount?: number; _reference?: string; _request_id: string }
         Returns: Json
       }
       get_direct_payment_details: {
@@ -2637,10 +2805,26 @@ export type Database = {
         }[]
       }
       remove_store_rider: { Args: { _id: string }; Returns: undefined }
+      reserve_scs_order: {
+        Args: {
+          _items: Json
+          _method: string
+          _request_id: string
+          _store_id: string
+        }
+        Returns: Json
+      }
       respond_rider_invite: {
         Args: { _accept: boolean; _id: string }
         Returns: undefined
       }
+      scs_charge: {
+        Args: { _method: string; _subtotal: number }
+        Returns: number
+      }
+      scs_member: { Args: Record<PropertyKey, never>; Returns: boolean }
+      scs_open: { Args: { _at: string }; Returns: boolean }
+      scs_sales_summary: { Args: { _store_id: string }; Returns: Json }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       slugify: { Args: { _input: string }; Returns: string }
@@ -2662,6 +2846,7 @@ export type Database = {
         }
         Returns: number
       }
+      verify_smsh_area: { Args: { _code: string }; Returns: undefined }
       wallet_cleared_balance: { Args: { _user_id: string }; Returns: number }
     }
     Enums: {
