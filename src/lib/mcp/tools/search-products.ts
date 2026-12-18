@@ -29,10 +29,10 @@ export default defineTool({
     let q = supabase
       .from("products")
       .select(
-        "id, name, description, price, category, image_url, store:stores!inner(id, name, slug, city, is_verified, is_suspended, subscription_expires_at)",
+        "id, name, description, price, category, image_url, store:stores!inner(id, name, slug, city, is_scs_corner, is_verified, is_suspended, subscription_expires_at)",
       )
       .eq("is_active", true)
-      .eq("store.is_verified", true)
+      .eq("store.is_verified", true).eq("store.is_scs_corner", false)
       .eq("store.is_suspended", false)
       .gt("store.subscription_expires_at", new Date().toISOString())
       .limit(limit ?? 20);

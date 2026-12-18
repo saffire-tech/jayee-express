@@ -43,7 +43,7 @@ async function fetchDynamicEntries(): Promise<SitemapEntry[]> {
   const entries: SitemapEntry[] = [];
   try {
     const stores = await supabaseSelect(
-      "stores?select=id,slug,updated_at&is_verified=eq.true&is_active=eq.true&is_suspended=eq.false&limit=2000",
+      "stores?select=id,slug,updated_at&is_verified=eq.true&is_active=eq.true&is_suspended=eq.false&is_scs_corner=eq.false&limit=2000",
     );
     for (const s of stores) {
       entries.push({
@@ -59,7 +59,7 @@ async function fetchDynamicEntries(): Promise<SitemapEntry[]> {
 
   try {
     const products = await supabaseSelect(
-      "products?select=id,updated_at&is_active=eq.true&limit=5000",
+      "products?select=id,updated_at,store:stores!inner(is_scs_corner)&store.is_scs_corner=eq.false&is_active=eq.true&limit=5000",
     );
     for (const p of products) {
       entries.push({

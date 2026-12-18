@@ -37,3 +37,7 @@
 - Shared/canonical links always use `PUBLIC_SITE_URL` (`src/lib/siteUrl.ts`) + `/products/<slug>`, `/store/<slug>`, `/service/<id>`; never the backend function URL. Why: owners want clean links on their own domain.
 - Link-preview bots get OG HTML through user-agent rewrites in `vercel.json` to `og-redirect`; keep those rules above the SPA fallback. Product slugs are set once by trigger and never change on rename, so shared links stay valid.
 - Restaurant dishes are always category "Food" and untracked: product and variety stock = `UNTRACKED_STOCK` (`src/lib/menuDays.ts`). Varieties store the name in `color` and Small/Medium/Large in `size`. Listing queries hide menu dishes off their menu day with `onMenuTodayFilter()` (Accra = UTC). Why: owners don't count plates and customers should only see today's dishes.
+
+# SCS corner
+- SCS orders use `reserve_scs_order` and `finish_scs_order` only; normal cart/payment paths must reject them. Why: daily caps, codes, serving choices and the online charge must be atomic.
+- Gate SCS access on server-verified SMSH membership, exclude SCS from public catalog feeds, and send pickup alerts from the protected event queue. Why: browser-only gates and sends fail when the app is closed.

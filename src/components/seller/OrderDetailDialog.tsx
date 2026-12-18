@@ -65,7 +65,7 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
       <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Package className="h-5 w-5 text-primary" /> Order #{order.id.slice(0, 8)}
+            <Package className="h-5 w-5 text-primary" /> {orderData.scs_code || `Order #${order.id.slice(0, 8)}`}
           </DialogTitle>
         </DialogHeader>
 
@@ -187,6 +187,7 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
                           <p className="font-medium">{item.product?.name || "Product"}</p>
 
                           <p className="text-muted-foreground">Qty: {item.quantity}</p>
+                          {item.serving_style && <p className="font-medium text-primary">{item.serving_style === "eat_in" ? "Eat in" : "Package"}</p>}
                           {item.menu_date && <MenuDateLabel date={item.menu_date} />}
 
                           {/* Variant the seller must serve */}

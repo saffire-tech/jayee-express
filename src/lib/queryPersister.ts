@@ -2,7 +2,7 @@ import { get, set, del } from "idb-keyval";
 import type { PersistedClient, Persister } from "@tanstack/react-query-persist-client";
 
 // Bump when cached query shapes change to invalidate old caches.
-export const PERSIST_VERSION = "v1";
+export const PERSIST_VERSION = "v2-scs-private";
 const KEY = `jayee-rq-cache-${PERSIST_VERSION}`;
 
 /** IndexedDB-backed persister for React Query. */

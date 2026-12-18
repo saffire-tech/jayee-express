@@ -28,8 +28,8 @@ interface FeaturedProductsProps {
 const fetchFeaturedProducts = async (category: string | null): Promise<Product[]> => {
   let query = supabase
     .from('products')
-    .select(`id, name, price, image_url, category, views, store:stores(name, logo_url)`)
-    .eq('is_active', true).or(onMenuTodayFilter());
+    .select(`id, name, price, image_url, category, views, store:stores!inner(name, logo_url, is_scs_corner)`)
+    .eq('is_active', true).or(onMenuTodayFilter()).eq('store.is_scs_corner', false);
 
   if (category) {
     query = query.eq('category', category);

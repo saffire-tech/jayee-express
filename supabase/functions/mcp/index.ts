@@ -30,8 +30,8 @@ var search_products_default = defineTool({
   handler: async ({ query, category, city, limit }) => {
     const supabase = publicClient();
     let q = supabase.from("products").select(
-      "id, name, description, price, category, image_url, store:stores!inner(id, name, slug, city, is_verified, is_suspended, subscription_expires_at)"
-    ).eq("is_active", true).eq("store.is_verified", true).eq("store.is_suspended", false).gt("store.subscription_expires_at", (/* @__PURE__ */ new Date()).toISOString()).limit(limit ?? 20);
+      "id, name, description, price, category, image_url, store:stores!inner(id, name, slug, city, is_scs_corner, is_verified, is_suspended, subscription_expires_at)"
+    ).eq("is_active", true).eq("store.is_verified", true).eq("store.is_scs_corner", false).eq("store.is_suspended", false).gt("store.subscription_expires_at", (/* @__PURE__ */ new Date()).toISOString()).limit(limit ?? 20);
     if (query) q = q.or(`name.ilike.%${query}%,description.ilike.%${query}%`);
     if (category) q = q.eq("category", category);
     if (city) q = q.eq("store.city", city);
@@ -68,8 +68,8 @@ var get_product_default = defineTool2({
   handler: async ({ id }) => {
     const supabase = publicClient2();
     const { data, error } = await supabase.from("products").select(
-      "id, name, description, price, category, image_url, images, stock, is_service, views, store:stores(id, name, slug, city, is_verified, is_suspended)"
-    ).eq("id", id).maybeSingle();
+      "id, name, description, price, category, image_url, images, stock, is_service, views, store:stores!inner(id, name, slug, city, is_scs_corner, is_verified, is_suspended)"
+    ).eq("id", id).eq("store.is_scs_corner", false).maybeSingle();
     if (error) return { content: [{ type: "text", text: `Error: ${error.message}` }], isError: true };
     if (!data) return { content: [{ type: "text", text: "Product not found." }], isError: true };
     return {

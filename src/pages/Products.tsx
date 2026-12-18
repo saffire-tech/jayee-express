@@ -68,9 +68,9 @@ const fetchAllProducts = async (): Promise<Product[]> => {
       category,
       is_service,
       views,
-      store:stores(name, campus)
+      store:stores!inner(name, campus, is_scs_corner)
     `)
-    .eq('is_active', true).or(onMenuTodayFilter());
+    .eq('is_active', true).or(onMenuTodayFilter()).eq('store.is_scs_corner', false);
 
   if (error) throw error;
   

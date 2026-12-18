@@ -52,8 +52,8 @@ const GlobalSearch = ({ variant = "navbar", placeholder = "Search products, stor
         const [productsRes, storesRes] = await Promise.all([
           supabase
             .from("products")
-            .select("id, name, image_url, price, category")
-            .eq("is_active", true).or(onMenuTodayFilter())
+            .select("id, name, image_url, price, category, store:stores!inner(is_scs_corner)")
+            .eq("is_active", true).or(onMenuTodayFilter()).eq("store.is_scs_corner", false)
             .ilike("name", `%${query}%`)
             .limit(5),
           supabase

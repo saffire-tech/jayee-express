@@ -2804,6 +2804,10 @@ export type Database = {
           read_ct: number
         }[]
       }
+      release_scs_selection: {
+        Args: { _request_id: string }
+        Returns: undefined
+      }
       remove_store_rider: { Args: { _id: string }; Returns: undefined }
       reserve_scs_order: {
         Args: {

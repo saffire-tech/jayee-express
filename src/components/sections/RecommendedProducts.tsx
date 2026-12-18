@@ -67,9 +67,9 @@ const RecommendedProducts = () => {
           category,
           price,
           image_url,
-          store:stores!inner(name, campus, is_verified, is_suspended, subscription_expires_at)
+          store:stores!inner(name, campus, is_scs_corner, is_verified, is_suspended, subscription_expires_at)
         `)
-        .eq('is_active', true).or(onMenuTodayFilter())
+        .eq('is_active', true).or(onMenuTodayFilter()).eq('store.is_scs_corner', false)
         .eq('is_featured', true)
         .eq('store.is_verified', true)
         .eq('store.is_suspended', false)

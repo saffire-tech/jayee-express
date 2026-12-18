@@ -130,6 +130,7 @@ interface OrderItem {
 }
 
 interface Order {
+  scs_code?: string | null;
   id: string;
   payment_method?: string | null;
   payment_status?: string | null;
@@ -390,7 +391,8 @@ const PurchaseHistory = () => {
           delivery_longitude,
           delivery_person_id,
           payment_method,
-          payment_status
+          payment_status,
+          scs_code
         `)
         .eq("buyer_id", user.id)
         .order("created_at", { ascending: false });
@@ -588,8 +590,9 @@ const PurchaseHistory = () => {
                         to={`/store/${order.store_id}`}
                         className="font-semibold hover:text-primary transition-colors"
                       >
-                        {order.store?.name || "Unknown Store"}
+                        {order.scs_code ? "SMSH Catering Services" : order.store?.name || "Unknown Store"}
                       </Link>
+                      {order.scs_code && <p className="text-primary font-bold">{order.scs_code}</p>}
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Calendar className="h-3.5 w-3.5" />
                         {format(new Date(order.created_at), "MMM d, yyyy 'at' h:mm a")}

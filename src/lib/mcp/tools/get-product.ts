@@ -25,9 +25,9 @@ export default defineTool({
     const { data, error } = await supabase
       .from("products")
       .select(
-        "id, name, description, price, category, image_url, images, stock, is_service, views, store:stores(id, name, slug, city, is_verified, is_suspended)",
+        "id, name, description, price, category, image_url, images, stock, is_service, views, store:stores!inner(id, name, slug, city, is_scs_corner, is_verified, is_suspended)",
       )
-      .eq("id", id)
+      .eq("id", id).eq("store.is_scs_corner", false)
       .maybeSingle();
     if (error) return { content: [{ type: "text", text: `Error: ${error.message}` }], isError: true };
     if (!data) return { content: [{ type: "text", text: "Product not found." }], isError: true };

@@ -54,6 +54,8 @@ interface Product {
     location: string | null;
     user_id: string;
     store_type?: string;
+    is_scs_corner?: boolean;
+    slug?: string;
   };
 }
 
@@ -162,7 +164,7 @@ const ProductDetail = () => {
       .from('products')
       .select(`
         *,
-        store:stores(id, name, logo_url, description, location, user_id, store_type)
+        store:stores(id, name, logo_url, description, location, user_id, store_type, is_scs_corner, slug)
       `)
       .eq('id', id)
       .maybeSingle();
@@ -171,6 +173,8 @@ const ProductDetail = () => {
       console.error('Error fetching product:', error);
     } else if (data) {
       if (isUuidParam && (data as any).slug) navigate(`/products/${(data as any).slug}`, { replace: true });
+      const shop = Array.isArray(data.store) ? data.store[0] : data.store;
+      if (shop?.is_scs_corner) { navigate(`/store/${shop.slug || shop.id}`, { replace: true }); return; }
       setProduct({
         ...data,
         store: Array.isArray(data.store) ? data.store[0] : data.store

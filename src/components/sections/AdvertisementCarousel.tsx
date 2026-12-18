@@ -29,8 +29,8 @@ const AdvertisementCarousel = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, price, image_url, description, store:stores(name, campus)")
-        .eq("is_active", true).or(onMenuTodayFilter())
+        .select("id, name, price, image_url, description, store:stores!inner(name, campus, is_scs_corner)")
+        .eq("is_active", true).or(onMenuTodayFilter()).eq('store.is_scs_corner', false)
         .eq("is_featured", true)
         .order("created_at", { ascending: false })
         .limit(12);

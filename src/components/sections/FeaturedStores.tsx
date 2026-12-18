@@ -24,7 +24,7 @@ const fetchFeaturedStores = async (): Promise<StoreData[]> => {
     .from('stores')
     .select('id, slug, name, description, logo_url, cover_url, location, is_verified')
     .eq('is_active', true)
-    .eq('is_featured', true)
+    .eq('is_featured', true).eq('is_scs_corner', false)
     .eq('is_verified', true)
     .eq('is_suspended', false)
     .order('total_sales', { ascending: false })
