@@ -178,11 +178,13 @@ export const useStore = () => {
       return;
     }
 
+    if (!store?.id) return;
+
     const ordersChannel = supabase
-      .channel("store-orders-realtime")
+      .channel(`store-orders-${store?.id}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "orders" },
+        { event: "INSERT", schema: "public", table: "orders", filter: `store_id=eq.${store?.id}` },
         async () => {
           if (store) {
             const ordersData = await fetchOrders(store.id);
@@ -190,13 +192,14 @@ export const useStore = () => {
           }
         }
       )
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders", filter: `store_id=eq.${store.id}` }, async () => { setOrders(await fetchOrders(store.id)); })
       .subscribe();
 
     const productsChannel = supabase
-      .channel("store-products-realtime")
+      .channel(`store-products-${store?.id}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "products" },
+        { event: "INSERT", schema: "public", table: "products", filter: `store_id=eq.${store?.id}` },
         async () => {
           if (store) {
             const productsData = await fetchProducts(store.id);
@@ -204,6 +207,7 @@ export const useStore = () => {
           }
         }
       )
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "products", filter: `store_id=eq.${store.id}` }, async () => { setProducts(await fetchProducts(store.id)); })
       .subscribe();
 
     return () => {

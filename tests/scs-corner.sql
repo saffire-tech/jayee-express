@@ -19,7 +19,9 @@ BEGIN
   -- Temporarily open the clock inside this rollback-only subtransaction to exercise ordering at any test time.
   EXECUTE 'CREATE OR REPLACE FUNCTION public.scs_open(_at timestamptz) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=public AS ''SELECT true''';
   DELETE FROM public.scs_requests WHERE buyer_id=customer AND service_date=today;
-  INSERT INTO public.store_payout_details(store_id,momo_number,momo_provider) VALUES(shop,'0000000000','mtn') ON CONFLICT(store_id) DO UPDATE SET momo_number='0000000000';
+  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
+  IF NOT EXISTS(SELECT 1 FROM public.store_payout_details WHERE store_id=shop AND COALESCE(momo_number,'')<>'') THEN RAISE EXCEPTION 'SCS shop needs existing payout details'; END IF;
+  PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
   result:=public.reserve_scs_order(req,shop,jsonb_build_array(jsonb_build_object('product_id',meal,'quantity',3,'serving_style','package')),'direct_momo');
   IF (result->>'subtotal')::numeric<>75 OR (result->>'charge')::numeric<>0 THEN RAISE EXCEPTION 'Manual total incorrect'; END IF;
   rejected:=false; BEGIN PERFORM public.reserve_scs_order(gen_random_uuid(),shop,jsonb_build_array(jsonb_build_object('product_id',meal,'quantity',2,'serving_style','eat_in')),'direct_momo'); EXCEPTION WHEN raise_exception THEN rejected:=SQLERRM LIKE 'Maximum 4 plates%'; END;

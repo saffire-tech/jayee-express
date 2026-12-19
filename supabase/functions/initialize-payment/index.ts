@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
 
     const { data: storeRows, error: storeErr } = await admin
       .from('stores')
-      .select('id, name, delivery_enabled, latitude, longitude, online_payment_enabled, user_id, is_verified, is_suspended, subscription_expires_at, city')
+      .select('id, name, delivery_enabled, latitude, longitude, online_payment_enabled, is_scs_corner, user_id, is_verified, is_suspended, subscription_expires_at, city')
       .in('id', uniqueStoreIds);
 
     if (storeErr) throw storeErr;
@@ -96,6 +96,8 @@ Deno.serve(async (req) => {
       if (!visible) throw new Error(`${st.name} is not available right now`);
     }
     if ((storeRows || []).length !== uniqueStoreIds.length) throw new Error('Some products are not available');
+
+    if ((storeRows || []).some((s: any) => s.is_scs_corner)) throw new Error("Order SCS meals from the SCS corner.");
 
     const storeMap = new Map((storeRows || []).map((store: any) => [store.id, store]));
 

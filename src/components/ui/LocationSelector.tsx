@@ -58,7 +58,13 @@ const LocationSelector = ({
         city: entry.city,
         locations: entry.locations,
       }));
-      setGroups(next);
+      const defaults = getGroupsByCity(city);
+      const merged = defaults.map(group => {
+        const additions = next.filter(g => g.name === group.name).flatMap(g => g.locations);
+        return { ...group, locations: [...new Set([...group.locations, ...additions])] };
+      });
+      merged.push(...next.filter(group => !defaults.some(g => g.name === group.name)));
+      setGroups(merged);
     })();
     return () => {
       cancelled = true;

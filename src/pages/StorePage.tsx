@@ -15,6 +15,7 @@ import { MapPin, Verified, Store as StoreIcon, Package, ShoppingCart, Heart, Eye
 import ShareButton from '@/components/ui/ShareButton';
 import DailyMenu, { MenuProduct } from '@/components/store/DailyMenu';
 import ServiceBooking from '@/components/booking/ServiceBooking';
+import { useAuth } from '@/contexts/AuthContext';
 import ScsMenu from '@/components/scs/ScsMenu';
 import ContactSellerDialog from '@/components/messaging/ContactSellerDialog';
 
@@ -62,6 +63,7 @@ interface WebService {
 const StorePage = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const { user, profile } = useAuth();
   const { addToCart } = useCart();
   const [store, setStore] = useState<Store | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -76,7 +78,7 @@ const StorePage = () => {
       fetchStoreData();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
+  }, [slug, user?.id, profile?.campus, profile?.smsh_verified]);
 
   useEffect(() => {
     if (!store?.id) return;
@@ -93,6 +95,9 @@ const StorePage = () => {
   const fetchStoreData = async () => {
     if (!slug) return;
     setLoading(true);
+    setStore(null);
+    setProducts([]);
+    setWebServices([]);
 
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const isUuid = uuidRegex.test(slug);
@@ -210,6 +215,7 @@ const StorePage = () => {
         title={`${store.name} | Jayee Express`}
         description={storeDescription}
         canonicalPath={`/store/${store.slug || store.id}`}
+        noindex={store.is_scs_corner}
         image={storeImage}
         jsonLd={storeJsonLd}
       />
