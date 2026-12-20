@@ -33,7 +33,9 @@
 - [ ] Verify an owner completes a sale and reads receipt, stock, and revenue back (owner sign-in unavailable).
 
 # SCS corner
-- [ ] Add protected SMSH verification, private shop access, atomic daily codes and four-plate ordering rules.
-- [ ] Add store-only ordering, Paystack plus 3% and manual MoMo references, seller totals and completion alerts.
-- [ ] Run SCS regression and browser checks, deploy functions and save the changes.
+- [x] Add protected SMSH verification, private shop access, atomic daily codes and four-plate ordering rules.
+- [x] Add store-only ordering, Paystack plus 3% and manual MoMo references, seller totals and completion alerts.
+- [x] Run 51 unit tests, rollback SCS transaction checks, signed-out access and stubbed mobile/desktop ordering checks; deploy functions.
 - [ ] Verify a real Paystack charge and pickup email/push on customer devices (requires customer session and payment).
+
+- [ ] Remove the fixture-dependent rollback SCS test from managed migration history before a fresh database replay (protected migration history requires a supported repair mechanism).
