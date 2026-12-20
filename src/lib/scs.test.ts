@@ -1,7 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
-import { scsIsOpen, scsDate, scsCharge, scsPlateLimit } from "./scs";
+import { scsIsOpen, scsDate, scsCharge, scsPlateLimit, SCS_STORE_PATH, storeLookup } from "./scs";
 import { finalizeSuccessfulPayment } from "../../supabase/functions/_shared/payment-finalize";
 describe("SCS rules", () => {
+  it("finds the SCS shop independently of its name and preserves the original link", () => {
+    expect(storeLookup(SCS_STORE_PATH.split('/').pop()!)).toEqual({ column: "is_scs_corner", value: true });
+    expect(storeLookup("one-love-restaurant")).toEqual({ column: "is_scs_corner", value: true });
+    expect(storeLookup("smsh-catering-services")).toEqual({ column: "slug", value: "smsh-catering-services" });
+    expect(storeLookup("1271a9d4-a2af-4bb6-9c7e-9f9a579f1a85")).toEqual({ column: "id", value: "1271a9d4-a2af-4bb6-9c7e-9f9a579f1a85" });
+    expect(storeLookup("another-restaurant")).toEqual({ column: "slug", value: "another-restaurant" });
+  });
   it("opens at 9am and closes at 2pm Ghana time", () => {
     expect(scsIsOpen(new Date("2026-12-16T08:59:59Z"))).toBe(false);
     expect(scsIsOpen(new Date("2026-12-16T09:00:00Z"))).toBe(true);

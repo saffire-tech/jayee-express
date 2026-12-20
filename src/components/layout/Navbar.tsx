@@ -10,6 +10,7 @@ import { useNotificationCounts } from "@/hooks/useNotificationCounts";
 import { useDeliveryRole } from "@/hooks/useDeliveryRole";
 import GlobalSearch from "@/components/search/GlobalSearch";
 import shodelLogo from "@/assets/shodel-logo-white.png";
+import { SCS_STORE_PATH } from "@/lib/scs";
 
 const Navbar = () => {
   const { user, profile, signOut } = useAuth();
@@ -60,7 +61,7 @@ const Navbar = () => {
             </Link>
           </div>
 
-          {profile?.campus === "SMSH" && profile?.smsh_verified && <Link to="/store/one-love-restaurant" className="hidden md:inline-flex"><Button variant="outline" size="sm">SCS Corner</Button></Link>}
+          {profile?.campus === "SMSH" && profile?.smsh_verified && <Link to={SCS_STORE_PATH} className="hidden md:inline-flex"><Button variant="outline" size="sm">SCS Corner</Button></Link>}
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-1.5 flex-shrink-0">

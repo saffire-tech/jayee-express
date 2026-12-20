@@ -18,6 +18,7 @@ import ServiceBooking from '@/components/booking/ServiceBooking';
 import { useAuth } from '@/contexts/AuthContext';
 import ScsMenu from '@/components/scs/ScsMenu';
 import ContactSellerDialog from '@/components/messaging/ContactSellerDialog';
+import { storeLookup } from '@/lib/scs';
 
 interface Store {
   id: string;
@@ -99,11 +100,8 @@ const StorePage = () => {
     setProducts([]);
     setWebServices([]);
 
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const isUuid = uuidRegex.test(slug);
-
-    let storeQuery = supabase.from('stores').select('*');
-    storeQuery = isUuid ? storeQuery.eq('id', slug) : storeQuery.eq('slug', slug);
+    const lookup = storeLookup(slug);
+    const storeQuery = supabase.from('stores').select('*').eq(lookup.column, lookup.value);
 
     const { data: storeData, error: storeError } = await storeQuery.maybeSingle();
 
@@ -121,8 +119,8 @@ const StorePage = () => {
 
     setStore(storeData as Store);
 
-    // If user landed on a UUID URL but the store has a slug, redirect to the pretty URL
-    if (isUuid && (storeData as Store).slug) {
+    // Resolve permanent/legacy SCS links and UUID links to the current shop URL.
+    if ((storeData as Store).slug && slug !== (storeData as Store).slug) {
       navigate(`/store/${(storeData as Store).slug}`, { replace: true });
     }
 
