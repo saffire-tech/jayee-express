@@ -347,11 +347,11 @@ const StorePage = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-6">
               {gridProducts.map((product) => (
                 <div
                   key={product.id}
-                  className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover"
+                  className="group bg-card rounded-md sm:rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover"
                 >
                   {/* Image */}
                   <Link to={`/products/${product.slug || product.id}`}>
@@ -364,13 +364,13 @@ const StorePage = () => {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-muted">
-                          <Package className="h-12 w-12 text-muted-foreground" />
+                          <Package className="h-8 w-8 sm:h-12 sm:w-12 text-muted-foreground" />
                         </div>
                       )}
-                      <button aria-label={`Save ${product.name} to favourites`} className="absolute top-3 right-3 p-2 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors">
-                        <Heart className="h-4 w-4 text-muted-foreground hover:text-destructive transition-colors" />
+                      <button aria-label={`Save ${product.name} to favourites`} className="absolute top-1 right-1 sm:top-3 sm:right-3 p-1 sm:p-2 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors">
+                        <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground hover:text-destructive transition-colors" />
                       </button>
-                      <div className="absolute bottom-3 left-3 flex gap-2">
+                      <div className="absolute bottom-3 left-3 hidden sm:flex gap-2">
                         <span className="px-2 py-1 rounded-full bg-background/80 backdrop-blur-sm text-xs font-medium">
                           {product.category}
                         </span>
@@ -384,29 +384,29 @@ const StorePage = () => {
                   </Link>
 
                   {/* Content */}
-                  <div className="p-4">
+                  <div className="p-1.5 sm:p-4">
                     <Link to={`/products/${product.slug || product.id}`}>
-                      <h3 className="font-semibold text-foreground mb-1 group-hover:text-primary transition-colors line-clamp-1">
+                      <h3 className="font-medium sm:font-semibold text-[11px] leading-tight sm:text-base text-foreground mb-1 group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1">
                         {product.name}
                       </h3>
                     </Link>
                     {product.description && (
-                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                      <p className="hidden sm:block text-sm text-muted-foreground mb-3 line-clamp-2">
                         {product.description}
                       </p>
                     )}
                     
-                    <div className="flex items-center justify-between">
-                      <p className="text-lg font-bold text-foreground">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                      <p className="text-xs sm:text-lg font-bold text-foreground">
                         ₵{product.price.toFixed(2)}
                       </p>
                       <Button 
                         size="sm" 
-                        className="gap-1" 
+                        className="gap-1 h-6 sm:h-9 px-2 sm:px-3 text-[10px] sm:text-xs w-full sm:w-auto" 
                         onClick={() => handleAddToCart(product.id)}
                         disabled={!product.is_service && (!product.stock || product.stock <= 0)}
                       >
-                        <ShoppingCart className="h-4 w-4" />
+                        <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4" />
                         Add
                       </Button>
                     </div>
