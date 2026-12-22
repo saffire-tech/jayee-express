@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Loader2, Package, Calendar, Store, X, Clock, CheckCircle2, Truck, XCircle, MapPin, WifiOff } from "lucide-react";
+import { ArrowLeft, Loader2, Package, Calendar, Store, X, Clock, CheckCircle2, Truck, XCircle, MapPin, WifiOff, Star } from "lucide-react";
 import DeliveryTracker from "@/components/delivery/DeliveryTracker";
 import DeliveryContactCard from "@/components/delivery/DeliveryContactCard";
 import { format } from "date-fns";
@@ -653,6 +653,19 @@ const PurchaseHistory = () => {
                       <p className="font-medium">
                         ₵{(item.quantity * Number(item.price)).toLocaleString()}
                       </p>
+                      {!order.scs_code &&
+                        order.status !== "cancelled" &&
+                        (order.status === "completed" ||
+                          order.payment_status === "paid" ||
+                          order.payment_status === "paid_direct") && (
+                          <Link
+                            to={`/products/${item.product_id}#reviews`}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline shrink-0"
+                          >
+                            <Star className="h-3.5 w-3.5" />
+                            Review
+                          </Link>
+                        )}
                     </div>
                   ))}
                 </div>

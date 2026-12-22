@@ -7,7 +7,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
 interface Review {
@@ -24,9 +23,10 @@ interface Review {
 
 interface ProductReviewsProps {
   productId: string;
+  onReviewChange?: () => void;
 }
 
-export default function ProductReviews({ productId }: ProductReviewsProps) {
+export default function ProductReviews({ productId, onReviewChange }: ProductReviewsProps) {
   const { user } = useAuth();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [eligible, setEligible] = useState(false);
@@ -52,20 +52,17 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
         return;
       }
 
-      const { data, error } = await supabase
-        .from('orders')
-        .select('id, order_items!inner(product_id)')
-        .eq('buyer_id', user.id)
-        .eq('payment_status', 'paid')
-        .eq('order_items.product_id', productId)
-        .limit(1);
+      const { data, error } = await supabase.rpc('has_purchased_product', {
+        _user_id: user.id,
+        _product_id: productId,
+      });
 
       if (!cancelled) {
         if (error) {
           console.error('Error checking product purchase eligibility:', error);
           setEligible(false);
         } else {
-          setEligible((data || []).length > 0);
+          setEligible(Boolean(data));
         }
         setEligibilityLoading(false);
       }
@@ -125,6 +122,13 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
     };
   }, [productId, user]);
 
+  useEffect(() => {
+    if (window.location.hash === '#reviews') {
+      const el = document.getElementById('reviews');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [productId]);
+
   const submitReview = async () => {
     if (!user || !eligible) return;
 
@@ -179,37 +183,29 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
           })) as Review[]
         );
       }
+      onReviewChange?.();
     }
 
     setSubmitting(false);
   };
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="lg" className="flex-1 sm:flex-none">
-          <Star className="mr-2 h-4 w-4" />
-          Reviews & ratings ({reviews.length})
-        </Button>
-      </DialogTrigger>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-bold text-foreground">Customer reviews & ratings</h2>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1 font-medium text-foreground">
+            <Star className="h-4 w-4 fill-primary text-primary" />
+            {reviews.length ? averageRating.toFixed(1) : '—'}
+          </span>
+          <span>·</span>
+          <span>
+            {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
+          </span>
+        </div>
+      </div>
 
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Customer reviews & ratings</DialogTitle>
-
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Star className="h-4 w-4 fill-primary text-primary" />
-              {reviews.length ? averageRating.toFixed(1) : '—'}
-            </span>
-            <span>·</span>
-            <span>
-              {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
-            </span>
-          </div>
-        </DialogHeader>
-
-        <div className="space-y-5">
+      <div className="space-y-5">
           {eligibilityLoading ? (
             <p className="text-sm text-muted-foreground">Checking purchase eligibility…</p>
           ) : user && eligible ? (
@@ -317,8 +313,7 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
               })}
             </div>
           )}
-        </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }

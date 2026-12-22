@@ -39,3 +39,9 @@
 - [ ] Verify a real Paystack charge and pickup email/push on customer devices (requires customer session and payment).
 
 - [ ] Remove the fixture-dependent rollback SCS test from managed migration history before a fresh database replay (protected migration history requires a supported repair mechanism).
+
+# Storefront, media & reviews
+- [x] Display store page products in 3 columns on mobile matching the products page.
+- [x] Remove video controls on product pages and allow swiping/arrows between video and pictures.
+- [x] Scroll to the top on page navigation.
+- [x] Allow customers who purchased a product (paid online, direct MoMo, or completed) to leave and update reviews from the product page and purchase history.

@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import ShareButton from '@/components/ui/ShareButton';
 import ContactSellerDialog from '@/components/messaging/ContactSellerDialog';
 import SimilarProducts from '@/components/sections/SimilarProducts';
+import ProductReviews from '@/components/product/ProductReviews';
 
 interface ProductVariant {
   id: string;
@@ -117,6 +118,28 @@ const ProductDetail = () => {
   const galleryImages = getGalleryImages();
 
   const goToImage = (direction: 1 | -1) => {
+    const hasVideo = Boolean(product?.video_url && !selectedVariant?.image_url);
+    const totalSlides = galleryImages.length + (hasVideo ? 1 : 0);
+    if (totalSlides <= 1) return;
+
+    if (hasVideo && showVideo) {
+      setShowVideo(false);
+      setBrowsingGallery(true);
+      setCurrentImageIndex(direction === 1 ? 0 : galleryImages.length - 1);
+      return;
+    }
+
+    if (hasVideo && galleryImages.length > 0) {
+      if (direction === 1 && currentImageIndex === galleryImages.length - 1) {
+        setShowVideo(true);
+        return;
+      }
+      if (direction === -1 && currentImageIndex === 0) {
+        setShowVideo(true);
+        return;
+      }
+    }
+
     if (galleryImages.length <= 1) return;
 
     setShowVideo(false);
@@ -439,17 +462,17 @@ const ProductDetail = () => {
                 <video
                   src={getCdnImageUrl(product.video_url)}
                   poster={galleryImages[0] ? getCdnImageUrl(galleryImages[0]) : undefined}
-                  className="w-full h-full object-contain bg-muted"
+                  className="w-full h-full object-contain bg-muted pointer-events-none select-none"
                   autoPlay
                   muted
                   loop
                   playsInline
-                  controls
                 />
               ) : displayedImage ? (
                 <img
                   src={getCdnImageUrl(displayedImage)}
                   alt={product.name}
+                  draggable={false}
                   className="w-full h-full object-contain select-none"
                 />
               ) : (
@@ -458,13 +481,14 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {galleryImages.length > 1 && (
+              {(galleryImages.length + (product.video_url && !selectedVariant?.image_url ? 1 : 0)) > 1 && (
                 <>
                   <Button
                     variant="ghost"
                     size="icon"
                     className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
                     onClick={() => goToImage(-1)}
+                    aria-label="Previous media"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
@@ -473,6 +497,7 @@ const ProductDetail = () => {
                     size="icon"
                     className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
                     onClick={() => goToImage(1)}
+                    aria-label="Next media"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </Button>
@@ -518,7 +543,7 @@ const ProductDetail = () => {
               <Badge variant="secondary" className="mb-2">{product.category}</Badge>
               <h1 className="text-2xl md:text-3xl font-bold text-foreground">{product.name}</h1>
 
-              <div className="flex items-center gap-2 mt-2">
+              <a href="#reviews" className="inline-flex items-center gap-2 mt-2 hover:opacity-80 transition-opacity">
                 <div className="flex">
                   {[1, 2, 3, 4, 5].map(star => (
                     <Star
@@ -530,7 +555,7 @@ const ProductDetail = () => {
                 <span className="text-sm text-muted-foreground">
                   ({reviews.length} {reviews.length === 1 ? 'review' : 'reviews'})
                 </span>
-              </div>
+              </a>
             </div>
 
             <p className="text-3xl md:text-4xl font-bold text-primary">
@@ -699,6 +724,10 @@ const ProductDetail = () => {
             </Card>
           </div>
         </div>
+
+        <section id="reviews" className="mb-10 scroll-mt-24">
+          <ProductReviews productId={product.id} onReviewChange={fetchReviews} />
+        </section>
 
         <SimilarProducts
           currentProductId={product.id}
