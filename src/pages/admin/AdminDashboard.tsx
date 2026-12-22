@@ -1,110 +1,232 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { AdminLayout } from '@/components/admin/AdminLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Store, Package, ShoppingCart, TrendingUp, Eye } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Users, Store, Package, ShoppingCart, TrendingUp, Eye, ArrowUpRight, ArrowDownRight, AlertCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
+import AdminAnalyticsCharts from '@/components/admin/AdminAnalyticsCharts';
+import { buildAdminAnalytics, type TimeRangeDays } from '@/lib/adminAnalytics';
 import AnnouncementsManager from '@/components/admin/AnnouncementsManager';
 import RiderSubscriptionFeeManager from '@/components/admin/RiderSubscriptionFeeManager';
 import LocationsManager from '@/components/admin/LocationsManager';
 import MaintenanceModeCard from '@/components/admin/MaintenanceModeCard';
 
+const RANGES: TimeRangeDays[] = [7, 30, 90];
+
+function DeltaBadge({ value }: { value: number | null }) {
+  if (value === null) return null;
+  const positive = value >= 0;
+  return (
+    <span className={`inline-flex items-center text-[11px] font-medium tabular-nums ${positive ? 'text-primary' : 'text-destructive'}`}>
+      {positive ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+      {Math.abs(value)}%
+    </span>
+  );
+}
+
 export default function AdminDashboard() {
+  const [days, setDays] = useState<TimeRangeDays>(30);
+
   const { data: stats, isLoading } = useQuery({
     queryKey: ['admin-stats'],
     queryFn: async () => {
+      const lookback = new Date();
+      lookback.setUTCDate(lookback.getUTCDate() - 180);
+      const since = lookback.toISOString();
+
       const [profiles, stores, products, orders] = await Promise.all([
-        supabase.from('profiles').select('id', { count: 'exact', head: true }),
-        supabase.from('stores').select('id, total_views, total_sales', { count: 'exact' }),
-        supabase.from('products').select('id, views', { count: 'exact' }),
-        supabase.from('orders').select('id, total_amount, status', { count: 'exact' }),
+        supabase.from('profiles').select('id, created_at', { count: 'exact' }).gte('created_at', since),
+        supabase.from('stores').select('id, name, city, is_verified, total_views, created_at', { count: 'exact' }),
+        supabase.from('products').select('id, is_active', { count: 'exact' }),
+        supabase.from('orders').select('id, total_amount, status, created_at, city, store_id', { count: 'exact' }),
       ]);
 
-      const totalRevenue = orders.data?.reduce((sum, order) => sum + Number(order.total_amount), 0) || 0;
-      const totalViews = stores.data?.reduce((sum, store) => sum + (store.total_views || 0), 0) || 0;
-      const pendingOrders = orders.data?.filter(o => o.status === 'pending').length || 0;
+      const orderRows = orders.data || [];
+      const storeRows = stores.data || [];
+      const productRows = products.data || [];
+      const totalRevenue = orderRows
+        .filter((o) => o.status !== 'cancelled')
+        .reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+      const totalViews = storeRows.reduce((sum, store) => sum + (store.total_views || 0), 0);
+      const pendingOrders = orderRows.filter((o) => o.status === 'pending').length;
+      const verifiedStores = storeRows.filter((s) => s.is_verified).length;
+      const activeProducts = productRows.filter((p) => p.is_active !== false).length;
 
       return {
         users: profiles.count || 0,
         stores: stores.count || 0,
+        verifiedStores,
         products: products.count || 0,
+        activeProducts,
         orders: orders.count || 0,
         revenue: totalRevenue,
         views: totalViews,
         pendingOrders,
+        orderRows,
+        profileRows: profiles.data || [],
+        storeRows,
       };
     },
   });
 
-  const statCards = [
-    { title: 'Total Users', value: stats?.users || 0, icon: Users, color: 'text-blue-500', isCurrency: false },
-    { title: 'Total Stores', value: stats?.stores || 0, icon: Store, color: 'text-green-500', isCurrency: false },
-    { title: 'Total Products', value: stats?.products || 0, icon: Package, color: 'text-purple-500', isCurrency: false },
-    { title: 'Total Orders', value: stats?.orders || 0, icon: ShoppingCart, color: 'text-orange-500', isCurrency: false },
-    { title: 'Total Revenue', value: stats?.revenue || 0, icon: TrendingUp, color: 'text-primary', isCurrency: true },
-    { title: 'Platform Views', value: stats?.views || 0, icon: Eye, color: 'text-cyan-500', isCurrency: false },
+  const analytics = useMemo(
+    () => buildAdminAnalytics(stats?.orderRows || [], stats?.profileRows || [], stats?.storeRows || [], days),
+    [stats, days]
+  );
+
+  const kpis = [
+    {
+      title: `Revenue (${days}d)`,
+      value: analytics.periodRevenue,
+      isCurrency: true,
+      icon: TrendingUp,
+      delta: analytics.revenueDelta,
+      sub: `All-time ₵${(stats?.revenue || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
+    },
+    {
+      title: `Orders (${days}d)`,
+      value: analytics.periodOrders,
+      isCurrency: false,
+      icon: ShoppingCart,
+      delta: analytics.ordersDelta,
+      sub: `${analytics.completionRate}% completed`,
+    },
+    {
+      title: 'Total Users',
+      value: stats?.users || 0,
+      isCurrency: false,
+      icon: Users,
+      delta: analytics.usersDelta,
+      sub: `+${analytics.periodUsers} in ${days}d`,
+    },
+    {
+      title: 'Stores',
+      value: stats?.stores || 0,
+      isCurrency: false,
+      icon: Store,
+      delta: analytics.storesDelta,
+      sub: `${stats?.verifiedStores || 0} verified`,
+    },
+    {
+      title: 'Products',
+      value: stats?.products || 0,
+      isCurrency: false,
+      icon: Package,
+      delta: null,
+      sub: `${stats?.activeProducts || 0} active`,
+    },
+    {
+      title: 'Platform Views',
+      value: stats?.views || 0,
+      isCurrency: false,
+      icon: Eye,
+      delta: null,
+      sub: stats?.stores ? `${Math.round((stats.views || 0) / stats.stores)} / store` : '—',
+    },
   ];
 
   return (
-    <AdminLayout title="Dashboard" description="Platform overview and statistics">
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {statCards.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.title}
-              </CardTitle>
-              <stat.icon className={`h-5 w-5 ${stat.color}`} />
-            </CardHeader>
-            <CardContent>
-              {isLoading ? (
-                <Skeleton className="h-8 w-24" />
-              ) : (
-                <div className="text-2xl font-bold">
-                  <AnimatedCounter 
-                    value={stat.value} 
-                    prefix={stat.isCurrency ? "₵" : ""} 
-                    decimals={stat.isCurrency ? 2 : 0}
-                    duration={1200}
-                  />
+    <AdminLayout title="Dashboard" description="Platform analytics and operations">
+      <div className="space-y-4">
+        {/* Compact Toolbar: Time Range + Pending Orders Pill */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center rounded-lg border border-border bg-card p-0.5">
+            {RANGES.map((r) => (
+              <Button
+                key={r}
+                size="sm"
+                variant={days === r ? 'default' : 'ghost'}
+                className="h-7 px-2.5 text-xs"
+                onClick={() => setDays(r)}
+              >
+                {r}D
+              </Button>
+            ))}
+          </div>
+
+          {!!stats?.pendingOrders && stats.pendingOrders > 0 && (
+            <Link
+              to="/admin/orders"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-accent px-3 py-1 text-xs font-medium text-accent-foreground hover:bg-primary/15 transition-colors"
+            >
+              <AlertCircle className="h-3.5 w-3.5 text-primary" />
+              <span>{stats.pendingOrders} pending order{stats.pendingOrders > 1 ? 's' : ''}</span>
+              <span className="underline">Review</span>
+            </Link>
+          )}
+        </div>
+
+        {/* Compact 6-Card KPI Strip */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
+          {kpis.map((stat) => (
+            <Card key={stat.title} className="shadow-none">
+              <CardContent className="p-3">
+                <div className="flex items-center justify-between gap-1 text-muted-foreground">
+                  <span className="text-[11px] font-medium truncate">{stat.title}</span>
+                  <stat.icon className="h-3.5 w-3.5 text-primary shrink-0" />
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                {isLoading ? (
+                  <Skeleton className="h-6 w-20 mt-1.5" />
+                ) : (
+                  <>
+                    <div className="mt-1 flex items-baseline justify-between gap-1">
+                      <span className="text-lg font-bold tabular-nums text-foreground truncate">
+                        <AnimatedCounter
+                          value={stat.value}
+                          prefix={stat.isCurrency ? '₵' : ''}
+                          decimals={stat.isCurrency ? 2 : 0}
+                          duration={600}
+                        />
+                      </span>
+                      <DeltaBadge value={stat.delta} />
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground truncate tabular-nums">{stat.sub}</p>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
 
-      {stats?.pendingOrders && stats.pendingOrders > 0 && (
-        <Card className="mt-6 border-orange-500/50 bg-orange-500/5">
-          <CardHeader>
-            <CardTitle className="text-orange-500 flex items-center gap-2">
-              <ShoppingCart className="h-5 w-5" />
-              <AnimatedCounter value={stats.pendingOrders} duration={800} /> Pending Order{stats.pendingOrders > 1 ? 's' : ''}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">
-              There are orders awaiting processing. Review them in the Orders section.
-            </p>
-          </CardContent>
-        </Card>
-      )}
+        {/* Analyst Trend Charts */}
+        <AdminAnalyticsCharts
+          days={days}
+          isLoading={isLoading}
+          daily={analytics.daily}
+          periodRevenue={analytics.periodRevenue}
+          periodOrders={analytics.periodOrders}
+          aov={analytics.aov}
+          statusBreakdown={analytics.statusBreakdown}
+          cities={analytics.cities}
+          topStores={analytics.topStores}
+        />
 
-      <div className="mt-8">
-        <AnnouncementsManager />
-      </div>
-
-      <div className="mt-8">
-        <RiderSubscriptionFeeManager />
-      </div>
-
-      <div className="mt-8">
-        <LocationsManager />
-      </div>
-
-      <div className="mt-8">
-        <MaintenanceModeCard />
+        {/* Compact Tabbed Platform Controls */}
+        <Tabs defaultValue="announcements" className="pt-1">
+          <TabsList className="w-full justify-start overflow-x-auto">
+            <TabsTrigger value="announcements" className="text-xs">Announcements</TabsTrigger>
+            <TabsTrigger value="rider-fee" className="text-xs">Rider Fee</TabsTrigger>
+            <TabsTrigger value="locations" className="text-xs">Locations</TabsTrigger>
+            <TabsTrigger value="maintenance" className="text-xs">Maintenance</TabsTrigger>
+          </TabsList>
+          <TabsContent value="announcements" className="mt-3">
+            <AnnouncementsManager />
+          </TabsContent>
+          <TabsContent value="rider-fee" className="mt-3">
+            <RiderSubscriptionFeeManager />
+          </TabsContent>
+          <TabsContent value="locations" className="mt-3">
+            <LocationsManager />
+          </TabsContent>
+          <TabsContent value="maintenance" className="mt-3">
+            <MaintenanceModeCard />
+          </TabsContent>
+        </Tabs>
       </div>
     </AdminLayout>
   );
