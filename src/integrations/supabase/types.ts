@@ -1253,6 +1253,7 @@ export type Database = {
       }
       product_variants: {
         Row: {
+          barcode: string | null
           color: string | null
           created_at: string
           description: string | null
@@ -1266,6 +1267,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          barcode?: string | null
           color?: string | null
           created_at?: string
           description?: string | null
@@ -1278,6 +1280,7 @@ export type Database = {
           stock?: number
         }
         Update: {
+          barcode?: string | null
           color?: string | null
           created_at?: string
           description?: string | null
@@ -1301,6 +1304,7 @@ export type Database = {
       }
       products: {
         Row: {
+          barcode: string | null
           category: string
           created_at: string
           description: string | null
@@ -1322,6 +1326,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          barcode?: string | null
           category: string
           created_at?: string
           description?: string | null
@@ -1342,6 +1347,7 @@ export type Database = {
           views?: number | null
         }
         Update: {
+          barcode?: string | null
           category?: string
           created_at?: string
           description?: string | null
