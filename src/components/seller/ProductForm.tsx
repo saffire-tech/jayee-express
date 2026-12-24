@@ -11,6 +11,8 @@ import MultiImageUpload from "./MultiImageUpload";
 import ProductVideoUpload from "./ProductVideoUpload";
 import ImageUpload from "./ImageUpload";
 import VariantBuilder from "./VariantBuilder";
+import BarcodeField from "@/components/pos/BarcodeField";
+import { normalizeBarcode } from "@/lib/barcode";
 import type { Product } from "@/hooks/useStore";
 import { WEEKDAYS, UNTRACKED_STOCK } from "@/lib/menuDays";
 
@@ -28,6 +30,7 @@ const categories = [
 ];
 
 export interface ProductVariantInput {
+  barcode?: string | null;
   color: string;
   size: string;
   material: string;
@@ -64,12 +67,13 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
       const fetchExistingVariants = async () => {
         const { data, error } = await supabase
           .from('product_variants')
-          .select('id, color, size, material, stock, image_url, price, description')
+          .select('id, color, size, material, stock, image_url, price, description, barcode')
           .eq('product_id', product.id);
 
         if (!error && data) {
           setVariants(
             data.map(v => ({
+              barcode: v.barcode,
               color: v.color || "",
               size: v.size || "",
               material: v.material || "",
@@ -97,6 +101,7 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
   };
 
   const [formData, setFormData] = useState({
+    barcode: product?.barcode || "",
     name: product?.name || "",
     description: product?.description || "",
     price: product?.price?.toString() || "",
@@ -114,6 +119,7 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
     setLoading(true);
     try {
       await onSubmit({
+        barcode: isRestaurant ? null : normalizeBarcode(formData.barcode),
         name: formData.name,
         description: formData.description || null,
         price: parseFloat(formData.price),
@@ -127,6 +133,8 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
         ...(isRestaurant ? { menu_days: formData.menu_days.length ? [...formData.menu_days].sort() : null } : {}),
         variants: isRestaurant ? variants.map((v) => ({ ...v, material: "", stock: UNTRACKED_STOCK })) : variants,
       });
+    } catch {
+      // Save errors are shown by the owner save action; keep entered data for correction.
     } finally {
       setLoading(false);
     }
@@ -222,6 +230,8 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
             </SelectContent>
           </Select>
         </div>}
+
+        {!isRestaurant && <div className="md:col-span-2"><BarcodeField value={formData.barcode} onChange={barcode => setFormData({ ...formData, barcode })} /></div>}
 
         {!isRestaurant && <div>
           <Label htmlFor="stock">Base Stock Quantity</Label>

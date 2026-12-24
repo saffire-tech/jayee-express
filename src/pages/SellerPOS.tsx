@@ -17,10 +17,13 @@ import ReceiptDialog from "@/components/pos/ReceiptDialog";
 import { receiptNo, PAYMENT_LABELS, type ReceiptData } from "@/lib/posReceipt";
 import { posInputSchema, posResultSchema, buildPosReceipt, type PosSaleInput, type PosSaleWithItems, type PosResult } from "@/lib/posData";
 import { usePosSummary } from "@/hooks/usePosSummary";
+import BarcodeScanner from "@/components/pos/BarcodeScanner";
+import { findBarcode, canAddBarcodeUnit } from "@/lib/barcode";
+import { ScanBarcode } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
-interface Variant { id: string; color: string | null; size: string | null; material: string | null; stock: number; price: number | null }
-interface PosProduct { id: string; name: string; price: number; stock: number | null; image_url: string | null; images: string[] | null; is_active: boolean; product_variants: Variant[] }
+interface Variant { barcode?: string | null; id: string; color: string | null; size: string | null; material: string | null; stock: number; price: number | null }
+interface PosProduct { barcode?: string | null; id: string; name: string; price: number; stock: number | null; image_url: string | null; images: string[] | null; is_active: boolean; product_variants: Variant[] }
 interface CartLine { key: string; product: PosProduct; variant?: Variant; quantity: number; unitPrice: number; available: number }
 
 const variantLabel = (v?: Variant) => (v ? [v.color, v.size, v.material].filter(Boolean).join(" / ") : "");
@@ -36,6 +39,7 @@ const SellerPOS = () => {
     const p = new URLSearchParams(previous); v ? p.set(k, v) : p.delete(k); return p;
   }, { replace: true });
 
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [pickFor, setPickFor] = useState<PosProduct | null>(null);
   const [discount, setDiscount] = useState("");
@@ -70,7 +74,7 @@ const SellerPOS = () => {
       const all: PosProduct[] = [];
       for (let offset = 0; ; offset += 500) {
         const { data, error } = await supabase.from("products")
-          .select("id,name,price,stock,image_url,images,is_active,product_variants(id,color,size,material,stock,price)")
+          .select("id,name,price,stock,image_url,images,is_active,barcode,product_variants(id,color,size,material,stock,price,barcode)")
           .eq("store_id", store.id).eq("is_active", true).order("name").order("id").range(offset, offset + 499);
         if (error) throw error;
         all.push(...(data ?? []));
@@ -97,7 +101,7 @@ const SellerPOS = () => {
 
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
-    return (productsQ.data ?? []).filter((p) => !s || p.name.toLowerCase().includes(s));
+    return (productsQ.data ?? []).filter((p) => !s || p.name.toLowerCase().includes(s) || p.barcode?.toLowerCase().includes(s) || p.product_variants.some(v => v.barcode?.toLowerCase().includes(s)));
   }, [productsQ.data, search]);
 
   const totals = computePosTotals(cart, parseFloat(discount) || 0, discountMode, payment === "cash" ? parseFloat(received) || 0 : undefined);
@@ -116,6 +120,19 @@ const SellerPOS = () => {
       if (ex) return c.map((l) => (l.key === key ? { ...l, quantity: l.quantity + 1 } : l));
       return [...c, { key, product, variant, quantity: 1, unitPrice: Number(variant?.price ?? product.price), available }];
     });
+  };
+  const scanCode = (code: string) => {
+    if (frozen) return "Sale is being confirmed. Finish this sale before adding items.";
+    const match = findBarcode<PosProduct, Variant>(productsQ.data ?? [], code);
+    if (!match) return "No product with this barcode";
+    const { product, variant } = match;
+    if (!variant && product.product_variants.length) { setScannerOpen(false); setPickFor(product); return "Choose a variety for this product."; }
+    const key = variant ? `${product.id}:${variant.id}` : product.id;
+    const count = cart.filter(l => l.product.id === product.id).reduce((n,l) => n+l.quantity,0);
+    const lineCount = cart.find(l => l.key === key)?.quantity ?? 0;
+    if (!canAddBarcodeUnit(product.stock, variant?.stock, count, lineCount)) return "Cannot add: stock limit reached";
+    addLine(product, variant);
+    return `Added: ${product.name}${variant ? ' / ' + variantLabel(variant) : ''} ×${lineCount+1}`;
   };
   const onProduct = (p: PosProduct) => (p.product_variants?.length ? setPickFor(p) : addLine(p));
   const changeQty = (key: string, d: number) => setCart((c) => c.flatMap((l) => {
@@ -218,10 +235,10 @@ const SellerPOS = () => {
           <TabsContent value="sell">
             <div className="grid lg:grid-cols-[1fr_380px] gap-4">
               <section>
-                <div className="relative mb-3">
+                <div className="flex gap-2 mb-3"><div className="relative flex-1 min-w-0">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input aria-label="Search products" placeholder="Search products…" value={search} onChange={(e) => setParam("q", e.target.value)} className="pl-9" />
-                </div>
+                  <Input aria-label="Search products" placeholder="Search name or barcode…" value={search} onChange={(e) => setParam("q", e.target.value)} className="pl-9" onKeyDown={e => { if (e.key === "Enter" && search.trim()) { e.preventDefault(); const result = scanCode(search); result.startsWith("Added:") ? toast.success(result) : toast.info(result); setParam("q", ""); } }} />
+                </div><Button variant="outline" disabled={frozen || !productsQ.data} onClick={() => setScannerOpen(true)}><ScanBarcode className="h-4 w-4 mr-1" />Scan</Button></div>
                 {productsQ.isError ? <div role="alert" className="py-8 text-center"><p>Could not load products.</p><Button variant="outline" onClick={() => productsQ.refetch()}>Try again</Button></div> : productsQ.isLoading ? <Loader2 className="h-6 w-6 animate-spin mx-auto mt-10 text-primary" /> : filtered.length === 0 ? (
                   <div className="text-center text-muted-foreground py-16"><Package className="h-10 w-10 mx-auto mb-2" />No products found</div>
                 ) : (
@@ -368,6 +385,7 @@ const SellerPOS = () => {
         </DialogContent>
       </Dialog>
 
+      <BarcodeScanner open={scannerOpen} onOpenChange={setScannerOpen} onScan={scanCode} continuous />
       <ReceiptDialog receipt={receipt} onClose={() => setReceipt(null)} />
     </div>
   );

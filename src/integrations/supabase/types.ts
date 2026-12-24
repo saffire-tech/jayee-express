@@ -2828,6 +2828,41 @@ export type Database = {
         Args: { _accept: boolean; _id: string }
         Returns: undefined
       }
+      save_catalog_product: {
+        Args: {
+          _data: Json
+          _product_id: string
+          _store_id: string
+          _variants?: Json
+        }
+        Returns: {
+          barcode: string | null
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          images: string[] | null
+          is_active: boolean | null
+          is_featured: boolean | null
+          is_service: boolean | null
+          menu_days: number[] | null
+          name: string
+          price: number
+          slug: string | null
+          stock: number | null
+          store_id: string
+          updated_at: string
+          video_url: string | null
+          views: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "products"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       scs_charge: {
         Args: { _method: string; _subtotal: number }
         Returns: number

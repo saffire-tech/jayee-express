@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { X } from "lucide-react";
 import ImageUpload from "./ImageUpload";
+import BarcodeField from "@/components/pos/BarcodeField";
 import { buildCombos, rowsToSave, uniq, type ComboRow } from "@/lib/variantCombos";
 import type { ProductVariantInput } from "./ProductForm";
 
@@ -143,6 +144,7 @@ const VariantBuilder = ({ value, onChange }: { value: ProductVariantInput[]; onC
                         onChange={(e) => update(i, { price: e.target.value ? parseFloat(e.target.value) : null })} />
                     </label>
                   </div>
+                  <BarcodeField label={`Barcode for ${name}`} value={r.barcode} disabled={!r.enabled} onChange={barcode => update(i, { barcode })} />
                   {noteOpen === i || r.description ? (
                     <Input placeholder="Note (optional)" className="h-8 text-xs" value={r.description ?? ""} onChange={(e) => update(i, { description: e.target.value || null })} />
                   ) : (

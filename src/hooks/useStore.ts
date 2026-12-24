@@ -28,6 +28,7 @@ export interface Store {
 }
 
 export interface ProductVariantInput {
+  barcode?: string | null;
   color: string;
   size: string;
   material: string;
@@ -38,6 +39,7 @@ export interface ProductVariantInput {
 }
 
 export interface Product {
+  barcode?: string | null;
   id: string;
   store_id: string;
   name: string;
@@ -306,44 +308,13 @@ export const useStore = () => {
 
     const { variants, ...productData } = data;
 
-    // 1. Insert product record
-    const { data: newProduct, error } = await supabase
-      .from("products")
-      .insert({
-        store_id: store.id,
-        ...productData,
-      })
-      .select()
-      .single();
+    const { data: newProduct, error } = await supabase.rpc("save_catalog_product", {
+      _store_id: store.id, _product_id: null,
+      _data: productData as unknown as import('@/integrations/supabase/types').Json,
+      _variants: (variants ?? []) as unknown as import('@/integrations/supabase/types').Json,
+    });
+    if (error) { toast({ title: "Cannot add product", description: error.message, variant: "destructive" }); throw error; }
 
-    if (error) {
-      toast({ title: "Cannot add product", description: error.message, variant: "destructive" });
-      throw error;
-    }
-
-    // 2. Insert product variants including optional variant image_url, price and description
-    if (variants && variants.length > 0 && newProduct) {
-      const variantRows = variants.map(v => ({
-        product_id: newProduct.id,
-        color: v.color || null,
-        size: v.size || null,
-        material: v.material || null,
-        stock: v.stock || 0,
-        image_url: v.imageUrl || null,
-        price: v.price ?? null,
-        description: v.description ?? null,
-      }));
-
-      const { error: variantError } = await supabase
-        .from("product_variants")
-        .insert(variantRows);
-
-      if (variantError) {
-        console.error("Error saving variants:", variantError);
-        toast({ title: "Warning", description: "Product created, but failed to save variants.", variant: "destructive" });
-      }
-    }
-    
     setProducts([newProduct, ...products]);
     toast({ title: "Product added!" });
     return newProduct;
@@ -352,40 +323,14 @@ export const useStore = () => {
   const updateProduct = async (productId: string, updates: Partial<Product> & { variants?: ProductVariantInput[] }) => {
     const { variants, ...productData } = updates;
 
-    // 1. Update main product details
-    const { error } = await supabase
-      .from("products")
-      .update(productData)
-      .eq("id", productId);
-
-    if (error) throw error;
-
-    // 2. If variants were updated, replace existing ones
-    if (variants) {
-      await supabase.from("product_variants").delete().eq("product_id", productId);
-
-      if (variants.length > 0) {
-        const variantRows = variants.map(v => ({
-          product_id: productId,
-          color: v.color || null,
-          size: v.size || null,
-          material: v.material || null,
-          stock: v.stock || 0,
-          image_url: v.imageUrl || null,
-          price: v.price ?? null,
-          description: v.description ?? null,
-        }));
-
-        const { error: variantError } = await supabase
-          .from("product_variants")
-          .insert(variantRows);
-
-        if (variantError) {
-          console.error("Error saving variants:", variantError);
-          toast({ title: "Warning", description: "Product updated, but failed to save variants.", variant: "destructive" });
-        }
-      }
-    }
+    if (!store) throw new Error("No store found");
+    const existing = products.find(p => p.id === productId);
+    const { error } = await supabase.rpc("save_catalog_product", {
+      _store_id: store.id, _product_id: productId,
+      _data: { ...existing, ...productData } as unknown as import('@/integrations/supabase/types').Json,
+      _variants: (variants ?? null) as unknown as import('@/integrations/supabase/types').Json,
+    });
+    if (error) { toast({ title: "Cannot update product", description: error.message, variant: "destructive" }); throw error; }
 
     setProducts(products.map(p => (p.id === productId ? { ...p, ...productData } as Product : p)));
     toast({ title: "Product updated!" });

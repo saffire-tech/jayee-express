@@ -1,4 +1,5 @@
 export interface ComboRow {
+  barcode?: string | null;
   color: string;
   size: string;
   material: string;

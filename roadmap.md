@@ -45,3 +45,9 @@
 - [x] Remove video controls on product pages and allow swiping/arrows between video and pictures.
 - [x] Scroll to the top on page navigation.
 - [x] Allow customers who purchased a product (paid online, direct MoMo, or completed) to leave and update reviews from the product page and purchase history.
+
+# Barcode POS
+- [ ] Store optional, shop-unique product and variety barcodes with safe product saves.
+- [ ] Add shared phone scanner to product upload, varieties and POS.
+- [ ] Verify barcode lookup, repeat guard, stock limits and duplicate-code rejection.
+- [ ] Test physical phone camera scanning (requires owner's phone).

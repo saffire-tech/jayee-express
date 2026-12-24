@@ -41,3 +41,6 @@
 # SCS corner
 - SCS orders use `reserve_scs_order` and `finish_scs_order` only; normal cart/payment paths must reject them. Why: daily caps, codes, serving choices and the online charge must be atomic.
 - Gate SCS access on server-verified SMSH membership, exclude SCS from public catalog feeds, and send pickup alerts from the protected event queue. Why: browser-only gates and sends fail when the app is closed.
+
+# Barcode catalog saves
+- Save owner product/variety changes through `save_catalog_product`, preserving unchanged variety IDs and rejecting duplicate shop barcodes atomically. Why: barcode rejection must not leave a half-saved product or delete its existing varieties.
