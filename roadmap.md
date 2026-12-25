@@ -47,6 +47,8 @@
 - [x] Allow customers who purchased a product (paid online, direct MoMo, or completed) to leave and update reviews from the product page and purchase history.
 
 # Barcode POS
+- [x] Make scan sounds mandatory with no in-app mute control; simplify phone POS to typed suggestions.
+- [ ] Verify mandatory scan audio, phone suggestions and unchanged desktop browsing.
 - [x] Store optional, shop-unique product and variety barcodes with safe product saves.
 - [x] Add shared phone scanner to product upload, varieties and POS.
 - [x] Verify barcode lookup, repeat guard, stock limits and duplicate-code rejection (64 unit tests, rollback SQL checks, simulated Code128 camera at phone/desktop sizes).

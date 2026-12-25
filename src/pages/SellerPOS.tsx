@@ -18,7 +18,9 @@ import { receiptNo, PAYMENT_LABELS, type ReceiptData } from "@/lib/posReceipt";
 import { posInputSchema, posResultSchema, buildPosReceipt, type PosSaleInput, type PosSaleWithItems, type PosResult } from "@/lib/posData";
 import { usePosSummary } from "@/hooks/usePosSummary";
 import BarcodeScanner from "@/components/pos/BarcodeScanner";
-import { findBarcode, canAddBarcodeUnit } from "@/lib/barcode";
+import { findBarcode, canAddBarcodeUnit, posProductSuggestions } from "@/lib/barcode";
+import { prepareScanSound } from "@/lib/scanSound";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { ScanBarcode } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
@@ -33,6 +35,7 @@ const SellerPOS = () => {
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
+  const isMobile = useIsMobile();
   const tab = params.get("tab") ?? "sell";
   const page = Math.max(0, Number(params.get("page")) || 0);
   const setParam = (k: string, v: string) => setParams((previous) => {
@@ -100,9 +103,8 @@ const SellerPOS = () => {
   }, [user?.id]);
 
   const filtered = useMemo(() => {
-    const s = search.trim().toLowerCase();
-    return (productsQ.data ?? []).filter((p) => !s || p.name.toLowerCase().includes(s) || p.barcode?.toLowerCase().includes(s) || p.product_variants.some(v => v.barcode?.toLowerCase().includes(s)));
-  }, [productsQ.data, search]);
+    return posProductSuggestions(productsQ.data ?? [], search, isMobile);
+  }, [productsQ.data, search, isMobile]);
 
   const totals = computePosTotals(cart, parseFloat(discount) || 0, discountMode, payment === "cash" ? parseFloat(received) || 0 : undefined);
 
@@ -134,7 +136,10 @@ const SellerPOS = () => {
     addLine(product, variant);
     return `Added: ${product.name}${variant ? ' / ' + variantLabel(variant) : ''} ×${lineCount+1}`;
   };
-  const onProduct = (p: PosProduct) => (p.product_variants?.length ? setPickFor(p) : addLine(p));
+  const onProduct = (p: PosProduct) => {
+    p.product_variants?.length ? setPickFor(p) : addLine(p);
+    if (isMobile) setParam("q", "");
+  };
   const changeQty = (key: string, d: number) => setCart((c) => c.flatMap((l) => {
     if (l.key !== key) return [l];
     const q = l.quantity + d;
@@ -238,8 +243,23 @@ const SellerPOS = () => {
                 <div className="flex gap-2 mb-3"><div className="relative flex-1 min-w-0">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input aria-label="Search products" placeholder="Search name or barcode…" value={search} onChange={(e) => setParam("q", e.target.value)} className="pl-9" onKeyDown={e => { if (e.key === "Enter" && search.trim()) { e.preventDefault(); const result = scanCode(search); result.startsWith("Added:") ? toast.success(result) : toast.info(result); setParam("q", ""); } }} />
-                </div><Button variant="outline" disabled={frozen || !productsQ.data} onClick={() => setScannerOpen(true)}><ScanBarcode className="h-4 w-4 mr-1" />Scan</Button></div>
-                {productsQ.isError ? <div role="alert" className="py-8 text-center"><p>Could not load products.</p><Button variant="outline" onClick={() => productsQ.refetch()}>Try again</Button></div> : productsQ.isLoading ? <Loader2 className="h-6 w-6 animate-spin mx-auto mt-10 text-primary" /> : filtered.length === 0 ? (
+                </div><Button variant="outline" disabled={frozen || !productsQ.data} onClick={() => { prepareScanSound(); setScannerOpen(true); }}><ScanBarcode className="h-4 w-4 mr-1" />Scan</Button></div>
+                {productsQ.isError ? <div role="alert" className="py-8 text-center"><p>Could not load products.</p><Button variant="outline" onClick={() => productsQ.refetch()}>Try again</Button></div> : isMobile && !search.trim() ? (
+                  <p className="text-xs text-muted-foreground mb-3">Scan a barcode or type to find a product.</p>
+                ) : productsQ.isLoading ? <Loader2 className="h-6 w-6 animate-spin mx-auto mt-10 text-primary" /> : isMobile ? (
+                  <div className="mb-3">
+                    {filtered.length === 0 ? <p className="text-sm text-muted-foreground py-3">No products found</p> : <div className="rounded-lg border border-border divide-y divide-border overflow-hidden" aria-label="Product suggestions">
+                      {filtered.map(p => {
+                        const stock = stockOf(p);
+                        const out = stock !== null && stock <= 0;
+                        return <Button key={p.id} variant="ghost" disabled={out || frozen} onClick={() => onProduct(p)} className="w-full h-auto rounded-none justify-between gap-3 px-3 py-2 text-left whitespace-normal">
+                          <span className="min-w-0"><span className="block text-sm font-medium line-clamp-1">{p.name}</span><span className="block text-xs text-muted-foreground">{out ? "Out of stock" : stock === null ? "Available" : `${stock} left`}{p.product_variants.length ? " · Choose variety" : ""}</span></span>
+                          <span className="shrink-0 text-sm font-semibold text-primary">₵{Number(p.price).toFixed(2)}</span>
+                        </Button>;
+                      })}
+                    </div>}
+                  </div>
+                ) : filtered.length === 0 ? (
                   <div className="text-center text-muted-foreground py-16"><Package className="h-10 w-10 mx-auto mb-2" />No products found</div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -268,10 +288,10 @@ const SellerPOS = () => {
                 )}
               </section>
 
-              <aside className="border-l border-border lg:pl-4 h-fit lg:sticky lg:top-20">
+              <aside className="lg:border-l border-border lg:pl-4 h-fit lg:sticky lg:top-20">
               <fieldset disabled={frozen} className="space-y-4 min-w-0">
                 <h2 className="font-semibold flex items-center gap-2"><ShoppingCart className="h-4 w-4" />Current sale</h2>
-                {cart.length === 0 ? <p className="text-sm text-muted-foreground">Tap a product to add it.</p> : (
+                {cart.length === 0 ? <p className="text-sm text-muted-foreground">{isMobile ? "Scan or choose a suggestion to add an item." : "Tap a product to add it."}</p> : (
                   <ul className="space-y-2 max-h-72 overflow-y-auto">
                     {cart.map((l) => (
                       <li key={l.key} className="flex items-center gap-2">

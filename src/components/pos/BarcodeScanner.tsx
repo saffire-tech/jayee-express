@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { createScanGuard } from '@/lib/barcode';
+import { playScanSound } from '@/lib/scanSound';
 
 interface Props { open: boolean; onOpenChange: (open: boolean) => void; onScan: (code: string) => string | void; continuous?: boolean; }
 export default function BarcodeScanner({ open, onOpenChange, onScan, continuous = false }: Props) {
@@ -11,14 +12,11 @@ export default function BarcodeScanner({ open, onOpenChange, onScan, continuous 
   const [message, setMessage] = useState('Point the camera at a barcode.');
   const [error, setError] = useState(''); const [manual, setManual] = useState('');
   const guard = useRef(createScanGuard());
-  const audio = useRef<AudioContext | null>(null);
   const accepted = (code: string) => {
+    playScanSound();
+    navigator.vibrate?.(60);
     const result = callback.current(code);
     setMessage(result || `Scanned: ${code}`);
-    if (typeof result === 'string' && result.startsWith('Added:')) {
-      navigator.vibrate?.(60);
-      if (audio.current) { const osc = audio.current.createOscillator(); const gain = audio.current.createGain(); gain.gain.value = .06; osc.connect(gain); gain.connect(audio.current.destination); osc.frequency.value = 880; osc.start(); osc.stop(audio.current.currentTime + .08); }
-    }
     if (!continuous) onOpenChange(false);
   };
   const acceptRef = useRef(accepted); acceptRef.current = accepted;
@@ -54,14 +52,14 @@ export default function BarcodeScanner({ open, onOpenChange, onScan, continuous 
       }
     }
     void start();
-    return () => { cancelled = true; clearTimeout(timer); stream?.getTracks().forEach(t => t.stop()); if (video.current) video.current.srcObject = null; audio.current?.close(); audio.current = null; };
+    return () => { cancelled = true; clearTimeout(timer); stream?.getTracks().forEach(t => t.stop()); if (video.current) video.current.srcObject = null; };
   }, [open]);
   return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="max-w-md">
     <DialogHeader><DialogTitle>Scan barcode</DialogTitle><DialogDescription>{continuous ? 'Scan items to add them to your sale. Scan again to increase quantity.' : 'Scan the barcode printed on this item.'}</DialogDescription></DialogHeader>
     <div className="relative overflow-hidden rounded-lg bg-black aspect-[4/3]"><video ref={video} autoPlay muted playsInline className="h-full w-full object-cover" /><div className="absolute inset-8 border-2 border-white/70 rounded pointer-events-none" /></div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     <p role="status" className="text-sm font-medium">{message}</p>
-    {continuous && <Button variant="outline" type="button" onClick={() => { audio.current ??= new AudioContext(); void audio.current.resume(); setMessage('Sound enabled. Point the camera at a barcode.'); }}>Enable scan sound</Button>}
+    <p className="text-xs text-muted-foreground">Scan sound is always on. Keep your device media volume audible.</p>
     <div className="flex gap-2"><Input aria-label="Enter barcode manually" placeholder="Enter barcode manually" value={manual} maxLength={64} onChange={e => setManual(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (manual.trim()) { accepted(manual.trim()); setManual(''); } } }} /><Button type="button" disabled={!manual.trim()} onClick={() => { accepted(manual.trim()); setManual(''); }}>Use code</Button></div>
     <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Done scanning</Button>
   </DialogContent></Dialog>;

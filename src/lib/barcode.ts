@@ -20,3 +20,9 @@ export function createScanGuard() {
 export function canAddBarcodeUnit(productStock: number | null, variantStock: number | undefined, productCount: number, lineCount: number) {
   return productCount + 1 <= (productStock ?? Infinity) && lineCount + 1 <= (variantStock ?? Infinity);
 }
+export function posProductSuggestions<P extends { name: string; barcode?: string | null; product_variants: { barcode?: string | null }[] }>(products: P[], search: string, mobile: boolean): P[] {
+  const query = search.trim().toLowerCase();
+  if (mobile && !query) return [];
+  const matches = products.filter(p => !query || p.name.toLowerCase().includes(query) || p.barcode?.toLowerCase().includes(query) || p.product_variants.some(v => v.barcode?.toLowerCase().includes(query)));
+  return mobile ? matches.slice(0, 6) : matches;
+}
