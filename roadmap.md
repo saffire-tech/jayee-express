@@ -47,7 +47,7 @@
 - [x] Allow customers who purchased a product (paid online, direct MoMo, or completed) to leave and update reviews from the product page and purchase history.
 
 # Barcode POS
-- [ ] Store optional, shop-unique product and variety barcodes with safe product saves.
-- [ ] Add shared phone scanner to product upload, varieties and POS.
-- [ ] Verify barcode lookup, repeat guard, stock limits and duplicate-code rejection.
-- [ ] Test physical phone camera scanning (requires owner's phone).
+- [x] Store optional, shop-unique product and variety barcodes with safe product saves.
+- [x] Add shared phone scanner to product upload, varieties and POS.
+- [x] Verify barcode lookup, repeat guard, stock limits and duplicate-code rejection (64 unit tests, rollback SQL checks, simulated Code128 camera at phone/desktop sizes).
+- [ ] Test physical phone camera scanning and a signed-in owner sale (requires owner's device; external Supabase sign-in unavailable).
