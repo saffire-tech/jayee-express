@@ -4,47 +4,61 @@ import { Button } from "@/components/ui/button";
 import { Download, Printer, Share2, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getCdnImageUrl } from "@/lib/cdn";
-import { PAYMENT_LABELS, receiptNo, receiptPdf, receiptText, type ReceiptData } from "@/lib/posReceipt";
+import { PAYMENT_LABELS, receiptNo, receiptPdf, type ReceiptData } from "@/lib/posReceipt";
 import jayeeLogo from "@/assets/shodel-logo.png";
+import { supabase } from "@/integrations/supabase/client";
+import { shareReceiptFile } from "@/lib/receiptSharing";
 
 interface Props { receipt: ReceiptData | null; onClose: () => void }
 
-function loadLogo(url?: string | null, isStoreLogo = true): Promise<string | undefined> {
+async function loadLogo(url?: string | null, isStoreLogo = true): Promise<string | undefined> {
   if (!url) return Promise.resolve(undefined);
-  return new Promise((resolve) => {
+  let source = isStoreLogo ? getCdnImageUrl(url) : url;
+  let objectUrl: string | undefined;
+  if (isStoreLogo && new URL(source, window.location.origin).hostname === "cdn.jayeeexpress.com") {
+    const { data, error } = await supabase.functions.invoke("receipt-logo", { body: { url: source } });
+    if (error || !(data instanceof Blob)) throw new Error("Store logo could not be loaded. Please retry.");
+    objectUrl = URL.createObjectURL(data);
+    source = objectUrl;
+  }
+  try { return await new Promise((resolve, reject) => {
     const image = new Image(); image.crossOrigin = "anonymous";
-    const timer = setTimeout(() => resolve(undefined), 3000);
+    const fail = () => isStoreLogo ? reject(new Error("Store logo could not be loaded. Please retry.")) : resolve(undefined);
+    const timer = setTimeout(fail, 15000);
     image.onload = () => {
       clearTimeout(timer);
       try {
         const canvas = document.createElement("canvas"); canvas.width = 160; canvas.height = 160;
         const context = canvas.getContext("2d");
-        if (!context) { resolve(undefined); return; }
+        if (!context) { fail(); return; }
         const scale = Math.min(160 / image.naturalWidth, 160 / image.naturalHeight);
         const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
         context.drawImage(image, (160 - width) / 2, (160 - height) / 2, width, height);
         resolve(canvas.toDataURL("image/png"));
-      } catch { resolve(undefined); }
+      } catch { fail(); }
     };
-    image.onerror = () => { clearTimeout(timer); resolve(undefined); };
-    image.src = isStoreLogo ? getCdnImageUrl(url) : url;
-  });
+    image.onerror = () => { clearTimeout(timer); fail(); };
+    image.src = source;
+  }); } finally { if (objectUrl) URL.revokeObjectURL(objectUrl); }
 }
 
 const ReceiptDialog = ({ receipt, onClose }: Props) => {
   const [prepared, setPrepared] = useState<{ receipt: ReceiptData; file: File; storeLogo?: string; appLogo?: string } | null>(null);
+  const [prepareError, setPrepareError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     let cancelled = false;
     setPrepared(null);
+    setPrepareError(null);
     if (receipt) {
       void Promise.all([loadLogo(receipt.storeLogo), loadLogo(jayeeLogo, false)]).then(([storeLogo, appLogo]) => {
         if (cancelled) return;
         const file = new File([receiptPdf(receipt, storeLogo, appLogo).output("blob")], `receipt-${receiptNo(receipt.receiptNumber).slice(1)}.pdf`, { type: "application/pdf" });
         setPrepared({ receipt, file, storeLogo, appLogo });
-      });
+      }).catch(() => { if (!cancelled) setPrepareError("Could not prepare the store logo. Retry to create the complete receipt."); });
     }
     return () => { cancelled = true; };
-  }, [receipt]);
+  }, [receipt, retry]);
   if (!receipt) return null;
   const r = receipt;
   const ready = prepared?.receipt === r ? prepared : null;
@@ -65,18 +79,10 @@ const ReceiptDialog = ({ receipt, onClose }: Props) => {
   };
   const share = async () => {
     if (!ready) return;
-    const text = receiptText(r);
     try {
-      if (navigator.canShare?.({ files: [ready.file] })) { await navigator.share({ files: [ready.file], text, title: `Receipt ${receiptNo(r.receiptNumber)}` }); return; }
-      if (navigator.share) { await navigator.share({ text, title: `Receipt ${receiptNo(r.receiptNumber)}` }); return; }
-      await navigator.clipboard.writeText(text); toast.success("Receipt copied");
+      const result = await shareReceiptFile(ready.file, `Receipt ${receiptNo(r.receiptNumber)}`);
+      if (result === "unsupported") { download(); toast.info("PDF downloaded. Attach it to the customer's WhatsApp chat."); }
     } catch (error) { if (!(error instanceof Error) || error.name !== "AbortError") toast.error("Couldn't share receipt"); }
-  };
-  const whatsapp = () => {
-    let phone = (r.customerPhone || "").replace(/\D/g, "");
-    if (phone.startsWith("0") && phone.length === 10) phone = `233${phone.slice(1)}`;
-    if (phone.length < 10 || phone.length > 15) phone = "";
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(receiptText(r))}`, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -117,10 +123,11 @@ const ReceiptDialog = ({ receipt, onClose }: Props) => {
             <p className="text-xs text-muted-foreground mt-1">Powered by Jayee Express</p>
           </div>
         </div>
+        {prepareError ? <div role="alert" className="text-sm text-destructive">{prepareError}<Button variant="outline" onClick={() => setRetry(value => value + 1)}>Retry receipt</Button></div> : <p className="text-xs text-muted-foreground">{ready ? "Choose WhatsApp and the customer in your phone's share menu. If file sharing is unavailable, attach the downloaded PDF manually." : "Preparing receipt PDF…"}</p>}
         <div className="grid grid-cols-2 gap-2">
           <Button variant="outline" disabled={!ready} onClick={print}><Printer />Print</Button>
           <Button variant="outline" disabled={!ready} onClick={download}><Download />PDF</Button>
-          <Button variant="outline" onClick={whatsapp}><MessageCircle />WhatsApp</Button>
+          <Button variant="outline" disabled={!ready} onClick={share}><MessageCircle />WhatsApp</Button>
           <Button disabled={!ready} onClick={share}><Share2 />Share</Button>
         </div>
       </DialogContent>

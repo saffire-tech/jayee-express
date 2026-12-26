@@ -64,3 +64,6 @@ verify_jwt = false
 
 [functions.scs-pickup-alert]
 verify_jwt = false
+
+[functions.receipt-logo]
+verify_jwt = false

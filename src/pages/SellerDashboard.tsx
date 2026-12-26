@@ -32,7 +32,6 @@ import PayoutMethodForm from "@/components/wallet/PayoutMethodForm";
 import StoreTypeSettings from "@/components/seller/StoreTypeSettings";
 import { CalendarClock } from "lucide-react";
 import ScsSummary from "@/components/scs/ScsSummary";
-import WhatsAppStatusShare from "@/components/seller/WhatsAppStatusShare";
 
 const SellerDashboard = () => {
   const navigate = useNavigate();
@@ -208,7 +207,6 @@ const SellerDashboard = () => {
           </TabsList>
 
           <TabsContent value="products">
-            <div className="flex justify-end mb-4"><WhatsAppStatusShare products={products as any} shopName={store.name} /></div>
             <ProductsList products={products} onAdd={createProduct} onUpdate={updateProduct} onDelete={deleteProduct} isRestaurant={(store as any).store_type === "restaurant"} />
           </TabsContent>
 

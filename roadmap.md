@@ -4,10 +4,11 @@
 - [x] Verify 12 date tests and product-page today/future date choices on phone size.
 - [ ] Verify a real food order in the signed-in cart (owner/buyer sign-in unavailable).
 
-# WhatsApp Status sharing
-- [x] Separate picture preparation from sharing and retain pictures for retries/downloads.
-- [x] Verify five sharing regression tests and isolated phone/desktop preparation plus blocked-share retries.
-- [ ] Verify posting in WhatsApp on the owner's phone (requires their device and WhatsApp).
+# Receipt sharing
+- [x] Remove the seller WhatsApp Status option at the owner's request.
+- [x] Load store logos for PDF embedding and share PDF files instead of text.
+- [x] Verify PDF download, both embedded logos, file-only sharing and download fallback with simulated receipt data; 74 regression tests pass.
+- [ ] Verify the signed-in logo request and attach the receipt in WhatsApp on the owner's phone (requires owner session and device).
 
 # Admin rider fee
 - [x] Replace unused plan controls with the current weekly rider fee and a save action.
