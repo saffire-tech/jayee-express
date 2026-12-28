@@ -1,29 +1,47 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import * as WebBrowser from "expo-web-browser";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Choice } from "@/components/Choice";
 import { Problem } from "@/components/Problem";
+import { QuantityControl } from "@/components/QuantityControl";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
+import { refusal, useAccount } from "@/lib/account";
 import { getProduct } from "@/lib/api.gen";
+import { useCart } from "@/lib/cart";
 import { formatCedis } from "@/lib/format";
+import { success } from "@/lib/haptics";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { cn } from "@/lib/utils";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
 export default function ProductScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `line` is set when the screen was opened from the cart to choose an option for an item already in it.
+  const { id, line } = useLocalSearchParams<{ id: string; line?: string }>();
+  const toast = useToast();
+  const { signedIn } = useAccount();
+  const cart = useCart();
+  const [option, setOption] = useState<string | undefined>(undefined);
+  const [day, setDay] = useState<string | undefined>(undefined);
+  const [quantity, setQuantity] = useState(1);
+  const [busy, setBusy] = useState(false);
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const { width } = useWindowDimensions();
   const photo = Math.min(width, READABLE_WIDTH);
   const [page, setPage] = useState(0);
   const { data: product, problem, loading, reload } = useLoad(() => getProduct({ id: id ?? "" }), id ?? "", "This product");
+
+  const defaultDay = product?.defaultDay ?? product?.orderDays[0]?.date;
+  useEffect(() => {
+    if (defaultDay) setDay((current) => current ?? defaultDay);
+  }, [defaultDay]);
 
   if (!product) {
     return (
@@ -50,6 +68,44 @@ export default function ProductScreen() {
         ? `Only ${product.stockLeft} left`
         : "Available";
   const footer = 44 + space.item * 2 + insets.bottom;
+  const hasOptions = product.options.length > 0;
+  const soldOut = hasOptions ? product.options.every((o) => !o.available) : product.availability === "out";
+  const needsOption = hasOptions && !option;
+
+  const act = async () => {
+    if (!signedIn) {
+      router.push({ pathname: "/sign-in", params: { mode: "sign-in" } });
+      return;
+    }
+    if (needsOption) {
+      toast.show({ message: "Choose an option first" });
+      return;
+    }
+    setBusy(true);
+    try {
+      if (line && option) {
+        await cart.choose(line, option);
+        if (router.canGoBack()) router.back();
+        return;
+      }
+      await cart.add({ productId: product.id, quantity, ...(option ? { variantId: option } : {}), ...(day ? { menuDate: day } : {}) });
+      success();
+      toast.show({ message: "Added to cart", action: { label: "View cart", onPress: () => router.navigate("/cart") } });
+    } catch (error) {
+      toast.show({ message: refusal(error, "We couldn't add this to your cart. Try again.") });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const actionLabel = soldOut
+    ? "Sold out"
+    : !signedIn
+      ? "Sign in to order"
+      : busy
+        ? "Saving…"
+        : line
+          ? "Save choice"
+          : `Add to cart · ${formatCedis(product.price * quantity)}`;
 
   return (
     <View className="flex-1 bg-background">
@@ -94,6 +150,39 @@ export default function ProductScreen() {
               {status}
             </Text>
 
+            {hasOptions ? (
+              <View className="mt-group gap-item">
+                <Text accessibilityRole="header" className="text-[15px] font-semibold text-foreground">
+                  Choose an option
+                </Text>
+                <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-stack">
+                  {product.options.map((o) => (
+                    <Choice key={o.id} label={o.label} selected={o.id === option} unavailable={!o.available} onPress={() => setOption(o.id)} />
+                  ))}
+                </View>
+              </View>
+            ) : undefined}
+
+            {product.orderDays.length > 0 && !line ? (
+              <View className="mt-group gap-item">
+                <Text accessibilityRole="header" className="text-[15px] font-semibold text-foreground">
+                  Which day?
+                </Text>
+                <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-stack">
+                  {product.orderDays.map((d) => (
+                    <Choice key={d.date} label={d.label} selected={d.date === day} onPress={() => setDay(d.date)} />
+                  ))}
+                </View>
+              </View>
+            ) : undefined}
+
+            {!soldOut && !line ? (
+              <View className="mt-group flex-row items-center justify-between gap-item">
+                <Text className="flex-1 text-[17px] text-foreground">Quantity</Text>
+                <QuantityControl value={quantity} onChange={setQuantity} label={product.name} />
+              </View>
+            ) : undefined}
+
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Sold by ${product.shop.name}`}
@@ -134,8 +223,8 @@ export default function ProductScreen() {
         style={{ paddingBottom: insets.bottom + space.item }}
       >
         <View style={{ width: "100%", maxWidth: READABLE_WIDTH - space.inset * 2, alignSelf: "center" }}>
-          <Button onPress={() => void WebBrowser.openBrowserAsync(product.webUrl)}>
-            {product.availability === "out" ? "View on the website" : "Order on the website"}
+          <Button disabled={soldOut || busy} onPress={() => void act()} style={{ opacity: soldOut || busy ? 0.5 : 1 }}>
+            {actionLabel}
           </Button>
         </View>
       </View>

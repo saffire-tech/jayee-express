@@ -29,7 +29,13 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Shodel uses your location once at checkout to show the shop's rider where to deliver your order and to estimate the delivery cost."
+        }
+      ]
     ],
     "android": {
       "package": "app.jayeeexpress.hv67d2",

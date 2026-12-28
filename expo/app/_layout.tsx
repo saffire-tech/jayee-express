@@ -18,6 +18,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { AccountProvider } from "../lib/account";
+import { CartProvider } from "../lib/cart";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -101,6 +102,7 @@ export default function RootLayout() {
                 <ExpandHost>
                   <LovableApiGate>
                     <AccountProvider>
+                      <CartProvider>
                       <Stack
                         screenOptions={{
                           headerShown: false,
@@ -116,8 +118,14 @@ export default function RootLayout() {
                         <Stack.Screen name="edit-profile" options={{ ...detailOptions, title: "Your details" }} />
                         <Stack.Screen name="choose-area" options={{ ...detailOptions, title: "Your area" }} />
                         <Stack.Screen name="legal/[page]" options={detailOptions} />
+                        <Stack.Screen name="checkout" options={{ ...detailOptions, title: "Checkout" }} />
+                        <Stack.Screen name="delivery-place" options={{ ...detailOptions, title: "Deliver to" }} />
+                        <Stack.Screen name="pay" options={{ ...detailOptions, title: "Payment", gestureEnabled: false, headerBackVisible: false }} />
+                        <Stack.Screen name="order/[id]" options={{ ...detailOptions, title: "Order" }} />
+                        <Stack.Screen name="review" options={{ ...detailOptions, title: "Your review" }} />
                         <Stack.Screen name="delete-account" options={{ ...detailOptions, title: "Delete account" }} />
                       </Stack>
+                      </CartProvider>
                     </AccountProvider>
                   </LovableApiGate>
                 </ExpandHost>

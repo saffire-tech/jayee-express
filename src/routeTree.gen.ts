@@ -49,13 +49,24 @@ import { Route as StoreSlugRouteImport } from './routes/store/$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicAppInfoRouteImport } from './routes/api/public/app-info'
 import { Route as ApiPublicAreasRouteImport } from './routes/api/public/areas'
+import { Route as ApiPublicCartRouteImport } from './routes/api/public/cart'
+import { Route as ApiPublicCheckoutRouteImport } from './routes/api/public/checkout'
+import { Route as ApiPublicDeliveryEstimateRouteImport } from './routes/api/public/delivery-estimate'
+import { Route as ApiPublicDeliveryPlacesRouteImport } from './routes/api/public/delivery-places'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicOrdersRouteImport } from './routes/api/public/orders'
 import { Route as ApiPublicProductsRouteImport } from './routes/api/public/products'
 import { Route as ApiPublicShopsRouteImport } from './routes/api/public/shops'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicCartIdRouteImport } from './routes/api/public/cart.$id'
 import { Route as ApiPublicLegalPageRouteImport } from './routes/api/public/legal.$page'
+import { Route as ApiPublicOrdersIdRouteImport } from './routes/api/public/orders.$id'
+import { Route as ApiPublicPaymentsVerifyRouteImport } from './routes/api/public/payments.verify'
 import { Route as ApiPublicProductsIdRouteImport } from './routes/api/public/products.$id'
 import { Route as ApiPublicShopsIdRouteImport } from './routes/api/public/shops.$id'
+import { Route as ApiPublicOrdersIdCancelRouteImport } from './routes/api/public/orders.$id.cancel'
+import { Route as ApiPublicOrdersIdReceivedRouteImport } from './routes/api/public/orders.$id.received'
+import { Route as ApiPublicProductsIdReviewRouteImport } from './routes/api/public/products.$id.review'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -257,9 +268,35 @@ const ApiPublicAreasRoute = ApiPublicAreasRouteImport.update({
   path: '/api/public/areas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCartRoute = ApiPublicCartRouteImport.update({
+  id: '/api/public/cart',
+  path: '/api/public/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCheckoutRoute = ApiPublicCheckoutRouteImport.update({
+  id: '/api/public/checkout',
+  path: '/api/public/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDeliveryEstimateRoute =
+  ApiPublicDeliveryEstimateRouteImport.update({
+    id: '/api/public/delivery-estimate',
+    path: '/api/public/delivery-estimate',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicDeliveryPlacesRoute = ApiPublicDeliveryPlacesRouteImport.update({
+  id: '/api/public/delivery-places',
+  path: '/api/public/delivery-places',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   id: '/api/public/me',
   path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOrdersRoute = ApiPublicOrdersRouteImport.update({
+  id: '/api/public/orders',
+  path: '/api/public/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicProductsRoute = ApiPublicProductsRouteImport.update({
@@ -277,9 +314,24 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCartIdRoute = ApiPublicCartIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicCartRoute,
+} as any)
 const ApiPublicLegalPageRoute = ApiPublicLegalPageRouteImport.update({
   id: '/api/public/legal/$page',
   path: '/api/public/legal/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOrdersIdRoute = ApiPublicOrdersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicOrdersRoute,
+} as any)
+const ApiPublicPaymentsVerifyRoute = ApiPublicPaymentsVerifyRouteImport.update({
+  id: '/api/public/payments/verify',
+  path: '/api/public/payments/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicProductsIdRoute = ApiPublicProductsIdRouteImport.update({
@@ -292,6 +344,23 @@ const ApiPublicShopsIdRoute = ApiPublicShopsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicShopsRoute,
 } as any)
+const ApiPublicOrdersIdCancelRoute = ApiPublicOrdersIdCancelRouteImport.update({
+  id: '/cancel',
+  path: '/cancel',
+  getParentRoute: () => ApiPublicOrdersIdRoute,
+} as any)
+const ApiPublicOrdersIdReceivedRoute =
+  ApiPublicOrdersIdReceivedRouteImport.update({
+    id: '/received',
+    path: '/received',
+    getParentRoute: () => ApiPublicOrdersIdRoute,
+  } as any)
+const ApiPublicProductsIdReviewRoute =
+  ApiPublicProductsIdReviewRouteImport.update({
+    id: '/review',
+    path: '/review',
+    getParentRoute: () => ApiPublicProductsIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -334,13 +403,24 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/app-info': typeof ApiPublicAppInfoRoute
   '/api/public/areas': typeof ApiPublicAreasRoute
+  '/api/public/cart': typeof ApiPublicCartRouteWithChildren
+  '/api/public/checkout': typeof ApiPublicCheckoutRoute
+  '/api/public/delivery-estimate': typeof ApiPublicDeliveryEstimateRoute
+  '/api/public/delivery-places': typeof ApiPublicDeliveryPlacesRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/orders': typeof ApiPublicOrdersRouteWithChildren
   '/api/public/products': typeof ApiPublicProductsRouteWithChildren
   '/api/public/shops': typeof ApiPublicShopsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/cart/$id': typeof ApiPublicCartIdRoute
   '/api/public/legal/$page': typeof ApiPublicLegalPageRoute
-  '/api/public/products/$id': typeof ApiPublicProductsIdRoute
+  '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
+  '/api/public/payments/verify': typeof ApiPublicPaymentsVerifyRoute
+  '/api/public/products/$id': typeof ApiPublicProductsIdRouteWithChildren
   '/api/public/shops/$id': typeof ApiPublicShopsIdRoute
+  '/api/public/orders/$id/cancel': typeof ApiPublicOrdersIdCancelRoute
+  '/api/public/orders/$id/received': typeof ApiPublicOrdersIdReceivedRoute
+  '/api/public/products/$id/review': typeof ApiPublicProductsIdReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -383,13 +463,24 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/app-info': typeof ApiPublicAppInfoRoute
   '/api/public/areas': typeof ApiPublicAreasRoute
+  '/api/public/cart': typeof ApiPublicCartRouteWithChildren
+  '/api/public/checkout': typeof ApiPublicCheckoutRoute
+  '/api/public/delivery-estimate': typeof ApiPublicDeliveryEstimateRoute
+  '/api/public/delivery-places': typeof ApiPublicDeliveryPlacesRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/orders': typeof ApiPublicOrdersRouteWithChildren
   '/api/public/products': typeof ApiPublicProductsRouteWithChildren
   '/api/public/shops': typeof ApiPublicShopsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/cart/$id': typeof ApiPublicCartIdRoute
   '/api/public/legal/$page': typeof ApiPublicLegalPageRoute
-  '/api/public/products/$id': typeof ApiPublicProductsIdRoute
+  '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
+  '/api/public/payments/verify': typeof ApiPublicPaymentsVerifyRoute
+  '/api/public/products/$id': typeof ApiPublicProductsIdRouteWithChildren
   '/api/public/shops/$id': typeof ApiPublicShopsIdRoute
+  '/api/public/orders/$id/cancel': typeof ApiPublicOrdersIdCancelRoute
+  '/api/public/orders/$id/received': typeof ApiPublicOrdersIdReceivedRoute
+  '/api/public/products/$id/review': typeof ApiPublicProductsIdReviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -433,13 +524,24 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/app-info': typeof ApiPublicAppInfoRoute
   '/api/public/areas': typeof ApiPublicAreasRoute
+  '/api/public/cart': typeof ApiPublicCartRouteWithChildren
+  '/api/public/checkout': typeof ApiPublicCheckoutRoute
+  '/api/public/delivery-estimate': typeof ApiPublicDeliveryEstimateRoute
+  '/api/public/delivery-places': typeof ApiPublicDeliveryPlacesRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/orders': typeof ApiPublicOrdersRouteWithChildren
   '/api/public/products': typeof ApiPublicProductsRouteWithChildren
   '/api/public/shops': typeof ApiPublicShopsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/cart/$id': typeof ApiPublicCartIdRoute
   '/api/public/legal/$page': typeof ApiPublicLegalPageRoute
-  '/api/public/products/$id': typeof ApiPublicProductsIdRoute
+  '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
+  '/api/public/payments/verify': typeof ApiPublicPaymentsVerifyRoute
+  '/api/public/products/$id': typeof ApiPublicProductsIdRouteWithChildren
   '/api/public/shops/$id': typeof ApiPublicShopsIdRoute
+  '/api/public/orders/$id/cancel': typeof ApiPublicOrdersIdCancelRoute
+  '/api/public/orders/$id/received': typeof ApiPublicOrdersIdReceivedRoute
+  '/api/public/products/$id/review': typeof ApiPublicProductsIdReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -484,13 +586,24 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/app-info'
     | '/api/public/areas'
+    | '/api/public/cart'
+    | '/api/public/checkout'
+    | '/api/public/delivery-estimate'
+    | '/api/public/delivery-places'
     | '/api/public/me'
+    | '/api/public/orders'
     | '/api/public/products'
     | '/api/public/shops'
     | '/api/public/version'
+    | '/api/public/cart/$id'
     | '/api/public/legal/$page'
+    | '/api/public/orders/$id'
+    | '/api/public/payments/verify'
     | '/api/public/products/$id'
     | '/api/public/shops/$id'
+    | '/api/public/orders/$id/cancel'
+    | '/api/public/orders/$id/received'
+    | '/api/public/products/$id/review'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -533,13 +646,24 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/app-info'
     | '/api/public/areas'
+    | '/api/public/cart'
+    | '/api/public/checkout'
+    | '/api/public/delivery-estimate'
+    | '/api/public/delivery-places'
     | '/api/public/me'
+    | '/api/public/orders'
     | '/api/public/products'
     | '/api/public/shops'
     | '/api/public/version'
+    | '/api/public/cart/$id'
     | '/api/public/legal/$page'
+    | '/api/public/orders/$id'
+    | '/api/public/payments/verify'
     | '/api/public/products/$id'
     | '/api/public/shops/$id'
+    | '/api/public/orders/$id/cancel'
+    | '/api/public/orders/$id/received'
+    | '/api/public/products/$id/review'
   id:
     | '__root__'
     | '/'
@@ -582,13 +706,24 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/app-info'
     | '/api/public/areas'
+    | '/api/public/cart'
+    | '/api/public/checkout'
+    | '/api/public/delivery-estimate'
+    | '/api/public/delivery-places'
     | '/api/public/me'
+    | '/api/public/orders'
     | '/api/public/products'
     | '/api/public/shops'
     | '/api/public/version'
+    | '/api/public/cart/$id'
     | '/api/public/legal/$page'
+    | '/api/public/orders/$id'
+    | '/api/public/payments/verify'
     | '/api/public/products/$id'
     | '/api/public/shops/$id'
+    | '/api/public/orders/$id/cancel'
+    | '/api/public/orders/$id/received'
+    | '/api/public/products/$id/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -632,11 +767,17 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicAppInfoRoute: typeof ApiPublicAppInfoRoute
   ApiPublicAreasRoute: typeof ApiPublicAreasRoute
+  ApiPublicCartRoute: typeof ApiPublicCartRouteWithChildren
+  ApiPublicCheckoutRoute: typeof ApiPublicCheckoutRoute
+  ApiPublicDeliveryEstimateRoute: typeof ApiPublicDeliveryEstimateRoute
+  ApiPublicDeliveryPlacesRoute: typeof ApiPublicDeliveryPlacesRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicOrdersRoute: typeof ApiPublicOrdersRouteWithChildren
   ApiPublicProductsRoute: typeof ApiPublicProductsRouteWithChildren
   ApiPublicShopsRoute: typeof ApiPublicShopsRouteWithChildren
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicLegalPageRoute: typeof ApiPublicLegalPageRoute
+  ApiPublicPaymentsVerifyRoute: typeof ApiPublicPaymentsVerifyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -921,11 +1062,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAreasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cart': {
+      id: '/api/public/cart'
+      path: '/api/public/cart'
+      fullPath: '/api/public/cart'
+      preLoaderRoute: typeof ApiPublicCartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/checkout': {
+      id: '/api/public/checkout'
+      path: '/api/public/checkout'
+      fullPath: '/api/public/checkout'
+      preLoaderRoute: typeof ApiPublicCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/delivery-estimate': {
+      id: '/api/public/delivery-estimate'
+      path: '/api/public/delivery-estimate'
+      fullPath: '/api/public/delivery-estimate'
+      preLoaderRoute: typeof ApiPublicDeliveryEstimateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/delivery-places': {
+      id: '/api/public/delivery-places'
+      path: '/api/public/delivery-places'
+      fullPath: '/api/public/delivery-places'
+      preLoaderRoute: typeof ApiPublicDeliveryPlacesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/me': {
       id: '/api/public/me'
       path: '/api/public/me'
       fullPath: '/api/public/me'
       preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/orders': {
+      id: '/api/public/orders'
+      path: '/api/public/orders'
+      fullPath: '/api/public/orders'
+      preLoaderRoute: typeof ApiPublicOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/products': {
@@ -949,11 +1125,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cart/$id': {
+      id: '/api/public/cart/$id'
+      path: '/$id'
+      fullPath: '/api/public/cart/$id'
+      preLoaderRoute: typeof ApiPublicCartIdRouteImport
+      parentRoute: typeof ApiPublicCartRoute
+    }
     '/api/public/legal/$page': {
       id: '/api/public/legal/$page'
       path: '/api/public/legal/$page'
       fullPath: '/api/public/legal/$page'
       preLoaderRoute: typeof ApiPublicLegalPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/orders/$id': {
+      id: '/api/public/orders/$id'
+      path: '/$id'
+      fullPath: '/api/public/orders/$id'
+      preLoaderRoute: typeof ApiPublicOrdersIdRouteImport
+      parentRoute: typeof ApiPublicOrdersRoute
+    }
+    '/api/public/payments/verify': {
+      id: '/api/public/payments/verify'
+      path: '/api/public/payments/verify'
+      fullPath: '/api/public/payments/verify'
+      preLoaderRoute: typeof ApiPublicPaymentsVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/products/$id': {
@@ -970,15 +1167,84 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicShopsIdRouteImport
       parentRoute: typeof ApiPublicShopsRoute
     }
+    '/api/public/orders/$id/cancel': {
+      id: '/api/public/orders/$id/cancel'
+      path: '/cancel'
+      fullPath: '/api/public/orders/$id/cancel'
+      preLoaderRoute: typeof ApiPublicOrdersIdCancelRouteImport
+      parentRoute: typeof ApiPublicOrdersIdRoute
+    }
+    '/api/public/orders/$id/received': {
+      id: '/api/public/orders/$id/received'
+      path: '/received'
+      fullPath: '/api/public/orders/$id/received'
+      preLoaderRoute: typeof ApiPublicOrdersIdReceivedRouteImport
+      parentRoute: typeof ApiPublicOrdersIdRoute
+    }
+    '/api/public/products/$id/review': {
+      id: '/api/public/products/$id/review'
+      path: '/review'
+      fullPath: '/api/public/products/$id/review'
+      preLoaderRoute: typeof ApiPublicProductsIdReviewRouteImport
+      parentRoute: typeof ApiPublicProductsIdRoute
+    }
   }
 }
 
+interface ApiPublicCartRouteChildren {
+  ApiPublicCartIdRoute: typeof ApiPublicCartIdRoute
+}
+
+const ApiPublicCartRouteChildren: ApiPublicCartRouteChildren = {
+  ApiPublicCartIdRoute: ApiPublicCartIdRoute,
+}
+
+const ApiPublicCartRouteWithChildren = ApiPublicCartRoute._addFileChildren(
+  ApiPublicCartRouteChildren,
+)
+
+interface ApiPublicOrdersIdRouteChildren {
+  ApiPublicOrdersIdCancelRoute: typeof ApiPublicOrdersIdCancelRoute
+  ApiPublicOrdersIdReceivedRoute: typeof ApiPublicOrdersIdReceivedRoute
+}
+
+const ApiPublicOrdersIdRouteChildren: ApiPublicOrdersIdRouteChildren = {
+  ApiPublicOrdersIdCancelRoute: ApiPublicOrdersIdCancelRoute,
+  ApiPublicOrdersIdReceivedRoute: ApiPublicOrdersIdReceivedRoute,
+}
+
+const ApiPublicOrdersIdRouteWithChildren =
+  ApiPublicOrdersIdRoute._addFileChildren(ApiPublicOrdersIdRouteChildren)
+
+interface ApiPublicOrdersRouteChildren {
+  ApiPublicOrdersIdRoute: typeof ApiPublicOrdersIdRouteWithChildren
+}
+
+const ApiPublicOrdersRouteChildren: ApiPublicOrdersRouteChildren = {
+  ApiPublicOrdersIdRoute: ApiPublicOrdersIdRouteWithChildren,
+}
+
+const ApiPublicOrdersRouteWithChildren = ApiPublicOrdersRoute._addFileChildren(
+  ApiPublicOrdersRouteChildren,
+)
+
+interface ApiPublicProductsIdRouteChildren {
+  ApiPublicProductsIdReviewRoute: typeof ApiPublicProductsIdReviewRoute
+}
+
+const ApiPublicProductsIdRouteChildren: ApiPublicProductsIdRouteChildren = {
+  ApiPublicProductsIdReviewRoute: ApiPublicProductsIdReviewRoute,
+}
+
+const ApiPublicProductsIdRouteWithChildren =
+  ApiPublicProductsIdRoute._addFileChildren(ApiPublicProductsIdRouteChildren)
+
 interface ApiPublicProductsRouteChildren {
-  ApiPublicProductsIdRoute: typeof ApiPublicProductsIdRoute
+  ApiPublicProductsIdRoute: typeof ApiPublicProductsIdRouteWithChildren
 }
 
 const ApiPublicProductsRouteChildren: ApiPublicProductsRouteChildren = {
-  ApiPublicProductsIdRoute: ApiPublicProductsIdRoute,
+  ApiPublicProductsIdRoute: ApiPublicProductsIdRouteWithChildren,
 }
 
 const ApiPublicProductsRouteWithChildren =
@@ -1037,11 +1303,17 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicAppInfoRoute: ApiPublicAppInfoRoute,
   ApiPublicAreasRoute: ApiPublicAreasRoute,
+  ApiPublicCartRoute: ApiPublicCartRouteWithChildren,
+  ApiPublicCheckoutRoute: ApiPublicCheckoutRoute,
+  ApiPublicDeliveryEstimateRoute: ApiPublicDeliveryEstimateRoute,
+  ApiPublicDeliveryPlacesRoute: ApiPublicDeliveryPlacesRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicOrdersRoute: ApiPublicOrdersRouteWithChildren,
   ApiPublicProductsRoute: ApiPublicProductsRouteWithChildren,
   ApiPublicShopsRoute: ApiPublicShopsRouteWithChildren,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicLegalPageRoute: ApiPublicLegalPageRoute,
+  ApiPublicPaymentsVerifyRoute: ApiPublicPaymentsVerifyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

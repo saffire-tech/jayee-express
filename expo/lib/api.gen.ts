@@ -35,6 +35,117 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AddToCartInput {
+  productId: string;
+  quantity?: number;
+  variantId?: string | null;
+  menuDate?: string | null;
+}
+export interface AddToCartOutput {
+  lines: {
+    id: string;
+    productId: string;
+    name: string;
+    price: number;
+    lineTotal: number;
+    imageUrl: string | null;
+    quantity: number;
+    shopName: string;
+    variantId: string | null;
+    menuDate: string | null;
+    choice: string | null;
+    needsChoice: boolean;
+    menuDay: string | null;
+    available: boolean;
+  }[];
+  itemCount: number;
+  subtotal: number;
+  payInApp: number;
+  payToShops: number;
+  directShopNames: string[];
+  deliveryAvailable: boolean;
+  deliveryNote: string | null;
+  pendingPaymentReference: string | null;
+  blocker: string | null;
+}
+export function addToCart(input: AddToCartInput): Promise<AddToCartOutput> {
+  return api.post<AddToCartOutput>(`/api/public/cart`, input);
+}
+
+export interface CancelOrderInput {
+  id: string;
+}
+export interface CancelOrderOutput {
+  cancelled: boolean;
+}
+export function cancelOrder(input: CancelOrderInput): Promise<CancelOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<CancelOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/cancel`, rest);
+}
+
+export interface CheckoutInput {
+  delivery: {
+    type: "pickup" | "delivery";
+    latitude?: number;
+    longitude?: number;
+    landmark?: string;
+  };
+}
+export interface CheckoutOutput {
+  directOrders: number;
+  payment: {
+    reference: string;
+    url: string;
+    amount: number;
+  } | null;
+  problem: string | null;
+}
+export function checkout(input: CheckoutInput): Promise<CheckoutOutput> {
+  return api.post<CheckoutOutput>(`/api/public/checkout`, input);
+}
+
+export interface ClearCartOutput {
+  lines: {
+    id: string;
+    productId: string;
+    name: string;
+    price: number;
+    lineTotal: number;
+    imageUrl: string | null;
+    quantity: number;
+    shopName: string;
+    variantId: string | null;
+    menuDate: string | null;
+    choice: string | null;
+    needsChoice: boolean;
+    menuDay: string | null;
+    available: boolean;
+  }[];
+  itemCount: number;
+  subtotal: number;
+  payInApp: number;
+  payToShops: number;
+  directShopNames: string[];
+  deliveryAvailable: boolean;
+  deliveryNote: string | null;
+  pendingPaymentReference: string | null;
+  blocker: string | null;
+}
+export function clearCart(): Promise<ClearCartOutput> {
+  return api.delete<ClearCartOutput>(`/api/public/cart`);
+}
+
+export interface ConfirmOrderReceivedInput {
+  id: string;
+}
+export interface ConfirmOrderReceivedOutput {
+  received: boolean;
+}
+export function confirmOrderReceived(input: ConfirmOrderReceivedInput): Promise<ConfirmOrderReceivedOutput> {
+  const { id, ...rest } = input;
+  return api.post<ConfirmOrderReceivedOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/received`, rest);
+}
+
 export interface DeleteMyAccountInput {
   confirm: "DELETE";
 }
@@ -43,6 +154,22 @@ export interface DeleteMyAccountOutput {
 }
 export function deleteMyAccount(input: DeleteMyAccountInput): Promise<DeleteMyAccountOutput> {
   return api.delete<DeleteMyAccountOutput>(`/api/public/me` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface EstimateDeliveryInput {
+  latitude: number;
+  longitude: number;
+}
+export interface EstimateDeliveryOutput {
+  shops: {
+    name: string;
+    km: number;
+    fee: number;
+  }[];
+  total: number;
+}
+export function estimateDelivery(input: EstimateDeliveryInput): Promise<EstimateDeliveryOutput> {
+  return api.post<EstimateDeliveryOutput>(`/api/public/delivery-estimate`, input);
 }
 
 export interface GetAppInfoOutput {
@@ -55,6 +182,37 @@ export interface GetAppInfoOutput {
 }
 export function getAppInfo(): Promise<GetAppInfoOutput> {
   return api.get<GetAppInfoOutput>(`/api/public/app-info`);
+}
+
+export interface GetCartOutput {
+  lines: {
+    id: string;
+    productId: string;
+    name: string;
+    price: number;
+    lineTotal: number;
+    imageUrl: string | null;
+    quantity: number;
+    shopName: string;
+    variantId: string | null;
+    menuDate: string | null;
+    choice: string | null;
+    needsChoice: boolean;
+    menuDay: string | null;
+    available: boolean;
+  }[];
+  itemCount: number;
+  subtotal: number;
+  payInApp: number;
+  payToShops: number;
+  directShopNames: string[];
+  deliveryAvailable: boolean;
+  deliveryNote: string | null;
+  pendingPaymentReference: string | null;
+  blocker: string | null;
+}
+export function getCart(): Promise<GetCartOutput> {
+  return api.get<GetCartOutput>(`/api/public/cart`);
 }
 
 export interface GetLegalPageInput {
@@ -86,6 +244,62 @@ export function getMyProfile(): Promise<GetMyProfileOutput> {
   return api.get<GetMyProfileOutput>(`/api/public/me`);
 }
 
+export interface GetOrderInput {
+  id: string;
+}
+export interface GetOrderOutput {
+  id: string;
+  reference: string;
+  shopName: string;
+  shopLogoUrl: string | null;
+  total: number;
+  status: "pending" | "confirmed" | "completed" | "cancelled" | "__unknown__";
+  placedAt: string;
+  itemCount: number;
+  firstItem: string;
+  imageUrl: string | null;
+  nextStep: string | null;
+  items: {
+    id: string;
+    productId: string;
+    name: string;
+    imageUrl: string | null;
+    quantity: number;
+    price: number;
+    choice: string | null;
+    menuDay: string | null;
+    canReview: boolean;
+    myRating: number | null;
+  }[];
+  cancelUntil: string | null;
+  payment: {
+    direct: boolean;
+    paid: boolean;
+    note: string;
+    momo: {
+      number: string;
+      network: string;
+      accountName: string | null;
+      amount: number;
+      reference: string;
+    } | null;
+  };
+  delivery: {
+    toBuyer: boolean;
+    landmark: string | null;
+    stage: string | null;
+    fee: number | null;
+    feeIsFinal: boolean;
+    riderName: string | null;
+    riderPhone: string | null;
+    canConfirmReceived: boolean;
+  };
+}
+export function getOrder(input: GetOrderInput): Promise<GetOrderOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"status":{"enum":["pending","confirmed","completed","cancelled"]}}}) as GetOrderOutput);
+}
+
 export interface GetProductInput {
   id: string;
 }
@@ -106,6 +320,16 @@ export interface GetProductOutput {
     logoUrl: string | null;
   };
   webUrl: string;
+  options: {
+    id: string;
+    label: string;
+    available: boolean;
+  }[];
+  orderDays: {
+    date: string;
+    label: string;
+  }[];
+  defaultDay: string | null;
 }
 export function getProduct(input: GetProductInput): Promise<GetProductOutput> {
   const { id, ...rest } = input;
@@ -153,6 +377,40 @@ export function listAreas(input: ListAreasInput = {}): Promise<ListAreasOutput> 
   return api.get<ListAreasOutput>(`/api/public/areas` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListDeliveryPlacesInput {
+  search?: string;
+}
+export interface ListDeliveryPlacesOutput {
+  places: {
+    id: string;
+    name: string;
+    latitude: number;
+    longitude: number;
+  }[];
+}
+export function listDeliveryPlaces(input: ListDeliveryPlacesInput = {}): Promise<ListDeliveryPlacesOutput> {
+  return api.get<ListDeliveryPlacesOutput>(`/api/public/delivery-places` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListOrdersOutput {
+  orders: {
+    id: string;
+    reference: string;
+    shopName: string;
+    shopLogoUrl: string | null;
+    total: number;
+    status: "pending" | "confirmed" | "completed" | "cancelled" | "__unknown__";
+    placedAt: string;
+    itemCount: number;
+    firstItem: string;
+    imageUrl: string | null;
+    nextStep: string | null;
+  }[];
+}
+export function listOrders(): Promise<ListOrdersOutput> {
+  return api.get<ListOrdersOutput>(`/api/public/orders`).then((data) => _knownEnums(data, {"props":{"orders":{"items":{"props":{"status":{"enum":["pending","confirmed","completed","cancelled"]}}}}}}) as ListOrdersOutput);
+}
+
 export interface ListProductsInput {
   search?: string;
   category?: string;
@@ -188,6 +446,91 @@ export function listShops(): Promise<ListShopsOutput> {
   return api.get<ListShopsOutput>(`/api/public/shops`);
 }
 
+export interface RemoveCartLineInput {
+  id: string;
+}
+export interface RemoveCartLineOutput {
+  lines: {
+    id: string;
+    productId: string;
+    name: string;
+    price: number;
+    lineTotal: number;
+    imageUrl: string | null;
+    quantity: number;
+    shopName: string;
+    variantId: string | null;
+    menuDate: string | null;
+    choice: string | null;
+    needsChoice: boolean;
+    menuDay: string | null;
+    available: boolean;
+  }[];
+  itemCount: number;
+  subtotal: number;
+  payInApp: number;
+  payToShops: number;
+  directShopNames: string[];
+  deliveryAvailable: boolean;
+  deliveryNote: string | null;
+  pendingPaymentReference: string | null;
+  blocker: string | null;
+}
+export function removeCartLine(input: RemoveCartLineInput): Promise<RemoveCartLineOutput> {
+  const { id, ...rest } = input;
+  return api.delete<RemoveCartLineOutput>(`/api/public/cart/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ReviewProductInput {
+  id: string;
+  rating: number;
+  comment?: string;
+}
+export interface ReviewProductOutput {
+  rating: number;
+}
+export function reviewProduct(input: ReviewProductInput): Promise<ReviewProductOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReviewProductOutput>(`/api/public/products/${encodeURIComponent(String(id))}/review`, rest);
+}
+
+export interface UpdateCartLineInput {
+  id: string;
+  quantity?: number;
+  variantId?: string;
+}
+export interface UpdateCartLineOutput {
+  lines: {
+    id: string;
+    productId: string;
+    name: string;
+    price: number;
+    lineTotal: number;
+    imageUrl: string | null;
+    quantity: number;
+    shopName: string;
+    variantId: string | null;
+    menuDate: string | null;
+    choice: string | null;
+    needsChoice: boolean;
+    menuDay: string | null;
+    available: boolean;
+  }[];
+  itemCount: number;
+  subtotal: number;
+  payInApp: number;
+  payToShops: number;
+  directShopNames: string[];
+  deliveryAvailable: boolean;
+  deliveryNote: string | null;
+  pendingPaymentReference: string | null;
+  blocker: string | null;
+}
+export function updateCartLine(input: UpdateCartLineInput): Promise<UpdateCartLineOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateCartLineOutput>(`/api/public/cart/${encodeURIComponent(String(id))}`, rest);
+}
+
 export interface UpdateMyProfileInput {
   fullName?: string;
   phone?: string;
@@ -204,4 +547,15 @@ export interface UpdateMyProfileOutput {
 }
 export function updateMyProfile(input: UpdateMyProfileInput = {}): Promise<UpdateMyProfileOutput> {
   return api.patch<UpdateMyProfileOutput>(`/api/public/me`, input);
+}
+
+export interface VerifyPaymentInput {
+  reference: string;
+}
+export interface VerifyPaymentOutput {
+  state: "paid" | "pending" | "failed" | "__unknown__";
+  message: string;
+}
+export function verifyPayment(input: VerifyPaymentInput): Promise<VerifyPaymentOutput> {
+  return api.post<VerifyPaymentOutput>(`/api/public/payments/verify`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["paid","pending","failed"]}}}) as VerifyPaymentOutput);
 }

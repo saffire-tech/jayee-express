@@ -3,6 +3,564 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "addToCart",
+      "method": "POST",
+      "path": "/api/public/cart",
+      "file": "src/routes/api/public/cart.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "variantId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "menuDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "productId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "variantId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "menuDate": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "choice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "needsChoice": {
+                  "type": "boolean"
+                },
+                "menuDay": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "name",
+                "price",
+                "lineTotal",
+                "imageUrl",
+                "quantity",
+                "shopName",
+                "variantId",
+                "menuDate",
+                "choice",
+                "needsChoice",
+                "menuDay",
+                "available"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "payInApp": {
+            "type": "number"
+          },
+          "payToShops": {
+            "type": "number"
+          },
+          "directShopNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deliveryAvailable": {
+            "type": "boolean"
+          },
+          "deliveryNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pendingPaymentReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "subtotal",
+          "payInApp",
+          "payToShops",
+          "directShopNames",
+          "deliveryAvailable",
+          "deliveryNote",
+          "pendingPaymentReference",
+          "blocker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cancelOrder",
+      "method": "POST",
+      "path": "/api/public/orders/$id/cancel",
+      "file": "src/routes/api/public/orders.$id.cancel.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "cancelled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cancelled"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "checkout",
+      "method": "POST",
+      "path": "/api/public/checkout",
+      "file": "src/routes/api/public/checkout.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "delivery": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "pickup",
+                  "delivery"
+                ]
+              },
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "landmark": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "delivery"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "directOrders": {
+            "type": "number"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "reference": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "reference",
+                  "url",
+                  "amount"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "directOrders",
+          "payment",
+          "problem"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "clearCart",
+      "method": "DELETE",
+      "path": "/api/public/cart",
+      "file": "src/routes/api/public/cart.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "variantId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "menuDate": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "choice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "needsChoice": {
+                  "type": "boolean"
+                },
+                "menuDay": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "name",
+                "price",
+                "lineTotal",
+                "imageUrl",
+                "quantity",
+                "shopName",
+                "variantId",
+                "menuDate",
+                "choice",
+                "needsChoice",
+                "menuDay",
+                "available"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "payInApp": {
+            "type": "number"
+          },
+          "payToShops": {
+            "type": "number"
+          },
+          "directShopNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deliveryAvailable": {
+            "type": "boolean"
+          },
+          "deliveryNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pendingPaymentReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "subtotal",
+          "payInApp",
+          "payToShops",
+          "directShopNames",
+          "deliveryAvailable",
+          "deliveryNote",
+          "pendingPaymentReference",
+          "blocker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "confirmOrderReceived",
+      "method": "POST",
+      "path": "/api/public/orders/$id/received",
+      "file": "src/routes/api/public/orders.$id.received.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteMyAccount",
       "method": "DELETE",
       "path": "/api/public/me",
@@ -31,6 +589,70 @@
         },
         "required": [
           "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "estimateDelivery",
+      "method": "POST",
+      "path": "/api/public/delivery-estimate",
+      "file": "src/routes/api/public/delivery-estimate.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "shops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "km": {
+                  "type": "number"
+                },
+                "fee": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "km",
+                "fee"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "shops",
+          "total"
         ],
         "additionalProperties": false
       }
@@ -76,6 +698,186 @@
           "cities",
           "passwordResetUrl",
           "siteUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getCart",
+      "method": "GET",
+      "path": "/api/public/cart",
+      "file": "src/routes/api/public/cart.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "variantId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "menuDate": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "choice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "needsChoice": {
+                  "type": "boolean"
+                },
+                "menuDay": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "name",
+                "price",
+                "lineTotal",
+                "imageUrl",
+                "quantity",
+                "shopName",
+                "variantId",
+                "menuDate",
+                "choice",
+                "needsChoice",
+                "menuDay",
+                "available"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "payInApp": {
+            "type": "number"
+          },
+          "payToShops": {
+            "type": "number"
+          },
+          "directShopNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deliveryAvailable": {
+            "type": "boolean"
+          },
+          "deliveryNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pendingPaymentReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "subtotal",
+          "payInApp",
+          "payToShops",
+          "directShopNames",
+          "deliveryAvailable",
+          "deliveryNote",
+          "pendingPaymentReference",
+          "blocker"
         ],
         "additionalProperties": false
       }
@@ -212,6 +1014,340 @@
       }
     },
     {
+      "name": "getOrder",
+      "method": "GET",
+      "path": "/api/public/orders/$id",
+      "file": "src/routes/api/public/orders.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "shopName": {
+            "type": "string"
+          },
+          "shopLogoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "placedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "firstItem": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextStep": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "choice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "menuDay": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canReview": {
+                  "type": "boolean"
+                },
+                "myRating": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "name",
+                "imageUrl",
+                "quantity",
+                "price",
+                "choice",
+                "menuDay",
+                "canReview",
+                "myRating"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cancelUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment": {
+            "type": "object",
+            "properties": {
+              "direct": {
+                "type": "boolean"
+              },
+              "paid": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              },
+              "momo": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string"
+                      },
+                      "network": {
+                        "type": "string"
+                      },
+                      "accountName": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "reference": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "network",
+                      "accountName",
+                      "amount",
+                      "reference"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "direct",
+              "paid",
+              "note",
+              "momo"
+            ],
+            "additionalProperties": false
+          },
+          "delivery": {
+            "type": "object",
+            "properties": {
+              "toBuyer": {
+                "type": "boolean"
+              },
+              "landmark": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "stage": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fee": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "feeIsFinal": {
+                "type": "boolean"
+              },
+              "riderName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "riderPhone": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "canConfirmReceived": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "toBuyer",
+              "landmark",
+              "stage",
+              "fee",
+              "feeIsFinal",
+              "riderName",
+              "riderPhone",
+              "canConfirmReceived"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "shopName",
+          "shopLogoUrl",
+          "total",
+          "status",
+          "placedAt",
+          "itemCount",
+          "firstItem",
+          "imageUrl",
+          "nextStep",
+          "items",
+          "cancelUntil",
+          "payment",
+          "delivery"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getProduct",
       "method": "GET",
       "path": "/api/public/products/$id",
@@ -329,6 +1465,58 @@
           },
           "webUrl": {
             "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "available"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "orderDays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "defaultDay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -342,7 +1530,10 @@
           "availability",
           "stockLeft",
           "shop",
-          "webUrl"
+          "webUrl",
+          "options",
+          "orderDays",
+          "defaultDay"
         ],
         "additionalProperties": false
       }
@@ -557,6 +1748,162 @@
       }
     },
     {
+      "name": "listDeliveryPlaces",
+      "method": "GET",
+      "path": "/api/public/delivery-places",
+      "file": "src/routes/api/public/delivery-places.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "latitude": {
+                  "type": "number"
+                },
+                "longitude": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "latitude",
+                "longitude"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "places"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listOrders",
+      "method": "GET",
+      "path": "/api/public/orders",
+      "file": "src/routes/api/public/orders.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reference": {
+                  "type": "string"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "shopLogoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "total": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "confirmed",
+                    "completed",
+                    "cancelled"
+                  ]
+                },
+                "placedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "itemCount": {
+                  "type": "number"
+                },
+                "firstItem": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nextStep": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "reference",
+                "shopName",
+                "shopLogoUrl",
+                "total",
+                "status",
+                "placedAt",
+                "itemCount",
+                "firstItem",
+                "imageUrl",
+                "nextStep"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "orders"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listProducts",
       "method": "GET",
       "path": "/api/public/products",
@@ -747,6 +2094,438 @@
       }
     },
     {
+      "name": "removeCartLine",
+      "method": "DELETE",
+      "path": "/api/public/cart/$id",
+      "file": "src/routes/api/public/cart.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "variantId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "menuDate": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "choice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "needsChoice": {
+                  "type": "boolean"
+                },
+                "menuDay": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "name",
+                "price",
+                "lineTotal",
+                "imageUrl",
+                "quantity",
+                "shopName",
+                "variantId",
+                "menuDate",
+                "choice",
+                "needsChoice",
+                "menuDay",
+                "available"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "payInApp": {
+            "type": "number"
+          },
+          "payToShops": {
+            "type": "number"
+          },
+          "directShopNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deliveryAvailable": {
+            "type": "boolean"
+          },
+          "deliveryNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pendingPaymentReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "subtotal",
+          "payInApp",
+          "payToShops",
+          "directShopNames",
+          "deliveryAvailable",
+          "deliveryNote",
+          "pendingPaymentReference",
+          "blocker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reviewProduct",
+      "method": "POST",
+      "path": "/api/public/products/$id/review",
+      "file": "src/routes/api/public/products.$id.review.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id",
+          "rating"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateCartLine",
+      "method": "PATCH",
+      "path": "/api/public/cart/$id",
+      "file": "src/routes/api/public/cart.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "variantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "variantId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "menuDate": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "choice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "needsChoice": {
+                  "type": "boolean"
+                },
+                "menuDay": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "name",
+                "price",
+                "lineTotal",
+                "imageUrl",
+                "quantity",
+                "shopName",
+                "variantId",
+                "menuDate",
+                "choice",
+                "needsChoice",
+                "menuDay",
+                "available"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "payInApp": {
+            "type": "number"
+          },
+          "payToShops": {
+            "type": "number"
+          },
+          "directShopNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deliveryAvailable": {
+            "type": "boolean"
+          },
+          "deliveryNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pendingPaymentReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "subtotal",
+          "payInApp",
+          "payToShops",
+          "directShopNames",
+          "deliveryAvailable",
+          "deliveryNote",
+          "pendingPaymentReference",
+          "blocker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateMyProfile",
       "method": "PATCH",
       "path": "/api/public/me",
@@ -835,6 +2614,49 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "verifyPayment",
+      "method": "POST",
+      "path": "/api/public/payments/verify",
+      "file": "src/routes/api/public/payments.verify.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "reference"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "pending",
+              "failed"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "message"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -846,14 +2668,32 @@
     "src/lib/api-schemas/account.ts": "sha256:e546621cd0002f3a5a6188d092dcc242b892e75d9b2d6640c004e390a9960b2c",
     "src/lib/api-schemas/catalog.ts": "sha256:6337eb664279bd37104a49f0b38e42423d9be0962fe123ba532af20ca043f523",
     "src/lib/api-schemas/legal.ts": "sha256:507b90cd52bbf26197ba7b16906fab9b1772d2a6aba463dbf068a8a92aa2d4a9",
+    "src/lib/api-schemas/shopping.ts": "sha256:80ba7f72affed17fffb4013716f2060bd6b8f2281e97e81c1f6696efc19097df",
+    "src/lib/cart.server.ts": "sha256:a4482792fc36965c8b8e2e39bad9df11186f58bb6d404ffc06be4d3398dbb7e3",
+    "src/lib/deliveryFee.ts": "sha256:dbfb26b3b97e8ac1065ba2765f3f4a9acc0bc4a56a3c7a3f545d5946c14b0524",
+    "src/lib/distance.ts": "sha256:c7c7283e8d1a90c2603c9b6db08040328c156b5630f19781edbb1f60c1c15823",
+    "src/lib/edgeFunctions.server.ts": "sha256:a568ef0efe12ace0df70c80140823ba5287f34ba213b493f0c649ba6cfc1472e",
     "src/lib/menuDays.ts": "sha256:48adc19fbe407d582bce7b9da64aaba01f3b90cec081c6c9666c900904614b04",
+    "src/lib/orders.server.ts": "sha256:57262fce377e38006113d435e38bcb450ea6934812f903248556ae55ead4dfe9",
+    "src/lib/shopping.ts": "sha256:c12ea7a32c2092d7fb4c836b0d8b08460d2ab3201ca3f4793fa7848b0447bbd8",
     "src/lib/siteUrl.ts": "sha256:f758563b7ced80941a9ee0ea6605fa1cc23a4a1042286fa6ddb6d6a37af4e23b",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/app-info.ts": "sha256:7dcf03f7c21c5c1448b2ed040976930e9e6f7bfac5e196d374667800f51498f6",
     "src/routes/api/public/areas.ts": "sha256:054e61c44e4bce81eeb0912b77a21654954843601d879e975cf2d375904ad924",
+    "src/routes/api/public/cart.$id.ts": "sha256:e4368e529ee5ef284bde96cccc83ec5639b8cd74176bab892213eccbc44ceb13",
+    "src/routes/api/public/cart.ts": "sha256:d3406c5c0ad5200e2f84dbd2edbfaec604edf826f431ac1ff7720be5aae4547b",
+    "src/routes/api/public/checkout.ts": "sha256:dea6245f0bd9dfe6bdaa9435c9ebd277dd74af44bfffe40f40f1783da9b85346",
+    "src/routes/api/public/delivery-estimate.ts": "sha256:420ceb36704fb458c5ee1fe72382ee7604ef5f6c5f3fa4ebb312205feccb545a",
+    "src/routes/api/public/delivery-places.ts": "sha256:731da6a96caafd1b7830522cba742beed4fef577bdd7d598fd69f4dc7bd644b1",
     "src/routes/api/public/legal.$page.ts": "sha256:d0c739388421075186becfbfb52c1c3d8a1e18fb4d3381fb27b71eb8b1897b56",
     "src/routes/api/public/me.ts": "sha256:41a2f6e24f15b3b8290ea9e449f82d14fadf0a5c89b93bf5dace9b19add9b34e",
-    "src/routes/api/public/products.$id.ts": "sha256:97f7ae9bb7d7992f54bdc58a118966716521d26c415086cde7fc4729194b6ff4",
+    "src/routes/api/public/orders.$id.cancel.ts": "sha256:63dcf7fb5816c995ecbf3df531e9386a218b75a74b4d565f8c1b5b87f683da87",
+    "src/routes/api/public/orders.$id.received.ts": "sha256:8bc06e5cf1cbbed93870f9ac307dce0c29ae680445daef8558d4b4ddae708ad9",
+    "src/routes/api/public/orders.$id.ts": "sha256:c5a79a346ccb94bb417b3cc71097bba0e59b92a9a5649df5867d7e0579efb319",
+    "src/routes/api/public/orders.ts": "sha256:99212e011fa6c9d519ce72f953c657fc3e3adda217872cac5ce2afcf16823d80",
+    "src/routes/api/public/payments.verify.ts": "sha256:5c047fe5276ff764d15229dfafe1e356b037b031e641256a615e846a1b057d75",
+    "src/routes/api/public/products.$id.review.ts": "sha256:02e7b394c6f3e6ab7191e90bb09f9a25dff785f47bddd56e57be46f052e66de1",
+    "src/routes/api/public/products.$id.ts": "sha256:b10dc6e9956939c53ef4054cb9a3869a701a348225a8af32cb81a2ffed252ac5",
     "src/routes/api/public/products.ts": "sha256:52d1159ae3a296ab4a3e59cb440ed3e78e97db539d06455037391e1f9a04fda3",
     "src/routes/api/public/shops.$id.ts": "sha256:ee40cfcdbae7df9826455daebf08321ce8749590f392b10cff2bb9bf9207f64e",
     "src/routes/api/public/shops.ts": "sha256:7171cb988a8eaa89d96161613d8c0093f48264684a09bfce7916af1c182dc859",
