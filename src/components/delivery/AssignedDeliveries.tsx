@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,7 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Loader2, MapPin, Minus, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { haversineDistance } from '@/lib/distance';
-import { isValidRiderFee, riderFeeRange, RIDER_ADJUST_LIMIT } from '@/lib/deliveryFee';
+import { isValidRiderFee, riderFeeRange, suggestedDeliveryFee } from '@/lib/deliveryFee';
+import { useDeliveryRates } from '@/hooks/useDeliveryRates';
 import DeliveryMap from '@/components/maps/DeliveryMap';
 
 interface AssignedOrder {
@@ -23,17 +25,18 @@ interface AssignedOrder {
 }
 
 const BillCard = ({ order, onBilled }: { order: AssignedOrder; onBilled: () => void }) => {
-  const suggested = Number(order.suggested_delivery_fee ?? 12);
+  const rates = useDeliveryRates();
+  const suggested = Number(order.suggested_delivery_fee ?? suggestedDeliveryFee(0, rates));
   const [fee, setFee] = useState(suggested);
   const [busy, setBusy] = useState(false);
-  const { min, max } = riderFeeRange(suggested);
+  const { min, max } = riderFeeRange(suggested, rates);
   const km =
     order.store?.latitude != null && order.delivery_latitude != null
       ? haversineDistance(order.store.latitude, order.store.longitude!, order.delivery_latitude, order.delivery_longitude!)
       : null;
 
   const send = async () => {
-    if (!isValidRiderFee(suggested, fee)) { toast.error(`Fee must be between GH¢${min} and GH¢${max}`); return; }
+    if (!isValidRiderFee(suggested, fee, rates)) { toast.error(`Fee must be between ${cur()}${min} and ${cur()}${max}`); return; }
     setBusy(true);
     const { error } = await (supabase.rpc as any)('bill_delivery', { _order_id: order.id, _fee: fee });
     setBusy(false);
@@ -60,9 +63,9 @@ const BillCard = ({ order, onBilled }: { order: AssignedOrder; onBilled: () => v
         {order.delivery_landmark && (
           <p className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" />{order.delivery_landmark}</p>
         )}
-        <p className="text-sm">Suggested fee: <strong>GH¢{suggested.toFixed(2)}</strong></p>
+        <p className="text-sm">Suggested fee: <strong>{cur()}{suggested.toFixed(2)}</strong></p>
         <div className="space-y-1">
-          <Label htmlFor={`fee-${order.id}`} className="text-xs">Your bill (adjust up to ±GH¢{RIDER_ADJUST_LIMIT})</Label>
+          <Label htmlFor={`fee-${order.id}`} className="text-xs">Your bill (adjust up to ±{cur()}{rates.adjust})</Label>
           <div className="flex items-center gap-2">
             <Button type="button" size="icon" variant="outline" aria-label="Lower fee" onClick={() => setFee((f) => Math.max(min, f - 1))}><Minus className="h-4 w-4" /></Button>
             <Input id={`fee-${order.id}`} type="number" step="0.5" min={min} max={max} value={fee} onChange={(e) => setFee(Number(e.target.value))} className="text-center" />

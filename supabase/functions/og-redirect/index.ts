@@ -165,20 +165,21 @@ Deno.serve(async (req) => {
 
       // Fetch store name separately
       let storeName = 'Jayee Express';
+      let storeCountry: string | null = null;
       if (product.store_id) {
         const { data: store } = await supabase
           .from('stores')
-          .select('name')
+          .select('name, country')
           .eq('id', product.store_id)
           .single();
-        if (store) storeName = store.name;
+        if (store) { storeName = store.name; storeCountry = store.country; }
       }
 
       targetUrl = `${origin}/products/${(product as any).slug || id}`;
       title = product.name;
       description = product.description 
         ? `${product.description.substring(0, 150)}${product.description.length > 150 ? '...' : ''}`
-        : `GH₵${product.price} - Available at ${storeName}`;
+        : `${storeCountry === 'KE' ? 'KSh ' : 'GH₵'}${product.price} - Available at ${storeName}`;
       imageUrl = product.image_url || imageUrl;
 
     } else if (type === 'store') {

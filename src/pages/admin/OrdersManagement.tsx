@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -193,7 +194,7 @@ export default function OrdersManagement() {
                     <div className="font-mono text-sm text-muted-foreground">#{order.id.slice(0, 8)}</div>
                     <MobileCardRow label="Buyer" value={order.buyer_name} />
                     <MobileCardRow label="Store" value={order.stores?.name || '-'} />
-                    <MobileCardRow label="Amount" value={<span className="font-medium">₵{Number(order.total_amount).toFixed(2)}</span>} />
+                    <MobileCardRow label="Amount" value={<span className="font-medium">{cur(order.country)}{Number(order.total_amount).toFixed(2)}</span>} />
                     <MobileCardRow
                       label="Status"
                       value={
@@ -241,7 +242,7 @@ export default function OrdersManagement() {
                         <TableCell className="font-mono text-sm">{order.id.slice(0, 8)}...</TableCell>
                         <TableCell>{order.buyer_name}</TableCell>
                         <TableCell className="text-muted-foreground">{order.stores?.name || '-'}</TableCell>
-                        <TableCell className="font-medium">₵{Number(order.total_amount).toFixed(2)}</TableCell>
+                        <TableCell className="font-medium">{cur(order.country)}{Number(order.total_amount).toFixed(2)}</TableCell>
                         <TableCell>
                           <Badge variant="outline" className={`${config.color} capitalize`}>
                             <StatusIcon className="mr-1 h-3 w-3" />

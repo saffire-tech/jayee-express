@@ -1,3 +1,4 @@
+import { cur, curLabel } from "@/lib/money";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -95,7 +96,7 @@ const SubscriptionPlansManager = () => {
               <div>
                 <div className="font-medium">{p.name} {!p.is_active && <span className="text-xs text-muted-foreground">(inactive)</span>}</div>
                 <div className="text-sm text-muted-foreground">
-                  Up to {p.max_products} products · ₵{Number(p.price_per_month).toFixed(2)}/month
+                  Up to {p.max_products} products · {cur("GH")}{Number(p.price_per_month).toFixed(2)}/month
                 </div>
               </div>
               <div className="flex gap-2">
@@ -124,7 +125,7 @@ const SubscriptionPlansManager = () => {
                 <Input type="number" value={form.max_products} onChange={(e) => setForm({ ...form, max_products: parseInt(e.target.value) || 0 })} />
               </div>
               <div>
-                <Label>Price / month (₵)</Label>
+                <Label>Price / month ({curLabel("GH")})</Label>
                 <Input type="number" value={form.price_per_month} onChange={(e) => setForm({ ...form, price_per_month: parseFloat(e.target.value) || 0 })} />
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { Eye, DollarSign, ShoppingBag, TrendingUp } from "lucide-react";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import type { Store, Product, Order } from "@/hooks/useStore";
@@ -65,7 +66,7 @@ const Analytics = ({ store, products, orders }: AnalyticsProps) => {
           <p className="text-2xl font-bold">
             <AnimatedCounter 
               value={stat.value} 
-              prefix={stat.isCurrency ? "₵" : ""} 
+              prefix={stat.isCurrency ? cur() : ""} 
               decimals={stat.isCurrency ? 2 : 0}
               duration={1200}
             />
@@ -75,8 +76,8 @@ const Analytics = ({ store, products, orders }: AnalyticsProps) => {
       ))}
     </div>
     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
-      <span>Online revenue: <b className="text-foreground">₵{onlineRevenue.toFixed(2)}</b></span>
-      <span>In-store revenue: <b className="text-foreground">{pos.isLoading ? "…" : pos.isError ? "Unavailable" : `₵${(pos.data?.revenue ?? 0).toFixed(2)}`}</b></span>
+      <span>Online revenue: <b className="text-foreground">{cur()}{onlineRevenue.toFixed(2)}</b></span>
+      <span>In-store revenue: <b className="text-foreground">{pos.isLoading ? "…" : pos.isError ? "Unavailable" : `${cur()}${(pos.data?.revenue ?? 0).toFixed(2)}`}</b></span>
     </div>
     </div>
   );

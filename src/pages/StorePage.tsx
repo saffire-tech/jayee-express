@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from '@/lib/router-compat';
@@ -398,7 +399,7 @@ const StorePage = () => {
                     
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                       <p className="text-xs sm:text-lg font-bold text-foreground">
-                        ₵{product.price.toFixed(2)}
+                        {cur()}{product.price.toFixed(2)}
                       </p>
                       <Button 
                         size="sm" 

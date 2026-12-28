@@ -1,3 +1,4 @@
+import { cur, curLabel, countryName } from "@/lib/money";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -27,6 +28,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 
 type StoreRow = {
   id: string;
+  country: string;
   user_id: string;
   slug: string | null;
   name: string;
@@ -78,6 +80,7 @@ export default function StoresManagement() {
           phone,
           campus,
           city,
+          country,
           is_verified,
           is_active,
           is_featured,
@@ -139,7 +142,7 @@ export default function StoresManagement() {
         user_id: store.user_id,
         type: 'subscription',
         title: 'Store approved!',
-        body: `Your store "${store.name}" has been approved. Pay your monthly subscription of ₵${fee.toFixed(2)} to go live.`,
+        body: `Your store "${store.name}" has been approved. Pay your monthly subscription of ${cur(store.country)}${fee.toFixed(2)} to go live.`,
         data: { store_id: store.id },
       });
     },
@@ -317,9 +320,9 @@ export default function StoresManagement() {
                 {store.rejection_reason && <Badge variant="destructive">Rejected</Badge>}
               </div>
 
-              <MobileCardRow label="City" value={store.city || '-'} />
+              <MobileCardRow label="City" value={`${store.city || '-'} · ${countryName(store.country)}`} />
               <MobileCardRow label="Location" value={store.location || '-'} />
-              <MobileCardRow label="Monthly fee" value={store.monthly_fee ? `₵${Number(store.monthly_fee).toFixed(2)}` : '—'} />
+              <MobileCardRow label="Monthly fee" value={store.monthly_fee ? `${cur(store.country)}${Number(store.monthly_fee).toFixed(2)}` : '—'} />
               <MobileCardRow
                 label="Delivery"
                 value={
@@ -374,9 +377,9 @@ export default function StoresManagement() {
                     </div>
                   </div>
                 </TableCell>
-                <TableCell>{store.city || '-'}</TableCell>
+                <TableCell>{store.city || '-'} · {countryName(store.country)}</TableCell>
                 <TableCell>{store.location || '-'}</TableCell>
-                <TableCell>{store.monthly_fee ? `₵${Number(store.monthly_fee).toFixed(2)}` : '—'}</TableCell>
+                <TableCell>{store.monthly_fee ? `${cur(store.country)}${Number(store.monthly_fee).toFixed(2)}` : '—'}</TableCell>
                 <TableCell>
                   {store.delivery_enabled === false ? (
                     <Badge variant="destructive">Blocked</Badge>
@@ -443,7 +446,7 @@ export default function StoresManagement() {
               )}
 
               <div className="text-sm space-y-1">
-                <p><span className="text-muted-foreground">City:</span> {reviewing.city || '—'}</p>
+                <p><span className="text-muted-foreground">City:</span> {reviewing.city || '—'} ({countryName(reviewing.country)})</p>
                 <p><span className="text-muted-foreground">Area:</span> {reviewing.campus || '—'}</p>
                 <p><span className="text-muted-foreground">Address:</span> {reviewing.location || '—'}</p>
                 <p><span className="text-muted-foreground">Phone:</span> {reviewing.phone || '—'}</p>
@@ -454,7 +457,7 @@ export default function StoresManagement() {
 
               {(action === 'approve' || action === 'edit-fee') && (
                 <div>
-                  <Label>Monthly Subscription Fee (₵)</Label>
+                  <Label>Monthly Subscription Fee ({curLabel(reviewing.country)})</Label>
                   <Input
                     type="number" min="1" step="0.01"
                     value={monthlyFee}

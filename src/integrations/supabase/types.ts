@@ -569,6 +569,7 @@ export type Database = {
       locations: {
         Row: {
           city: string
+          country: string
           created_at: string
           display_order: number
           id: string
@@ -582,6 +583,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           city?: string
+          country?: string
           created_at?: string
           display_order?: number
           id?: string
@@ -594,6 +596,7 @@ export type Database = {
         }
         Update: {
           city?: string
+          country?: string
           created_at?: string
           display_order?: number
           id?: string
@@ -776,6 +779,7 @@ export type Database = {
           buyer_id: string
           cancelled_at: string | null
           city: string
+          country: string
           created_at: string
           delivery_address: string | null
           delivery_billed_at: string | null
@@ -808,6 +812,7 @@ export type Database = {
           buyer_id: string
           cancelled_at?: string | null
           city: string
+          country?: string
           created_at?: string
           delivery_address?: string | null
           delivery_billed_at?: string | null
@@ -839,6 +844,7 @@ export type Database = {
           buyer_id?: string
           cancelled_at?: string | null
           city?: string
+          country?: string
           created_at?: string
           delivery_address?: string | null
           delivery_billed_at?: string | null
@@ -1382,6 +1388,7 @@ export type Database = {
           avatar_url: string | null
           campus: string | null
           city: string | null
+          country: string | null
           created_at: string
           current_mode: Database["public"]["Enums"]["user_mode"] | null
           full_name: string | null
@@ -1398,6 +1405,7 @@ export type Database = {
           avatar_url?: string | null
           campus?: string | null
           city?: string | null
+          country?: string | null
           created_at?: string
           current_mode?: Database["public"]["Enums"]["user_mode"] | null
           full_name?: string | null
@@ -1413,6 +1421,7 @@ export type Database = {
           avatar_url?: string | null
           campus?: string | null
           city?: string | null
+          country?: string | null
           created_at?: string
           current_mode?: Database["public"]["Enums"]["user_mode"] | null
           full_name?: string | null
@@ -2198,6 +2207,7 @@ export type Database = {
         Row: {
           campus: string | null
           city: string
+          country: string
           cover_url: string | null
           created_at: string
           current_plan_id: string | null
@@ -2232,6 +2242,7 @@ export type Database = {
         Insert: {
           campus?: string | null
           city: string
+          country?: string
           cover_url?: string | null
           created_at?: string
           current_plan_id?: string | null
@@ -2265,6 +2276,7 @@ export type Database = {
         Update: {
           campus?: string | null
           city?: string
+          country?: string
           cover_url?: string | null
           created_at?: string
           current_plan_id?: string | null
@@ -2626,6 +2638,10 @@ export type Database = {
         Args: { _amount: number; _booking_id: string; _reference: string }
         Returns: Json
       }
+      country_setting: {
+        Args: { _fallback: number; _key: string }
+        Returns: number
+      }
       create_booking: {
         Args: {
           _date: string
@@ -2654,9 +2670,18 @@ export type Database = {
         Returns: Json
       }
       current_user_city: { Args: Record<PropertyKey, never>; Returns: string }
+      current_user_country: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
+      }
+      delivery_adjust_limit: { Args: { _country: string }; Returns: number }
+      delivery_fee_for: {
+        Args: { _country: string; _km: number }
+        Returns: number
       }
       delivery_fee_for_km: { Args: { _km: number }; Returns: number }
       dispatch_scs_pickup: {

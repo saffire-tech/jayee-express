@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useState, useEffect, useRef } from "react";
@@ -182,7 +183,7 @@ const GlobalSearch = ({ variant = "navbar", placeholder = "Search products, stor
                     <p className="text-sm text-muted-foreground">
                       {result.type === "product" ? (
                         <>
-                          {result.category} • ₵{result.price?.toFixed(2)}
+                          {result.category} • {cur()}{result.price?.toFixed(2)}
                         </>
                       ) : (
                         "Store"

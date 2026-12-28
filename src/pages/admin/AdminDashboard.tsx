@@ -1,3 +1,4 @@
+import { cur, COUNTRIES, type Country } from "@/lib/money";
 import { useMemo, useState } from 'react';
 import { Link } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
@@ -13,6 +14,7 @@ import AdminAnalyticsCharts from '@/components/admin/AdminAnalyticsCharts';
 import { buildAdminAnalytics, type TimeRangeDays } from '@/lib/adminAnalytics';
 import AnnouncementsManager from '@/components/admin/AnnouncementsManager';
 import RiderSubscriptionFeeManager from '@/components/admin/RiderSubscriptionFeeManager';
+import KenyaSettingsManager from '@/components/admin/KenyaSettingsManager';
 import LocationsManager from '@/components/admin/LocationsManager';
 import MaintenanceModeCard from '@/components/admin/MaintenanceModeCard';
 
@@ -31,19 +33,21 @@ function DeltaBadge({ value }: { value: number | null }) {
 
 export default function AdminDashboard() {
   const [days, setDays] = useState<TimeRangeDays>(30);
+  // Ghana and Kenya are reported separately: their money is in different currencies.
+  const [country, setCountry] = useState<Country>('GH');
 
   const { data: stats, isLoading } = useQuery({
-    queryKey: ['admin-stats'],
+    queryKey: ['admin-stats', country],
     queryFn: async () => {
       const lookback = new Date();
       lookback.setUTCDate(lookback.getUTCDate() - 180);
       const since = lookback.toISOString();
 
       const [profiles, stores, products, orders] = await Promise.all([
-        supabase.from('profiles').select('id, created_at', { count: 'exact' }).gte('created_at', since),
-        supabase.from('stores').select('id, name, city, is_verified, total_views, created_at', { count: 'exact' }),
-        supabase.from('products').select('id, is_active', { count: 'exact' }),
-        supabase.from('orders').select('id, total_amount, status, created_at, city, store_id', { count: 'exact' }),
+        supabase.from('profiles').select('id, created_at', { count: 'exact' }).eq('country', country).gte('created_at', since),
+        supabase.from('stores').select('id, name, city, is_verified, total_views, created_at', { count: 'exact' }).eq('country', country),
+        supabase.from('products').select('id, is_active, stores!inner(country)', { count: 'exact' }).eq('stores.country', country),
+        supabase.from('orders').select('id, total_amount, status, created_at, city, store_id', { count: 'exact' }).eq('country', country),
       ]);
 
       const orderRows = orders.data || [];
@@ -86,7 +90,7 @@ export default function AdminDashboard() {
       isCurrency: true,
       icon: TrendingUp,
       delta: analytics.revenueDelta,
-      sub: `All-time ₵${(stats?.revenue || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
+      sub: `All-time ${cur(country)}${(stats?.revenue || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
     },
     {
       title: `Orders (${days}d)`,
@@ -135,6 +139,13 @@ export default function AdminDashboard() {
       <div className="space-y-4">
         {/* Compact Toolbar: Time Range + Pending Orders Pill */}
         <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center rounded-lg border border-border bg-card p-0.5" role="group" aria-label="Country">
+            {COUNTRIES.map((c) => (
+              <Button key={c.id} size="sm" variant={country === c.id ? 'default' : 'ghost'} aria-pressed={country === c.id} className="h-7 px-2.5 text-xs" onClick={() => setCountry(c.id)}>
+                {c.name}
+              </Button>
+            ))}
+          </div>
           <div className="inline-flex items-center rounded-lg border border-border bg-card p-0.5">
             {RANGES.map((r) => (
               <Button
@@ -178,7 +189,7 @@ export default function AdminDashboard() {
                       <span className="text-lg font-bold tabular-nums text-foreground truncate">
                         <AnimatedCounter
                           value={stat.value}
-                          prefix={stat.isCurrency ? '₵' : ''}
+                          prefix={stat.isCurrency ? cur(country) : ''}
                           decimals={stat.isCurrency ? 2 : 0}
                           duration={600}
                         />
@@ -195,6 +206,7 @@ export default function AdminDashboard() {
 
         {/* Analyst Trend Charts */}
         <AdminAnalyticsCharts
+          country={country}
           days={days}
           isLoading={isLoading}
           daily={analytics.daily}
@@ -219,6 +231,7 @@ export default function AdminDashboard() {
           </TabsContent>
           <TabsContent value="rider-fee" className="mt-3">
             <RiderSubscriptionFeeManager />
+            <KenyaSettingsManager />
           </TabsContent>
           <TabsContent value="locations" className="mt-3">
             <LocationsManager />

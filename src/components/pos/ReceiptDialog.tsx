@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -101,18 +102,18 @@ const ReceiptDialog = ({ receipt, onClose }: Props) => {
                 <span className="min-w-0 break-words">{item.quantity} × {item.name}
                   {[item.color, item.size, item.material].filter(Boolean).length > 0 && <span className="block text-xs text-muted-foreground">{[item.color, item.size, item.material].filter(Boolean).join(" / ")}</span>}
                 </span>
-                <span className="shrink-0">₵{Number(item.line_total).toFixed(2)}</span>
+                <span className="shrink-0">{cur()}{Number(item.line_total).toFixed(2)}</span>
               </div>
             ))}
           </div>
           <div className="border-t border-dashed border-border pt-2 space-y-1">
-            <div className="flex justify-between"><span>Subtotal</span><span>₵{r.subtotal.toFixed(2)}</span></div>
-            {r.discount > 0 && <div className="flex justify-between"><span>Discount</span><span>-₵{r.discount.toFixed(2)}</span></div>}
-            <div className="flex justify-between font-bold text-base"><span>Total</span><span>₵{r.total.toFixed(2)}</span></div>
+            <div className="flex justify-between"><span>Subtotal</span><span>{cur()}{r.subtotal.toFixed(2)}</span></div>
+            {r.discount > 0 && <div className="flex justify-between"><span>Discount</span><span>-{cur()}{r.discount.toFixed(2)}</span></div>}
+            <div className="flex justify-between font-bold text-base"><span>Total</span><span>{cur()}{r.total.toFixed(2)}</span></div>
             <div className="flex justify-between text-muted-foreground"><span>Paid by</span><span>{PAYMENT_LABELS[r.paymentMethod]}</span></div>
             {r.paymentMethod === "cash" && <>
-              <div className="flex justify-between text-muted-foreground"><span>Received</span><span>₵{(r.amountReceived ?? r.total).toFixed(2)}</span></div>
-              <div className="flex justify-between text-muted-foreground"><span>Change</span><span>₵{r.changeDue.toFixed(2)}</span></div>
+              <div className="flex justify-between text-muted-foreground"><span>Received</span><span>{cur()}{(r.amountReceived ?? r.total).toFixed(2)}</span></div>
+              <div className="flex justify-between text-muted-foreground"><span>Change</span><span>{cur()}{r.changeDue.toFixed(2)}</span></div>
             </>}
           </div>
           <div className="border-t border-dashed border-border pt-3 text-center">

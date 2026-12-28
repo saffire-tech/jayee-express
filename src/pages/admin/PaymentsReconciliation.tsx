@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminLayout } from "@/components/admin/AdminLayout";
@@ -107,7 +108,7 @@ export default function PaymentsReconciliation() {
                         <div className="space-y-0.5 min-w-0">
                           <div className="font-mono text-xs break-all">{r.reference}</div>
                           <div className="text-muted-foreground text-xs">
-                            ₵{Number(r.amount).toLocaleString()} • {r.kind} •{" "}
+                            {cur("GH")}{Number(r.amount).toLocaleString()} • {r.kind} •{" "}
                             {formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}
                           </div>
                           {r.last_error && (

@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { viewerCountry } from "@/lib/money";
 
 export interface ReceiptItem { name: string; color?: string | null; size?: string | null; material?: string | null; unit_price: number; quantity: number; line_total: number }
 export interface ReceiptData {
@@ -9,7 +10,8 @@ export interface ReceiptData {
 }
 
 export const PAYMENT_LABELS: Record<string, string> = { cash: "Cash", momo: "Mobile Money", card: "Card" };
-const c = (n: number) => `GHS ${Number(n).toFixed(2)}`;
+// Receipts are made by the shop owner, so the viewer's country is the shop's country.
+const c = (n: number) => `${viewerCountry() === "KE" ? "KSh" : "GHS"} ${Number(n).toFixed(2)}`;
 const variantText = (i: ReceiptItem) => [i.color, i.size, i.material].filter(Boolean).join(" / ");
 export const receiptNo = (n: number) => `#${String(n).padStart(5, "0")}`;
 

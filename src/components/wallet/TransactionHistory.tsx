@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -60,10 +61,10 @@ const TransactionHistory = () => {
                 </div>
                 <div className="text-right">
                   <p className={`font-medium text-sm ${tx.type === "credit" ? "text-green-600" : "text-red-600"}`}>
-                    {tx.type === "credit" ? "+" : "-"}₵{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    {tx.type === "credit" ? "+" : "-"}{cur()}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Bal: ₵{Number(tx.balance_after).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    Bal: {cur()}{Number(tx.balance_after).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </p>
                 </div>
               </div>

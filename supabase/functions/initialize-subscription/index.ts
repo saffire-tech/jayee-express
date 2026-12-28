@@ -40,10 +40,11 @@ Deno.serve(async (req) => {
 
     const { data: store, error: storeErr } = await admin
       .from("stores")
-      .select("id, name")
+      .select("id, name, country")
       .eq("user_id", user.id)
       .single();
     if (storeErr || !store) throw new Error("Store not found");
+    if (store.country === "KE") throw new Error("Plans are not available in Kenya. Pay the monthly fee set for your shop instead.");
 
     const totalGhs = Number((Number(plan.price_per_month) * monthsInt).toFixed(2));
 

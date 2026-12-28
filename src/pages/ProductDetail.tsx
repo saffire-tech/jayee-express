@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { UNTRACKED_STOCK, defaultFoodOrderDate, foodOrderDates, formatMenuDate } from "@/lib/menuDays";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect, useMemo, useRef, type PointerEvent } from 'react';
@@ -438,7 +439,7 @@ const ProductDetail = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title={`${product.name} — ₵${displayedPrice.toLocaleString()} | Jayee Express`}
+        title={`${product.name} — ${cur()}${displayedPrice.toLocaleString()} | Jayee Express`}
         description={productDescription}
         canonicalPath={`/products/${(product as any).slug || product.id}`}
         image={productImage}
@@ -562,7 +563,7 @@ const ProductDetail = () => {
             </div>
 
             <p className="text-3xl md:text-4xl font-bold text-primary">
-              ₵{displayedPrice.toLocaleString()}
+              {cur()}{displayedPrice.toLocaleString()}
             </p>
 
             <p className="text-muted-foreground leading-relaxed">

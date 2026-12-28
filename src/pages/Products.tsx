@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
@@ -423,7 +424,7 @@ const Products = () => {
                     
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                       <p className="text-xs sm:text-sm font-bold text-foreground">
-                        ₵{product.price.toFixed(2)}
+                        {cur()}{product.price.toFixed(2)}
                       </p>
                       <Button size="sm" className="gap-1 h-6 sm:h-7 px-2 text-[10px] sm:text-xs w-full sm:w-auto" onClick={() => handleAddToCart(product.id)}>
                         <ShoppingCart className="h-3 w-3" />

@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { onMenuTodayFilter } from "@/lib/menuDays";
 import { Link, useNavigate } from "@/lib/router-compat";
@@ -171,7 +172,7 @@ const FeaturedProducts = ({ selectedCategory }: FeaturedProductsProps) => {
                   </h3>
                 </Link>
                 <p className="text-xs sm:text-sm font-bold text-foreground mb-1 sm:mb-2">
-                  ₵{product.price.toFixed(2)}
+                  {cur()}{product.price.toFixed(2)}
                   <span className="hidden sm:inline text-[10px] font-normal text-muted-foreground ml-1">(per item)</span>
                 </p>
 

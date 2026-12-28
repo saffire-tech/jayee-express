@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { paystackInitialize, newReference } from "../_shared/paystack.ts";
+import { kenyaCardCharge } from "../_shared/kenya.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,7 +35,7 @@ Deno.serve(async (req) => {
 
     const { data: store, error: storeErr } = await admin
       .from("stores")
-      .select("id, user_id, monthly_fee, is_verified, name")
+      .select("id, user_id, monthly_fee, is_verified, name, country")
       .eq("id", store_id)
       .maybeSingle();
 
@@ -45,13 +46,18 @@ Deno.serve(async (req) => {
       throw new Error("Monthly fee not assigned by admin yet");
     }
 
-    const totalGhs = Number((Number(store.monthly_fee) * monthsInt).toFixed(2));
+    // The fee is in the shop's currency. Kenyan shops pay by card, charged in cedis at the admin's rate.
+    const feeTotal = Number((Number(store.monthly_fee) * monthsInt).toFixed(2));
+    const kenya = store.country === "KE";
+    const charge = kenya ? await kenyaCardCharge(admin, feeTotal) : null;
+    const totalGhs = charge ? charge.amountGhs : feeTotal;
 
     const metadata = {
       user_id: user.id,
       store_id: store.id,
       monthly_fee: Number(store.monthly_fee),
       months: monthsInt,
+      ...(charge ? { country: "KE", fee_kes: feeTotal, kes_per_ghs: charge.kesPerGhs } : {}),
     };
 
     let reference = newReference("jxs");
@@ -72,6 +78,7 @@ Deno.serve(async (req) => {
       amountGhs: totalGhs,
       reference,
       metadata: { user_id: user.id },
+      ...(kenya ? { channels: ["card"] } : {}),
     });
     if (!init.ok) {
       await admin.from("payment_attempts").update({

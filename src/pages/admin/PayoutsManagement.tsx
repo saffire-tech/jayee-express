@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -211,7 +212,7 @@ const PayoutsManagement = () => {
                       <div className="flex items-center gap-3">
                         <div className="text-right">
                           <p className="text-xl font-bold text-primary">
-                            ₵{Number(r.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                            {cur("GH")}{Number(r.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </p>
                         </div>
                         {(r.status === "pending" || r.status === "approved") && (
@@ -257,7 +258,7 @@ const PayoutsManagement = () => {
           <DialogHeader>
             <DialogTitle>Mark as Paid</DialogTitle>
             <DialogDescription>
-              Confirm that ₵{selected ? Number(selected.amount).toLocaleString() : 0} was sent to {selected?.momo_provider} {selected?.momo_number}.
+              Confirm that {cur("GH")}{selected ? Number(selected.amount).toLocaleString() : 0} was sent to {selected?.momo_provider} {selected?.momo_number}.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">

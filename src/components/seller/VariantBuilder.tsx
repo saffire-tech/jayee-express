@@ -1,3 +1,4 @@
+import { curLabel } from "@/lib/money";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -119,7 +120,7 @@ const VariantBuilder = ({ value, onChange }: { value: ProductVariantInput[]; onC
               <Button type="button" variant="outline" className="h-11 shrink-0" onClick={() => setRows((r) => r.map((row) => ({ ...row, stock: Number(sameStock) || 0 })))}>Stock for all</Button>
             </div>
             <div className="flex gap-2">
-              <Input type="number" min="0" step="0.01" aria-label="Same price for all" placeholder="Price ₵" className="h-11 text-base" value={samePrice} onChange={(e) => setSamePrice(e.target.value)} />
+              <Input type="number" min="0" step="0.01" aria-label="Same price for all" placeholder={`Price ${curLabel()}`} className="h-11 text-base" value={samePrice} onChange={(e) => setSamePrice(e.target.value)} />
               <Button type="button" variant="outline" className="h-11 shrink-0" onClick={() => setRows((r) => r.map((row) => ({ ...row, price: samePrice ? parseFloat(samePrice) : null })))}>Price for all</Button>
             </div>
           </div>
@@ -139,7 +140,7 @@ const VariantBuilder = ({ value, onChange }: { value: ProductVariantInput[]; onC
                       <Input type="number" inputMode="numeric" min="0" aria-label={`Stock for ${name}`} className="h-11 text-base" value={r.stock} disabled={!r.enabled} onChange={(e) => update(i, { stock: Number(e.target.value) || 0 })} />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-xs font-medium text-muted-foreground">Price (₵)</span>
+                      <span className="text-xs font-medium text-muted-foreground">Price ({curLabel()})</span>
                       <Input type="number" inputMode="decimal" min="0" step="0.01" aria-label={`Price for ${name}`} placeholder="Same as main" className="h-11 text-base" value={r.price ?? ""} disabled={!r.enabled}
                         onChange={(e) => update(i, { price: e.target.value ? parseFloat(e.target.value) : null })} />
                     </label>

@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useQuery } from "@tanstack/react-query";
@@ -134,7 +135,7 @@ const SimilarProducts = ({ currentProductId, category, price }: SimilarProductsP
                     {product.store?.name} {product.store?.campus && `• ${product.store.campus}`}
                   </p>
                   <p className="text-primary font-semibold mt-1">
-                    ₵{product.price.toFixed(2)}
+                    {cur()}{product.price.toFixed(2)}
                   </p>
                 </div>
               </CardContent>

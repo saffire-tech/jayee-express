@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense, type ReactNode } from "react";
+import { useState, useEffect, Suspense, Fragment, type ReactNode } from "react";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -17,6 +17,8 @@ import InventorySync from "@/components/InventorySync";
 import { PWABadgeManager } from "@/components/PWABadgeManager";
 import { PushNotificationManager } from "@/components/PushNotificationManager";
 import RequireCity from "@/components/auth/RequireCity";
+import CountryGate from "@/components/auth/CountryGate";
+import { useAuth } from "@/contexts/AuthContext";
 import NotFound from "@/pages/NotFound";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { useLocation } from "@/lib/router-compat";
@@ -64,10 +66,10 @@ function RootComponent() {
             {showSplash && isFirstVisit && <SplashScreen onComplete={handleSplashComplete} />}
             <Toaster /><Sonner /><ScrollToTop />
             <AuthProvider>
-              <InventorySync /><PWABadgeManager /><PushNotificationManager /><RequireCity />
+              <InventorySync /><PWABadgeManager /><PushNotificationManager /><RequireCity /><CountryGate />
               <AdminProvider><CartProvider>
                 <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
-                  <Outlet />
+                  <CountryScope />
                 </Suspense>
               </CartProvider></AdminProvider>
             </AuthProvider>
@@ -76,6 +78,11 @@ function RootComponent() {
       </ThemeProvider>
     </HelmetProvider>
   );
+}
+/** Remounts the pages once a Kenyan viewer's country is known, so every price shows in shillings. */
+function CountryScope() {
+  const { country } = useAuth();
+  return <Fragment key={country === "KE" ? "KE" : "GH"}><Outlet /></Fragment>;
 }
 function RootError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();

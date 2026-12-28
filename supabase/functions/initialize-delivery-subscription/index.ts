@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { paystackInitialize, newReference } from "../_shared/paystack.ts";
+import { kenyaCardCharge } from "../_shared/kenya.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,15 +35,23 @@ Deno.serve(async (req) => {
       .eq("user_id", user.id).eq("role", "delivery").maybeSingle();
     if (!role) throw new Error("Only signed-on delivery riders can subscribe");
 
+    const { data: riderProfile } = await admin.from("profiles").select("country").eq("user_id", user.id).maybeSingle();
+    const kenya = riderProfile?.country === "KE";
     const { data: setting } = await admin.from("platform_settings").select("value")
-      .eq("key", "rider_weekly_fee").maybeSingle();
-    const weeklyFee = Number(setting?.value ?? 50) || 50;
-    const totalGhs = Number((weeklyFee * weeksInt).toFixed(2));
+      .eq("key", kenya ? "rider_weekly_fee_ke" : "rider_weekly_fee").maybeSingle();
+    // Kenya has no built-in fee: the admin must set one in shillings first.
+    const weeklyFee = kenya ? Number(setting?.value) : (Number(setting?.value ?? 50) || 50);
+    if (!Number.isFinite(weeklyFee) || weeklyFee <= 0) throw new Error("The rider fee for Kenya has not been set yet.");
+    const feeTotal = Number((weeklyFee * weeksInt).toFixed(2));
+    // Kenyan riders pay by card, charged in cedis at the admin's rate.
+    const charge = kenya ? await kenyaCardCharge(admin, feeTotal) : null;
+    const totalGhs = charge ? charge.amountGhs : feeTotal;
 
     const metadata = {
       user_id: user.id,
       weekly_fee: weeklyFee,
       weeks: weeksInt,
+      ...(charge ? { country: "KE", fee_kes: feeTotal, kes_per_ghs: charge.kesPerGhs } : {}),
     };
 
     let reference = newReference("jxr");
@@ -63,6 +72,7 @@ Deno.serve(async (req) => {
       amountGhs: totalGhs,
       reference,
       metadata: { user_id: user.id },
+      ...(kenya ? { channels: ["card"] } : {}),
     });
     if (!init.ok) {
       await admin.from("payment_attempts").update({

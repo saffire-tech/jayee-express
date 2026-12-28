@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -110,7 +111,7 @@ const SubscriptionCard = ({ storeId, productCount, onUpdated }: Props) => {
       onOpenChange={setPayOpen}
       amount={Number(store?.monthly_fee || 0)}
       title="Pay your store fee"
-      description={`You are paying ₵${Number(store?.monthly_fee || 0).toFixed(2)} for one month.`}
+      description={`You are paying ${cur()}${Number(store?.monthly_fee || 0).toFixed(2)} for one month.`}
       functionName="initialize-store-subscription"
       body={{ store_id: storeId, months: 1 }}
       onSuccess={async () => {
@@ -155,7 +156,7 @@ const SubscriptionCard = ({ storeId, productCount, onUpdated }: Props) => {
                   <h3 className="font-semibold">
                     {isExpired ? "Subscription Expired" : "Store Subscription"}
                   </h3>
-                  <Badge variant="outline">₵{Number(store.monthly_fee).toFixed(2)} / month</Badge>
+                  <Badge variant="outline">{cur()}{Number(store.monthly_fee).toFixed(2)} / month</Badge>
                 </div>
                 {isExpired ? (
                   <p className="text-sm text-muted-foreground mt-1">

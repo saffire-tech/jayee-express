@@ -26,6 +26,8 @@ export async function paystackInitialize(params: {
   reference: string;
   metadata?: Record<string, unknown>;
   callbackUrl?: string;
+  /** Limit the payment methods, e.g. ["card"] for Kenyan fees. */
+  channels?: string[];
 }): Promise<InitResult> {
   const res = await fetch(`${PAYSTACK_BASE}/transaction/initialize`, {
     method: "POST",
@@ -37,6 +39,7 @@ export async function paystackInitialize(params: {
       reference: params.reference,
       metadata: params.metadata || {},
       ...(params.callbackUrl ? { callback_url: params.callbackUrl } : {}),
+      ...(params.channels?.length ? { channels: params.channels } : {}),
     }),
   });
   const data = await res.json().catch(() => ({}));

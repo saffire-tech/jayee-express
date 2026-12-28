@@ -1,3 +1,4 @@
+import { cur, directPayName, mobileMoneyLabel } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -6,8 +7,6 @@ import { toast } from "sonner";
 
 interface Details { momo_number: string; momo_provider: string | null; account_name: string | null; store_name: string; amount: number }
 
-const networkLabel = (p?: string | null) =>
-  !p ? "Mobile Money" : /mtn/i.test(p) ? "MTN MoMo" : /voda|telecel/i.test(p) ? "Telecel Cash" : /airtel|tigo/i.test(p) ? "AirtelTigo Money" : p;
 
 /** Shown to the buyer of a direct-MoMo order. The number only loads once the shop has confirmed. */
 const DirectPaymentCard = ({ orderId, status, paymentStatus, reference: bookingReference }: { orderId: string; status: string; paymentStatus?: string | null | undefined; reference?: string | null | undefined }) => {
@@ -27,7 +26,7 @@ const DirectPaymentCard = ({ orderId, status, paymentStatus, reference: bookingR
   if (paymentStatus === "paid_direct") {
     return (
       <div className="rounded-lg border border-border bg-muted/40 p-3 text-sm flex items-center gap-2">
-        <CheckCircle2 className="h-4 w-4 text-primary" /> The shop confirmed your MoMo payment.
+        <CheckCircle2 className="h-4 w-4 text-primary" /> The shop confirmed your {directPayName()} payment.
       </div>
     );
   }
@@ -35,7 +34,7 @@ const DirectPaymentCard = ({ orderId, status, paymentStatus, reference: bookingR
   if (!confirmed) {
     return (
       <div className="rounded-lg border border-border bg-muted/40 p-3 text-sm flex items-center gap-2">
-        <Clock className="h-4 w-4 text-primary" /> Waiting for the shop to confirm. You'll see their MoMo number here to pay.
+        <Clock className="h-4 w-4 text-primary" /> Waiting for the shop to confirm. You'll see their {directPayName()} number here to pay.
       </div>
     );
   }
@@ -43,8 +42,8 @@ const DirectPaymentCard = ({ orderId, status, paymentStatus, reference: bookingR
   if (!details) return null;
 
   const reference = bookingReference || `#${orderId.slice(0, 8)}`;
-  const amountText = `₵${Number(details.amount).toLocaleString()}`;
-  const network = networkLabel(details.momo_provider);
+  const amountText = `${cur()}${Number(details.amount).toLocaleString()}`;
+  const network = mobileMoneyLabel(details.momo_provider);
 
   const copyText = async (key: string, text: string, label: string) => {
     try {
@@ -77,12 +76,12 @@ const DirectPaymentCard = ({ orderId, status, paymentStatus, reference: bookingR
     </div>
   );
 
-  const all = `MoMo: ${details.momo_number} (${network}) · Amount: ${amountText} · Reference: ${reference}`;
+  const all = `${directPayName()}: ${details.momo_number} (${network}) · Amount: ${amountText} · Reference: ${reference}`;
 
   return (
     <div className="rounded-lg border-2 border-primary/40 bg-primary/5 p-4 space-y-3">
       <div className="flex items-center gap-2 font-semibold">
-        <Smartphone className="h-4 w-4 text-primary" /> Pay {details.store_name} by MoMo
+        <Smartphone className="h-4 w-4 text-primary" /> Pay {details.store_name} by {network === "Airtel Money" ? network : directPayName()}
       </div>
       <Row title={`Number · ${network}`} value={details.momo_number} k="number" copyValue={details.momo_number} sub={details.account_name ? `Name: ${details.account_name}` : null} />
       <Row title="Amount" value={amountText} k="amount" copyValue={String(Number(details.amount))} />

@@ -70,13 +70,15 @@ serve(async (req) => {
 
     // Fetch user's city so recommendations match the rest of the home feed
     let userCity: string | null = null;
+    let userCountry = 'GH';
     {
       const { data: prof } = await supabase
         .from('profiles')
-        .select('city')
+        .select('city, country')
         .eq('user_id', userId)
         .maybeSingle();
       userCity = (prof as { city?: string | null } | null)?.city ?? null;
+      userCountry = (prof as { country?: string | null } | null)?.country === 'KE' ? 'KE' : 'GH';
     }
 
     // Fetch all active products from verified, non-suspended, currently-subscribed stores
@@ -89,7 +91,7 @@ serve(async (req) => {
         category,
         price,
         image_url,
-        store:stores!inner(name, campus, city, is_scs_corner, is_verified, is_suspended, subscription_expires_at)
+        store:stores!inner(name, campus, city, country, is_scs_corner, is_verified, is_suspended, subscription_expires_at)
       `)
       .eq('is_active', true).or(`menu_days.is.null,menu_days.cs.{${((new Date().getUTCDay()+6)%7)+1}}`)
       .eq('store.is_verified', true).eq('store.is_scs_corner', false)
@@ -97,7 +99,9 @@ serve(async (req) => {
       .gt('store.subscription_expires_at', new Date().toISOString())
       .limit(200);
 
-    if (userCity) {
+    productsQuery = productsQuery.eq('store.country', userCountry);
+    // Kenya has no city split.
+    if (userCity && userCountry === 'GH') {
       productsQuery = productsQuery.eq('store.city', userCity);
     }
 

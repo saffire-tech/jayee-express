@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { supabase } from '@/integrations/supabase/client';
 
 interface PushNotification {
@@ -71,7 +72,7 @@ export const sendOrderNotification = async (
 ): Promise<void> => {
   await sendPushNotification(storeOwnerId, {
     title: '🎉 New Order Received!',
-    body: `Order #${orderId.slice(0, 8)} - ₵${orderAmount.toFixed(2)}`,
+    body: `Order #${orderId.slice(0, 8)} - ${cur()}${orderAmount.toFixed(2)}`,
     tag: 'order',
     data: {
       type: 'order',

@@ -1,3 +1,4 @@
+import { MOBILE_MONEY, viewerCountry } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -91,7 +92,7 @@ const PayoutMethodForm = ({ target, onSaved }: Props) => {
     // Validate
     if (method === "momo") {
       if (!details.momo_number || !details.momo_provider) {
-        toast.error("Enter your MoMo provider and number");
+        toast.error("Enter your mobile money network and number");
         return;
       }
     } else {
@@ -192,25 +193,25 @@ const PayoutMethodForm = ({ target, onSaved }: Props) => {
         <TabsContent value="momo" className="mt-4 space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <Label>MoMo Provider</Label>
+              <Label>Mobile money network</Label>
               <Select
                 value={details.momo_provider}
                 onValueChange={(v) => setDetails({ ...details, momo_provider: v })}
               >
                 <SelectTrigger className="mt-1"><SelectValue placeholder="Select provider" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="MTN">MTN Mobile Money</SelectItem>
-                  <SelectItem value="Vodafone">Vodafone Cash</SelectItem>
-                  <SelectItem value="AirtelTigo">AirtelTigo Money</SelectItem>
+                  {MOBILE_MONEY[viewerCountry()].map((n) => (
+                    <SelectItem key={n.value} value={n.value}>{n.label}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label>MoMo Number</Label>
+              <Label>Mobile money number</Label>
               <Input
                 value={details.momo_number}
                 onChange={(e) => setDetails({ ...details, momo_number: e.target.value })}
-                placeholder="e.g., 0241234567"
+                placeholder={viewerCountry() === "KE" ? "e.g., 0712345678" : "e.g., 0241234567"}
                 className="mt-1"
               />
             </div>

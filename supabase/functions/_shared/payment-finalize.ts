@@ -56,7 +56,7 @@ export async function finalizeSuccessfulPayment(
       return { finalized: true, already: true, kind };
     }
     if (kind === "subscription") await processPlanSubscription(supabase, meta, reference);
-    else await processStoreAdminSubscription(supabase, meta, reference);
+    else await processStoreAdminSubscription(supabase, meta, reference, amountPaid);
     await markAttemptSuccess(supabase, reference);
     return { finalized: true, already: false, kind };
   }
@@ -162,14 +162,16 @@ async function processPlanSubscription(supabase: any, metadata: any, reference: 
   });
 }
 
-async function processStoreAdminSubscription(supabase: any, metadata: any, reference: string) {
+async function processStoreAdminSubscription(supabase: any, metadata: any, reference: string, captured?: number) {
   const { user_id, store_id, months } = metadata;
   const monthsInt = Math.max(1, Math.min(12, parseInt(months) || 1));
   const { data: store } = await supabase
-    .from("stores").select("subscription_expires_at, name, monthly_fee").eq("id", store_id).maybeSingle();
+    .from("stores").select("subscription_expires_at, name, monthly_fee, country").eq("id", store_id).maybeSingle();
   if (!store || !store.monthly_fee || Number(store.monthly_fee) <= 0) throw new Error("Monthly fee not set");
-  const monthlyFee = Number(store.monthly_fee);
-  const amountPaid = monthlyFee * monthsInt;
+  // Kenyan fees are set in KSh but charged in cedis: record the cedis received so revenue totals never mix currencies.
+  const kenyaPaid = store.country === "KE" && Number(captured) > 0 ? Number(captured) : null;
+  const monthlyFee = kenyaPaid !== null ? Math.round((kenyaPaid / monthsInt) * 100) / 100 : Number(store.monthly_fee);
+  const amountPaid = kenyaPaid !== null ? kenyaPaid : monthlyFee * monthsInt;
   const now = new Date();
   const baseDate = store?.subscription_expires_at && new Date(store.subscription_expires_at) > now
     ? new Date(store.subscription_expires_at) : now;

@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { PUBLIC_SITE_URL } from "@/lib/siteUrl";
 
 /** WhatsApp accepts about 30 pictures per share. */
@@ -76,7 +77,7 @@ export async function makeStatusCard(p: StatusCardProduct, shopName: string): Pr
   ctx.textAlign = "left"; ctx.font = "bold 72px sans-serif"; ctx.fillStyle = "#ffffff";
   wrap(ctx, p.name, W - 120, 2).forEach((l, i) => ctx.fillText(l, 60, 1420 + i * 86));
   ctx.fillStyle = "#f97316"; ctx.font = "bold 96px sans-serif";
-  ctx.fillText(`₵${Number(p.price).toFixed(2)}`, 60, 1640);
+  ctx.fillText(`${cur()}${Number(p.price).toFixed(2)}`, 60, 1640);
 
   ctx.fillStyle = "#f97316"; ctx.fillRect(60, 1720, W - 120, 120);
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 40px sans-serif"; ctx.textAlign = "center";

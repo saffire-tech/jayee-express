@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
@@ -103,8 +104,8 @@ const ServiceBooking = ({ storeId, ownerId }: { storeId: string; ownerId: string
             <div className="flex min-w-0 flex-1 flex-col">
               <h3 className="font-semibold">{s.name}</h3>
               {s.description && <p className="text-sm text-muted-foreground line-clamp-2">{s.description}</p>}
-              <p className="mt-1 text-sm text-muted-foreground">{s.duration_min} min · ₵{Number(s.price).toFixed(2)}</p>
-              {Number(s.deposit) > 0 && <p className="text-xs text-muted-foreground">Deposit ₵{Number(s.deposit).toFixed(2)} to book</p>}
+              <p className="mt-1 text-sm text-muted-foreground">{s.duration_min} min · {cur()}{Number(s.price).toFixed(2)}</p>
+              {Number(s.deposit) > 0 && <p className="text-xs text-muted-foreground">Deposit {cur()}{Number(s.deposit).toFixed(2)} to book</p>}
               <Button size="sm" className="mt-3 self-start" onClick={() => open(s)}>Book</Button>
             </div>
           </div>
@@ -117,7 +118,7 @@ const ServiceBooking = ({ storeId, ownerId }: { storeId: string; ownerId: string
             <DialogTitle>Book {service?.name}</DialogTitle>
             <DialogDescription>
               {Number(service?.deposit) > 0
-                ? `Pay a ₵${Number(service?.deposit).toFixed(2)} deposit to hold your place. It comes off your bill, and it can't be refunded if you cancel or don't show up.`
+                ? `Pay a ${cur()}${Number(service?.deposit).toFixed(2)} deposit to hold your place. It comes off your bill, and it can't be refunded if you cancel or don't show up.`
                 : "Booking is free. Pay at the shop."}
             </DialogDescription>
           </DialogHeader>
@@ -163,7 +164,7 @@ const ServiceBooking = ({ storeId, ownerId }: { storeId: string; ownerId: string
           onOpenChange={(o) => { if (!o) { setPay(null); navigate("/bookings"); } }}
           amount={pay.amount}
           title="Pay booking deposit"
-          description={`Deposit of ₵${pay.amount.toFixed(2)}. Not refundable if you cancel or miss your turn.`}
+          description={`Deposit of ${cur()}${pay.amount.toFixed(2)}. Not refundable if you cancel or miss your turn.`}
           functionName="initialize-booking-deposit"
           body={{ booking_id: pay.bookingId }}
           onSuccess={() => { toast.success("Booking confirmed"); setPay(null); navigate("/bookings"); }}

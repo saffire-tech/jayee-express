@@ -1,3 +1,4 @@
+import { viewerCountry } from "@/lib/money";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -234,6 +235,7 @@ export const useStore = () => {
         .maybeSingle();
       city = (prof as any)?.city || "";
     }
+    if (viewerCountry() === "KE") city = data.campus || city || "Kenya";
     if (!city) {
       toast({
         title: "Select your city first",

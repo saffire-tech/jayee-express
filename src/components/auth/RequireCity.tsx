@@ -12,7 +12,8 @@ export const RequireCity = () => {
 
   useEffect(() => {
     if (loading || !user || !profile || done.current) return;
-    if (profile.city === DEFAULT_CITY) return;
+    // Kenya has no city split, and nobody gets a city before their country is chosen.
+    if (profile.country !== "GH" || profile.city === DEFAULT_CITY) return;
     done.current = true;
     updateProfile({ city: DEFAULT_CITY } as any).catch(() => { done.current = false; });
   }, [user, profile, loading, updateProfile]);

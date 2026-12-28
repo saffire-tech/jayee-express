@@ -1,3 +1,4 @@
+import { cur, curLabel } from "@/lib/money";
 import { useState } from "react";
 import {
   Dialog,
@@ -35,7 +36,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, destinationLabel, destina
       return;
     }
     if (numAmount < MIN_WITHDRAWAL) {
-      toast.error(`Minimum withdrawal is ₵${MIN_WITHDRAWAL}`);
+      toast.error(`Minimum withdrawal is ${cur()}${MIN_WITHDRAWAL}`);
       return;
     }
     if (numAmount > balance) {
@@ -86,7 +87,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, destinationLabel, destina
           <div>
             <Label>Available Balance</Label>
             <p className="text-2xl font-bold text-primary">
-              ₵{balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              {cur()}{balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </p>
           </div>
           <div>
@@ -94,7 +95,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, destinationLabel, destina
             <p className="text-sm text-muted-foreground">{destinationLabel} — {destinationDetail}</p>
           </div>
           <div>
-            <Label htmlFor="amount">Amount (₵)</Label>
+            <Label htmlFor="amount">Amount ({curLabel()})</Label>
             <Input
               id="amount"
               type="number"
@@ -103,11 +104,11 @@ const WithdrawDialog = ({ open, onOpenChange, balance, destinationLabel, destina
               max={balance}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder={`Minimum ₵${MIN_WITHDRAWAL}`}
+              placeholder={`Minimum ${cur()}${MIN_WITHDRAWAL}`}
               className="mt-1"
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Minimum withdrawal: ₵{MIN_WITHDRAWAL}
+              Minimum withdrawal: {cur()}{MIN_WITHDRAWAL}
             </p>
           </div>
         </div>

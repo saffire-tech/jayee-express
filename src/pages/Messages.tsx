@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams, Link } from '@/lib/router-compat';
@@ -516,7 +517,7 @@ const Messages = () => {
                                   <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Product enquiry</p>
                                   <p className="truncate text-sm font-semibold">{linkedProduct?.name || 'View product'}</p>
                                   {linkedProduct && (
-                                    <p className="text-sm font-bold text-primary">₵{Number(linkedProduct.price).toLocaleString()}</p>
+                                    <p className="text-sm font-bold text-primary">{cur()}{Number(linkedProduct.price).toLocaleString()}</p>
                                   )}
                                 </div>
                               </Link>

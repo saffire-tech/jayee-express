@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useState } from "react";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { Badge } from "@/components/ui/badge";
@@ -94,7 +95,7 @@ const OrdersTable = ({ orders, onUpdateStatus, storeLocation }: OrdersTableProps
               {item.color ? ` · ${item.color}` : ''}
               {item.size ? ` · ${item.size}` : ''}
               {item.material ? ` · ${item.material}` : ''}
-              {" — ₵" + Number(item.price).toFixed(2)}
+              {" — " + cur() + Number(item.price).toFixed(2)}
             </div>
           </div>
         </div>
@@ -118,7 +119,7 @@ const OrdersTable = ({ orders, onUpdateStatus, storeLocation }: OrdersTableProps
                         <Badge variant="outline" className="text-xs">{(order as any).delivery_status}</Badge>
                       )}
                       {(order as any).delivery_fee > 0 && (
-                        <span className="text-sm text-muted-foreground">Fee: ₵{Number((order as any).delivery_fee).toLocaleString()}</span>
+                        <span className="text-sm text-muted-foreground">Fee: {cur()}{Number((order as any).delivery_fee).toLocaleString()}</span>
                       )}
                     </div>
                     {(order as any).delivery_status && (order as any).delivery_status !== 'delivered' && (

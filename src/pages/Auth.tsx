@@ -11,6 +11,8 @@ import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { isNativeApp, nativeSignInWithOAuth } from "@/lib/nativeOAuth";
+import { CountryChoice } from "@/components/auth/CountryGate";
+import type { Country } from "@/lib/money";
 
 const GoogleIcon = () => (
   <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
@@ -26,6 +28,7 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [country, setCountry] = useState<Country | null>(null);
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<"google" | null>(null);
   const [error, setError] = useState("");
@@ -65,13 +68,17 @@ const Auth = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (!isLogin && !country) {
+      setError("Choose your country to continue.");
+      return;
+    }
     setLoading(true);
 
     try {
       if (isLogin) {
         await signIn(email, password);
-      } else {
-        await signUp(email, password, fullName);
+      } else if (country) {
+        await signUp(email, password, fullName, country);
       }
       goNext();
     } catch (err: any) {
@@ -259,6 +266,18 @@ const Auth = () => {
                         required={!isLogin}
                       />
                     </div>
+                  </div>
+                )}
+
+                {!isLogin && (
+                  <div>
+                    <Label>Country</Label>
+                    <div className="mt-1">
+                      <CountryChoice value={country} onChange={setCountry} disabled={loading} />
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      You'll see shops, prices and payment options for this country. It cannot be changed later.
+                    </p>
                   </div>
                 )}
 

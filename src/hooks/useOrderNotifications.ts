@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -35,7 +36,7 @@ export const useOrderNotifications = (storeId: string | null, storeOwnerId: stri
           // Show toast notification
           toast({
             title: "🎉 New Order Received!",
-            description: `Order #${order['id'].slice(0, 8)} - ₵${order['total_amount'].toFixed(2)}`,
+            description: `Order #${order['id'].slice(0, 8)} - ${cur()}${order['total_amount'].toFixed(2)}`,
             duration: 10000,
           });
 

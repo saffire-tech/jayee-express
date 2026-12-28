@@ -1,3 +1,4 @@
+import { cur, curLabel } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -133,7 +134,7 @@ const TodayQueue = ({ storeId }: { storeId: string }) => {
           <span className="w-12 text-2xl font-bold text-primary">#{b.queue_number}</span>
           <div className="min-w-0 flex-1">
             <p className="font-medium">{b.customer_name}</p>
-            <p className="text-sm text-muted-foreground">{b.services?.name} · {b.kind === "slot" ? hhmm(b.slot_start) : "queue"}{Number(b.deposit_amount) > 0 ? ` · ₵${Number(b.deposit_amount).toFixed(2)} deposit paid` : ""}</p>
+            <p className="text-sm text-muted-foreground">{b.services?.name} · {b.kind === "slot" ? hhmm(b.slot_start) : "queue"}{Number(b.deposit_amount) > 0 ? ` · ${cur()}${Number(b.deposit_amount).toFixed(2)} deposit paid` : ""}</p>
           </div>
           <Badge variant={b.status === "called" ? "default" : "secondary"}>{STATUS_LABEL[b.status]}</Badge>
           <Button size="sm" variant="outline" className="gap-1" onClick={() => mark(b.id, "served")}><Check className="h-4 w-4" /> Served</Button>
@@ -211,7 +212,7 @@ const ServicesManager = ({ storeId }: { storeId: string }) => {
           <div key={s.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3">
             <div className="min-w-0 flex-1">
               <p className="font-medium">{s.name}</p>
-              <p className="text-sm text-muted-foreground">₵{Number(s.price).toFixed(2)} · {s.duration_min} min · deposit ₵{Number(s.deposit).toFixed(2)}</p>
+              <p className="text-sm text-muted-foreground">{cur()}{Number(s.price).toFixed(2)} · {s.duration_min} min · deposit {cur()}{Number(s.deposit).toFixed(2)}</p>
             </div>
             <Label className="flex items-center gap-2 text-sm">On <Switch checked={s.is_active} onCheckedChange={(v) => update(s.id, { is_active: v })} /></Label>
             <Button size="icon" variant="ghost" aria-label={`Delete ${s.name}`} onClick={() => remove(s.id)}><Trash2 className="h-4 w-4" /></Button>
@@ -224,9 +225,9 @@ const ServicesManager = ({ storeId }: { storeId: string }) => {
         <div className="grid gap-3 sm:grid-cols-2">
           <div><Label htmlFor="svc-name">Name</Label><Input id="svc-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Haircut" /></div>
           <div><Label htmlFor="svc-desc">Description</Label><Input id="svc-desc" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-          <div><Label htmlFor="svc-price">Price (₵)</Label><Input id="svc-price" type="number" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
+          <div><Label htmlFor="svc-price">Price ({curLabel()})</Label><Input id="svc-price" type="number" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
           <div><Label htmlFor="svc-dur">Minutes it takes</Label><Input id="svc-dur" type="number" min="5" value={form.duration_min} onChange={(e) => setForm({ ...form, duration_min: e.target.value })} /></div>
-          <div><Label htmlFor="svc-dep">Deposit to book (₵)</Label><Input id="svc-dep" type="number" min="0" value={form.deposit} onChange={(e) => setForm({ ...form, deposit: e.target.value })} />
+          <div><Label htmlFor="svc-dep">Deposit to book ({curLabel()})</Label><Input id="svc-dep" type="number" min="0" value={form.deposit} onChange={(e) => setForm({ ...form, deposit: e.target.value })} />
             <p className="mt-1 text-xs text-muted-foreground">Never refunded if the customer cancels or doesn't show up.</p></div>
           <div><Label>Picture</Label><ImageUpload currentImageUrl={form.image_url} onImageUploaded={(url) => setForm({ ...form, image_url: url })} onImageRemoved={() => setForm({ ...form, image_url: null })} /></div>
         </div>

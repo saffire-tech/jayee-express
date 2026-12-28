@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useState, useEffect, useMemo } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -5,6 +6,7 @@ import { Package, Truck } from 'lucide-react';
 import MapPicker from '@/components/maps/MapPicker';
 import { haversineDistance } from '@/lib/distance';
 import { suggestedDeliveryFee } from '@/lib/deliveryFee';
+import { useDeliveryRates } from '@/hooks/useDeliveryRates';
 import { Input } from '@/components/ui/input';
 import { MapPin } from 'lucide-react';
 
@@ -57,6 +59,7 @@ const DeliveryOption = ({ stores, onDeliveryChange }: DeliveryOptionProps) => {
     [enabledStores]
   );
 
+  const rates = useDeliveryRates();
   const storesMissingCoords = enabledStores.filter((s) => s.latitude == null || s.longitude == null);
   const storesBlockingDelivery = stores.filter((s) => s.delivery_enabled === false);
   const hasDeliveryStores =
@@ -82,7 +85,7 @@ const DeliveryOption = ({ stores, onDeliveryChange }: DeliveryOptionProps) => {
     // Each shop sends its own rider, so estimate per shop (store pin -> buyer pin).
     const perStore = storesWithCoords.map((st) => {
       const km = haversineDistance(st.latitude, st.longitude, lat, lng);
-      return { name: st.name, km, fee: suggestedDeliveryFee(km) };
+      return { name: st.name, km, fee: suggestedDeliveryFee(km, rates) };
     });
     setRouteInfo(perStore);
     const fee = perStore.reduce((sum, r) => sum + r.fee, 0);
@@ -176,17 +179,17 @@ const DeliveryOption = ({ stores, onDeliveryChange }: DeliveryOptionProps) => {
               {routeInfo.length > 1 &&
                 routeInfo.map((r) => (
                   <p key={r.name} className="text-xs text-muted-foreground">
-                    {r.name}: {r.km.toFixed(1)} km · about GH¢{r.fee.toFixed(2)}
+                    {r.name}: {r.km.toFixed(1)} km · about {cur()}{r.fee.toFixed(2)}
                   </p>
                 ))}
               {routeInfo.length === 1 && (
                 <p className="text-xs text-muted-foreground">Distance: {routeInfo[0]?.km.toFixed(1)} km</p>
               )}
               <p>
-                Estimated delivery cost: <strong>about GH¢{deliveryFee.toFixed(2)}</strong>
+                Estimated delivery cost: <strong>about {cur()}{deliveryFee.toFixed(2)}</strong>
               </p>
               <p className="text-xs text-muted-foreground">
-                The shop's rider confirms the final fee (may differ by up to GH¢3) and you pay them in cash on delivery.
+                The shop's rider confirms the final fee (may differ by up to {cur()}{rates.adjust}) and you pay them in cash on delivery.
               </p>
             </div>
           )}

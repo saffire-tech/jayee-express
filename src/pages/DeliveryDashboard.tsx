@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useState, useEffect } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
@@ -215,7 +216,7 @@ const DeliveryDashboard = () => {
                           <p className="text-sm text-muted-foreground">{format(new Date(h.created_at), 'MMM d, yyyy')}</p>
                         </div>
                         <Badge variant="outline" className="text-primary border-primary">
-                          GH¢{Number(h.final_delivery_fee ?? h.delivery_fee ?? 0).toFixed(2)}
+                          {cur()}{Number(h.final_delivery_fee ?? h.delivery_fee ?? 0).toFixed(2)}
                         </Badge>
                       </CardContent>
                     </Card>

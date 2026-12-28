@@ -1,3 +1,4 @@
+import { cur, curLabel } from "@/lib/money";
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -18,6 +19,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { DailyTrendPoint, StatusSlice, CityMetric, TopStoreMetric, TimeRangeDays } from '@/lib/adminAnalytics';
 
 interface AdminAnalyticsChartsProps {
+  /** Whose money is shown: totals are per country and never mixed. */
+  country: string;
   days: TimeRangeDays;
   isLoading: boolean;
   daily: DailyTrendPoint[];
@@ -45,6 +48,7 @@ const tooltipStyle = {
 };
 
 export default function AdminAnalyticsCharts({
+  country,
   days,
   isLoading,
   daily,
@@ -76,14 +80,14 @@ export default function AdminAnalyticsCharts({
           <CardHeader className="p-3 pb-1 flex flex-row flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle className="text-sm font-semibold">Revenue & Order Volume ({days}d)</CardTitle>
-              <p className="text-[11px] text-muted-foreground">Daily GMV (₵) overlaid with order count</p>
+              <p className="text-[11px] text-muted-foreground">Daily GMV ({curLabel(country)}) overlaid with order count</p>
             </div>
             <div className="flex items-center gap-3 text-xs tabular-nums">
               <span className="text-muted-foreground">
-                GMV <strong className="text-foreground">₵{periodRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                GMV <strong className="text-foreground">{cur(country)}{periodRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
               </span>
               <span className="text-muted-foreground">
-                AOV <strong className="text-foreground">₵{aov.toFixed(2)}</strong>
+                AOV <strong className="text-foreground">{cur(country)}{aov.toFixed(2)}</strong>
               </span>
             </div>
           </CardHeader>
@@ -99,12 +103,12 @@ export default function AdminAnalyticsCharts({
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                   <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} interval={tickInterval} tickLine={false} axisLine={false} />
-                  <YAxis yAxisId="rev" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} tickFormatter={(v) => `₵${v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v}`} />
+                  <YAxis yAxisId="rev" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} tickFormatter={(v) => `${cur(country)}${v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v}`} />
                   <YAxis yAxisId="ord" orientation="right" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} allowDecimals={false} width={28} />
                   <Tooltip
                     contentStyle={tooltipStyle}
                     formatter={(val: number, name: string) =>
-                      name === 'revenue' ? [`₵${Number(val).toFixed(2)}`, 'Revenue'] : [val, 'Orders']
+                      name === 'revenue' ? [`${cur(country)}${Number(val).toFixed(2)}`, 'Revenue'] : [val, 'Orders']
                     }
                   />
                   <Bar yAxisId="ord" dataKey="orders" fill="hsl(var(--foreground) / 0.16)" radius={[3, 3, 0, 0]} maxBarSize={18} />
@@ -197,7 +201,7 @@ export default function AdminAnalyticsCharts({
                   <BarChart data={cities} layout="vertical" margin={{ top: 0, right: 12, left: 0, bottom: 0 }}>
                     <XAxis type="number" hide />
                     <YAxis type="category" dataKey="city" width={64} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} formatter={(val: number) => [`₵${Number(val).toFixed(2)}`, 'Revenue']} />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(val: number) => [`${cur(country)}${Number(val).toFixed(2)}`, 'Revenue']} />
                     <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} barSize={14} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -217,7 +221,7 @@ export default function AdminAnalyticsCharts({
                     <div key={s.id} className="grid grid-cols-12 py-1 text-xs items-center">
                       <span className="col-span-6 truncate font-medium text-foreground">{s.name}</span>
                       <span className="col-span-2 text-right tabular-nums text-muted-foreground">{s.orders}</span>
-                      <span className="col-span-4 text-right tabular-nums font-semibold text-foreground">₵{s.revenue.toFixed(2)}</span>
+                      <span className="col-span-4 text-right tabular-nums font-semibold text-foreground">{cur(country)}{s.revenue.toFixed(2)}</span>
                     </div>
                   ))}
                 </div>

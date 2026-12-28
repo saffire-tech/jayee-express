@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectTrigger } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ChevronLeft, X, MapPin } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface LocationSelectorProps {
   value: string;
@@ -28,20 +29,24 @@ const LocationSelector = ({
   disabled = false,
   city,
 }: LocationSelectorProps) => {
-  const [groups, setGroups] = useState<LocationGroup[]>(() => getGroupsByCity(city));
+  // Areas follow the viewer's country; Kenya has no city split.
+  const { country: viewer } = useAuth();
+  const country = viewer ?? 'GH';
+  const [groups, setGroups] = useState<LocationGroup[]>(() => getGroupsByCity(city, country));
   const [selectedGroup, setSelectedGroup] = useState<LocationGroup | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   // Fetch admin-managed locations
   useEffect(() => {
     let cancelled = false;
-    setGroups(getGroupsByCity(city));
+    setGroups(getGroupsByCity(city, country));
     (async () => {
       let query = supabase
         .from('locations')
         .select('zone, name, display_order, city')
-        .eq('is_active', true);
-      if (city) query = query.eq('city', city);
+        .eq('is_active', true)
+        .eq('country', country);
+      if (city && country === 'GH') query = query.eq('city', city);
       const { data, error } = await query
         .order('zone', { ascending: true })
         .order('display_order', { ascending: true });
@@ -63,7 +68,7 @@ const LocationSelector = ({
     return () => {
       cancelled = true;
     };
-  }, [city]);
+  }, [city, country]);
 
   const getGroupByLocation = (loc: string) =>
     groups.find((g) => g.locations.includes(loc));

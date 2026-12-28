@@ -8,7 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
 import { toast } from "sonner";
-import { User, Phone, ArrowLeft, Loader2, Store, ShoppingBag, Bell, BellOff, History, MapPin, Truck, CalendarClock } from "lucide-react";
+import { User, Phone, ArrowLeft, Loader2, Store, ShoppingBag, Bell, BellOff, History, MapPin, Truck, CalendarClock, Lock } from "lucide-react";
+import { countryName } from "@/lib/money";
 import Navbar from "@/components/layout/Navbar";
 import LocationSelector from "@/components/ui/LocationSelector";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
@@ -199,15 +200,26 @@ const Profile = () => {
               {riderApp?.status === "active" && (
                 <div className="rounded-lg bg-green-500/10 border border-green-500/30 p-3 text-sm">
                   <Badge variant="outline" className="mb-2 border-green-600 text-green-700">Delivery rider</Badge>
-                  <p className="text-muted-foreground">Weekly fee: GH¢0.02. Open the Delivery Dashboard to see your assigned deliveries.</p>
+                  <p className="text-muted-foreground">Open the Delivery Dashboard to see your assigned deliveries.</p>
                 </div>
               )}
             </div>
           )}
         </div>
 
-        {/* City Selector */}
+        {/* Country: chosen once, then locked */}
         <div className="bg-card rounded-2xl border border-border p-6 mb-8">
+          <h2 className="font-semibold mb-1 flex items-center gap-2">
+            <Lock className="h-4 w-4" /> Your Country
+          </h2>
+          <p className="text-lg font-medium">{countryName(profile?.country)}</p>
+          <p className="text-sm text-muted-foreground">
+            You only see shops, prices and payment options for this country. It was chosen when you joined and cannot be changed.
+          </p>
+        </div>
+
+        {/* City Selector (Ghana only; Kenya is open to every town) */}
+        {profile?.country === "GH" && <div className="bg-card rounded-2xl border border-border p-6 mb-8">
           <h2 className="font-semibold mb-1 flex items-center gap-2">
             <MapPin className="h-4 w-4" /> Your City
           </h2>
@@ -232,7 +244,7 @@ const Profile = () => {
               </button>
             ))}
           </div>
-        </div>
+        </div>}
 
 
         {/* Notification Settings */}

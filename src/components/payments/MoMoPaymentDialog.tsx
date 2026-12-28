@@ -1,3 +1,4 @@
+import { cur, kesToGhs, viewerCountry } from "@/lib/money";
 import { useEffect, useRef, useState } from "react";
 import {
   Dialog,
@@ -74,6 +75,21 @@ const MoMoPaymentDialog = ({
   };
 
   useEffect(() => stopPolling, []);
+
+  // Kenya: fees are shown in KSh, but the card is charged in cedis at the admin's rate.
+  const kenya = viewerCountry() === "KE";
+  const [rate, setRate] = useState<number | null | undefined>(undefined);
+  useEffect(() => {
+    if (!open || !kenya) return;
+    let cancelled = false;
+    supabase.from("platform_settings").select("value").eq("key", "kes_per_ghs").maybeSingle().then(({ data }) => {
+      const n = Number(data?.value);
+      if (!cancelled) setRate(Number.isFinite(n) && n > 0 ? n : null);
+    });
+    return () => { cancelled = true; };
+  }, [open, kenya]);
+  const cardGhs = kenya && rate ? kesToGhs(Number(amount || 0), rate) : null;
+  const kenyaBlocked = kenya && cardGhs === null;
 
   useEffect(() => {
     if (!open) {
@@ -171,18 +187,32 @@ const MoMoPaymentDialog = ({
             {title}
           </DialogTitle>
           <DialogDescription>
-            {description || `You are paying ₵${Number(amount || 0).toFixed(2)}.`}
+            {description || `You are paying ${cur()}${Number(amount || 0).toFixed(2)}.`}
           </DialogDescription>
         </DialogHeader>
 
         {stage === "form" && (
           <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Pay securely with Mobile Money or card through Paystack.
-            </p>
-            <Button className="w-full" variant="hero" disabled={busy} onClick={() => startPayment()}>
+            {!kenya ? (
+              <p className="text-sm text-muted-foreground">
+                Pay securely with Mobile Money or card through Paystack.
+              </p>
+            ) : rate === undefined ? (
+              <p className="text-sm text-muted-foreground">Checking today's card rate…</p>
+            ) : cardGhs === null ? (
+              <p className="text-sm text-destructive">
+                Card payments for Kenya are not set up yet. Please try again later.
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Pay securely by debit or credit card through Paystack. Your card is charged in Ghana cedis:{" "}
+                <strong className="text-foreground">₵{cardGhs.toFixed(2)}</strong> for KSh {Number(amount || 0).toFixed(2)} (KSh {rate} = ₵1).
+                Your bank may add its own conversion fee.
+              </p>
+            )}
+            <Button className="w-full" variant="hero" disabled={busy || kenyaBlocked} onClick={() => startPayment()}>
               {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Pay ₵{Number(amount || 0).toFixed(2)}
+              Pay {cur()}{Number(amount || 0).toFixed(2)}
             </Button>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,8 @@ import MoMoPaymentDialog from "@/components/payments/MoMoPaymentDialog";
 import { RIDER_WEEKLY_FEE } from "@/lib/deliveryFee";
 
 const RiderSubscriptionCard = ({ onPaid }: { onPaid?: () => void }) => {
-  const { user } = useAuth();
+  const { user, country } = useAuth();
+  const feeKey = country === "KE" ? "rider_weekly_fee_ke" : "rider_weekly_fee";
   const [sub, setSub] = useState<any>(null);
   const [fee, setFee] = useState(RIDER_WEEKLY_FEE);
   const [loading, setLoading] = useState(true);
@@ -27,10 +29,11 @@ const RiderSubscriptionCard = ({ onPaid }: { onPaid?: () => void }) => {
         .eq("user_id", user.id)
         .order("expires_at", { ascending: false })
         .limit(1),
-      supabase.from("platform_settings").select("value").eq("key", "rider_weekly_fee").maybeSingle(),
+      supabase.from("platform_settings").select("value").eq("key", feeKey).maybeSingle(),
     ]);
     setSub(subs?.[0] || null);
-    if (setting?.value) setFee(Number(setting.value) || RIDER_WEEKLY_FEE);
+    // Kenya has no built-in fee: until the admin sets one, riders cannot pay.
+    setFee(Number(setting?.value) || (country === "KE" ? 0 : RIDER_WEEKLY_FEE));
     setLoading(false);
   };
 
@@ -38,10 +41,10 @@ const RiderSubscriptionCard = ({ onPaid }: { onPaid?: () => void }) => {
     load();
     if (!user) return;
     const channel = supabase.channel(`rider-weekly-fee-${crypto.randomUUID()}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "platform_settings", filter: "key=eq.rider_weekly_fee" }, () => { load(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "platform_settings", filter: `key=eq.${feeKey}` }, () => { load(); })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [user]);
+  }, [user, feeKey]);
 
   const handleRenew = () => setPayOpen(true);
 
@@ -65,7 +68,7 @@ const RiderSubscriptionCard = ({ onPaid }: { onPaid?: () => void }) => {
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="text-sm text-muted-foreground">
-          Weekly fee: <span className="font-semibold text-foreground">GH¢{fee.toFixed(2)}</span>
+          Weekly fee: <span className="font-semibold text-foreground">{fee > 0 ? `${cur()}${fee.toFixed(2)}` : "not set yet"}</span>
         </div>
         {isActive ? (
           <div className="text-sm">
@@ -77,7 +80,7 @@ const RiderSubscriptionCard = ({ onPaid }: { onPaid?: () => void }) => {
             You're inactive. Pay your weekly subscription to receive deliveries from your shops.
           </p>
         )}
-        <Button onClick={handleRenew} disabled={paying} className="w-full" variant="hero">
+        <Button onClick={handleRenew} disabled={paying || fee <= 0} className="w-full" variant="hero">
           {paying && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
           {isActive ? "Renew Now" : "Pay & Activate"}
         </Button>
@@ -88,7 +91,7 @@ const RiderSubscriptionCard = ({ onPaid }: { onPaid?: () => void }) => {
         onOpenChange={setPayOpen}
         amount={fee}
         title="Pay your rider fee"
-        description={`You are paying GH¢${fee.toFixed(2)} for one week.`}
+        description={`You are paying ${cur()}${fee.toFixed(2)} for one week.`}
         functionName="initialize-delivery-subscription"
         body={{ weeks: 1 }}
         onSuccess={async () => {

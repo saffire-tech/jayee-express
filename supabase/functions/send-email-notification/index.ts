@@ -16,6 +16,7 @@ interface EmailNotificationRequest {
     // For new_order
     orderId?: string;
     orderAmount?: number;
+    country?: string;
     items?: Array<{ name: string; quantity: number; price: number }>;
     buyerName?: string;
     // For order_status
@@ -44,7 +45,7 @@ const getEmailContent = (type: string, data: EmailNotificationRequest["data"]) =
         <tr>
           <td style="padding: 8px; border-bottom: 1px solid #eee;">${h(i.name)}</td>
           <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">${h(i.quantity)}</td>
-          <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">₵${h(Number(i.price).toLocaleString())}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${data.country === "KE" ? "KSh " : "₵"}${h(Number(i.price).toLocaleString())}</td>
         </tr>
       `).join('') || '';
       
@@ -79,7 +80,7 @@ const getEmailContent = (type: string, data: EmailNotificationRequest["data"]) =
                 <tfoot>
                   <tr>
                     <td colspan="2" style="padding: 10px; font-weight: bold;">Total</td>
-                    <td style="padding: 10px; text-align: right; font-weight: bold; color: #f97316;">₵${h(Number(data.orderAmount ?? 0).toLocaleString())}</td>
+                    <td style="padding: 10px; text-align: right; font-weight: bold; color: #f97316;">${data.country === "KE" ? "KSh " : "₵"}${h(Number(data.orderAmount ?? 0).toLocaleString())}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -219,7 +220,7 @@ const getEmailContent = (type: string, data: EmailNotificationRequest["data"]) =
 const getPlainTextBody = (type: string, data: EmailNotificationRequest["data"]): string => {
   switch (type) {
     case "new_order":
-      return `New order from ${data.buyerName || 'a customer'} - ₵${data.orderAmount?.toLocaleString()}`;
+      return `New order from ${data.buyerName || 'a customer'} - ${data.country === "KE" ? "KSh " : "₵"}${data.orderAmount?.toLocaleString()}`;
     case "order_status":
       return `Your order #${data.orderId?.slice(0, 8)} from ${data.storeName} is now ${data.status}`;
     case "new_message":
@@ -294,12 +295,13 @@ const handler = async (req: Request): Promise<Response> => {
         allowed = !!order && buyerId === callerUserId && storeOwner === recipientUserId;
         if (allowed) {
           const { data: full } = await supabaseAdmin.from("orders")
-            .select("total_amount, order_items(quantity, price, products(name))").eq("id", data.orderId).maybeSingle();
+            .select("total_amount, country, order_items(quantity, price, products(name))").eq("id", data.orderId).maybeSingle();
           const { data: buyer } = await supabaseAdmin.from("public_profiles").select("full_name").eq("user_id", callerUserId).maybeSingle();
-          const f = full as { total_amount?: number; order_items?: Array<{ quantity: number; price: number; products?: { name?: string } | null }> } | null;
+          const f = full as { total_amount?: number; country?: string; order_items?: Array<{ quantity: number; price: number; products?: { name?: string } | null }> } | null;
           Object.assign(data, {
             buyerName: (buyer as { full_name?: string } | null)?.full_name || "a customer",
             orderAmount: Number(f?.total_amount ?? 0),
+            country: f?.country === "KE" ? "KE" : "GH",
             items: (f?.order_items || []).map((i) => ({ name: i.products?.name || "Item", quantity: i.quantity, price: Number(i.price) })),
           });
         }

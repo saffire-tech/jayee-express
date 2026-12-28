@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useQuery } from "@tanstack/react-query";
@@ -180,7 +181,7 @@ const RecommendedProducts = () => {
                     {product.store?.name} {product.store?.campus && `• ${product.store.campus}`}
                   </p>
                   <p className="text-foreground font-bold text-xs sm:text-sm mt-0.5 sm:mt-1">
-                    ₵{product.price.toFixed(2)}
+                    {cur()}{product.price.toFixed(2)}
                   </p>
                 </div>
               </CardContent>

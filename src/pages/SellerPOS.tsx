@@ -1,3 +1,4 @@
+import { cur, curLabel } from "@/lib/money";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "@/lib/router-compat";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -183,7 +184,7 @@ const SellerPOS = () => {
   const frozen = submitting || !!pendingRetry;
   const completeSale = async () => {
     if (!store || !cart.length || inFlight.current || !online) return;
-    if (!pendingRetry && payment === "cash" && totals.shortBy > 0) { toast.error(`Cash received is ₵${totals.shortBy.toFixed(2)} short`); return; }
+    if (!pendingRetry && payment === "cash" && totals.shortBy > 0) { toast.error(`Cash received is ${cur()}${totals.shortBy.toFixed(2)} short`); return; }
     const input = posInputSchema.safeParse(pendingRetry ?? {
       _store_id: store.id, _request_id: crypto.randomUUID(),
       _items: cart.map((l) => ({ product_id: l.product.id, variant_id: l.variant?.id ?? null, quantity: l.quantity })),
@@ -222,7 +223,7 @@ const SellerPOS = () => {
           </div>
           <div className="ml-auto text-right">
             <p className="text-xs text-muted-foreground">Today</p>
-            <p className="font-bold text-primary">₵{todayTotal.toFixed(2)}</p>
+            <p className="font-bold text-primary">{cur()}{todayTotal.toFixed(2)}</p>
           </div>
         </div>
       </header>
@@ -254,7 +255,7 @@ const SellerPOS = () => {
                         const out = stock !== null && stock <= 0;
                         return <Button key={p.id} variant="ghost" disabled={out || frozen} onClick={() => onProduct(p)} className="w-full h-auto rounded-none justify-between gap-3 px-3 py-2 text-left whitespace-normal">
                           <span className="min-w-0"><span className="block text-sm font-medium line-clamp-1">{p.name}</span><span className="block text-xs text-muted-foreground">{out ? "Out of stock" : stock === null ? "Available" : `${stock} left`}{p.product_variants.length ? " · Choose variety" : ""}</span></span>
-                          <span className="shrink-0 text-sm font-semibold text-primary">₵{Number(p.price).toFixed(2)}</span>
+                          <span className="shrink-0 text-sm font-semibold text-primary">{cur()}{Number(p.price).toFixed(2)}</span>
                         </Button>;
                       })}
                     </div>}
@@ -275,7 +276,7 @@ const SellerPOS = () => {
                           <div className="p-2">
                             <p className="text-sm font-medium line-clamp-2">{p.name}</p>
                             <div className="flex items-center justify-between mt-1">
-                              <span className="font-bold text-primary text-sm">₵{Number(p.price).toFixed(2)}</span>
+                              <span className="font-bold text-primary text-sm">{cur()}{Number(p.price).toFixed(2)}</span>
                               <Badge variant={out ? "destructive" : stock !== null && stock <= 5 ? "secondary" : "outline"} className="text-[10px]">
                                 {out ? "Out" : stock === null ? "—" : `${stock} left`}
                               </Badge>
@@ -298,7 +299,7 @@ const SellerPOS = () => {
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{l.product.name}</p>
                           {l.variant && <p className="text-xs text-muted-foreground truncate">{variantLabel(l.variant)}</p>}
-                          <p className="text-xs">₵{l.unitPrice.toFixed(2)} × {l.quantity} = <b>₵{(l.unitPrice * l.quantity).toFixed(2)}</b></p>
+                          <p className="text-xs">{cur()}{l.unitPrice.toFixed(2)} × {l.quantity} = <b>{cur()}{(l.unitPrice * l.quantity).toFixed(2)}</b></p>
                         </div>
                         <Button size="icon" variant="outline" className="h-7 w-7" aria-label="Decrease" disabled={frozen} onClick={() => changeQty(l.key, -1)}><Minus className="h-3 w-3" /></Button>
                         <span className="w-6 text-center text-sm">{l.quantity}</span>
@@ -315,7 +316,7 @@ const SellerPOS = () => {
                     <Input id="pos-discount" type="number" step="0.01" min="0" max={discountMode === "percent" ? 100 : undefined} inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0" />
                     <div className="flex rounded-md border border-border overflow-hidden">
                       {(["amount", "percent"] as const).map((m) => (
-                        <Button key={m} size="sm" variant={discountMode === m ? "default" : "ghost"} aria-pressed={discountMode === m} onClick={() => setDiscountMode(m)}>{m === "amount" ? "₵" : "%"}</Button>
+                        <Button key={m} size="sm" variant={discountMode === m ? "default" : "ghost"} aria-pressed={discountMode === m} onClick={() => setDiscountMode(m)}>{m === "amount" ? curLabel() : "%"}</Button>
                       ))}
                     </div>
                   </div>
@@ -332,7 +333,7 @@ const SellerPOS = () => {
 
                 {payment === "cash" && (
                   <div className="space-y-1">
-                    <Label htmlFor="pos-received">Cash received (₵)</Label>
+                    <Label htmlFor="pos-received">Cash received ({curLabel()})</Label>
                     <Input id="pos-received" type="number" step="0.01" min="0" inputMode="decimal" value={received} onChange={(e) => setReceived(e.target.value)} placeholder={totals.total.toFixed(2)} />
                   </div>
                 )}
@@ -343,12 +344,12 @@ const SellerPOS = () => {
                 </div>
 
                 <div className="border-t border-border pt-3 space-y-1 text-sm">
-                  <div className="flex justify-between"><span>Subtotal</span><span>₵{totals.subtotal.toFixed(2)}</span></div>
-                  {totals.discount > 0 && <div className="flex justify-between"><span>Discount</span><span>-₵{totals.discount.toFixed(2)}</span></div>}
-                  <div className="flex justify-between text-lg font-bold"><span>Total</span><span>₵{totals.total.toFixed(2)}</span></div>
+                  <div className="flex justify-between"><span>Subtotal</span><span>{cur()}{totals.subtotal.toFixed(2)}</span></div>
+                  {totals.discount > 0 && <div className="flex justify-between"><span>Discount</span><span>-{cur()}{totals.discount.toFixed(2)}</span></div>}
+                  <div className="flex justify-between text-lg font-bold"><span>Total</span><span>{cur()}{totals.total.toFixed(2)}</span></div>
                   {payment === "cash" && received !== "" && (totals.shortBy > 0
-                    ? <div className="flex justify-between text-destructive"><span>Short by</span><span>₵{totals.shortBy.toFixed(2)}</span></div>
-                    : <div className="flex justify-between text-primary font-semibold"><span>Change</span><span>₵{totals.change.toFixed(2)}</span></div>)}
+                    ? <div className="flex justify-between text-destructive"><span>Short by</span><span>{cur()}{totals.shortBy.toFixed(2)}</span></div>
+                    : <div className="flex justify-between text-primary font-semibold"><span>Change</span><span>{cur()}{totals.change.toFixed(2)}</span></div>)}
                 </div>
 
               </fieldset>
@@ -362,7 +363,7 @@ const SellerPOS = () => {
           <TabsContent value="history">
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
               <div className="bg-card border border-border rounded-lg p-4"><p className="text-xs text-muted-foreground">Sales today</p><p className="text-xl font-bold">{todaySales}</p></div>
-              <div className="bg-card border border-border rounded-lg p-4"><p className="text-xs text-muted-foreground">Revenue today</p><p className="text-xl font-bold">₵{todayTotal.toFixed(2)}</p></div>
+              <div className="bg-card border border-border rounded-lg p-4"><p className="text-xs text-muted-foreground">Revenue today</p><p className="text-xl font-bold">{cur()}{todayTotal.toFixed(2)}</p></div>
             </div>
             {salesQ.isError ? <div role="alert"><p>Could not load sales history.</p><Button onClick={() => salesQ.refetch()}>Try again</Button></div> : salesQ.isLoading ? <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" /> : (salesQ.data?.sales ?? []).length === 0 ? (
               <p className="text-muted-foreground text-center py-10">No in-store sales yet.</p>
@@ -375,7 +376,7 @@ const SellerPOS = () => {
                         <p className="font-medium">{receiptNo(s.receipt_number)} {s.customer_name && <span className="text-muted-foreground font-normal">· {s.customer_name}</span>}</p>
                         <p className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString()} · {s.pos_sale_items?.length ?? 0} item(s) · {PAYMENT_LABELS[s.payment_method]}</p>
                       </div>
-                      <span className="font-bold">₵{Number(s.total).toFixed(2)}</span>
+                      <span className="font-bold">{cur()}{Number(s.total).toFixed(2)}</span>
                     </Button>
                   </li>
                 ))}
@@ -398,7 +399,7 @@ const SellerPOS = () => {
               <Button key={v.id} variant="outline" disabled={(v.stock ?? 0) <= 0 || frozen} className="justify-between h-auto py-3 whitespace-normal text-left gap-2"
                 onClick={() => { addLine(pickFor, v); setPickFor(null); }}>
                 <span>{variantLabel(v) || "Default"}</span>
-                <span className="text-xs text-muted-foreground">₵{Number(v.price ?? pickFor.price).toFixed(2)} · {v.stock ?? 0} left</span>
+                <span className="text-xs text-muted-foreground">{cur()}{Number(v.price ?? pickFor.price).toFixed(2)} · {v.stock ?? 0} left</span>
               </Button>
             ))}
           </div>

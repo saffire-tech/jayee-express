@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import MenuDateLabel from "@/components/store/MenuDateLabel";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect } from "react";
@@ -132,17 +133,17 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
               )}
               {orderData.delivery_fee > 0 && (
                 <p>
-                  <span className="text-muted-foreground">Delivery Fee: </span> ₵{Number(orderData.delivery_fee).toLocaleString()}
+                  <span className="text-muted-foreground">Delivery Fee: </span> {cur()}{Number(orderData.delivery_fee).toLocaleString()}
                 </p>
               )}
               {(assigned?.fee ?? orderData.suggested_delivery_fee) != null && orderData.final_delivery_fee == null && (
                 <p>
-                  <span className="text-muted-foreground">Suggested rider fee: </span> GH¢{Number(assigned?.fee ?? orderData.suggested_delivery_fee).toFixed(2)}
+                  <span className="text-muted-foreground">Suggested rider fee: </span> {cur()}{Number(assigned?.fee ?? orderData.suggested_delivery_fee).toFixed(2)}
                 </p>
               )}
               {orderData.final_delivery_fee != null && (
                 <p>
-                  <span className="text-muted-foreground">Rider's bill: </span> GH¢{Number(orderData.final_delivery_fee).toFixed(2)} (cash)
+                  <span className="text-muted-foreground">Rider's bill: </span> {cur()}{Number(orderData.final_delivery_fee).toFixed(2)} (cash)
                 </p>
               )}
               {orderData.delivery_type === "delivery" && order.status !== "completed" && order.status !== "cancelled" && (
@@ -205,7 +206,7 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
                       </div>
 
                       <div className="text-right">
-                        <p className="font-semibold">₵{Number(item.price).toLocaleString()}</p>
+                        <p className="font-semibold">{cur()}{Number(item.price).toLocaleString()}</p>
                       </div>
                     </div>
                   );
@@ -257,12 +258,12 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
               {orderData.delivery_fee > 0 && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Delivery Fee</span>
-                  <span>₵{Number(orderData.delivery_fee).toLocaleString()}</span>
+                  <span>{cur()}{Number(orderData.delivery_fee).toLocaleString()}</span>
                 </div>
               )}
               <div className="flex justify-between font-semibold text-base pt-1 border-t border-border">
                 <span>Total</span>
-                <span className="text-primary">₵{Number(order.total_amount).toLocaleString()}</span>
+                <span className="text-primary">{cur()}{Number(order.total_amount).toLocaleString()}</span>
               </div>
             </div>
           </div>

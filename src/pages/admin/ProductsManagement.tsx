@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -68,7 +69,7 @@ export default function ProductsManagement() {
     queryFn: async () => {
       let query = supabase
         .from('products')
-        .select(`*, stores(name)`)
+        .select(`*, stores(name, country)`)
         .order('created_at', { ascending: false });
 
       if (search) {
@@ -224,7 +225,7 @@ export default function ProductsManagement() {
                   </div>
                   <MobileCardRow label="Store" value={product.stores?.name || '-'} />
                   <MobileCardRow label="Category" value={<Badge variant="outline">{product.category}</Badge>} />
-                  <MobileCardRow label="Price" value={`₵${Number(product.price).toFixed(2)}`} />
+                  <MobileCardRow label="Price" value={`${cur((product as any).stores?.country)}${Number(product.price).toFixed(2)}`} />
                   <MobileCardRow label="Stock" value={product.is_service ? 'N/A' : product.stock} />
                   <MobileCardRow
                     label="Status"
@@ -276,7 +277,7 @@ export default function ProductsManagement() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">{product.stores?.name || '-'}</TableCell>
                       <TableCell><Badge variant="outline">{product.category}</Badge></TableCell>
-                      <TableCell>₵{Number(product.price).toFixed(2)}</TableCell>
+                      <TableCell>{cur((product as any).stores?.country)}{Number(product.price).toFixed(2)}</TableCell>
                       <TableCell>{product.is_service ? 'N/A' : product.stock}</TableCell>
                       <TableCell>
                         {product.is_active ? (

@@ -113,6 +113,7 @@ async function stores(url: URL) {
     .from('stores')
     .select('id, slug, name, description, location, city, is_verified')
     .eq('is_verified', true)
+    .eq('country', 'GH')
     .neq('is_suspended', true)
     .order('name', { ascending: true })
     .range(from, from + pageSize - 1);
@@ -189,6 +190,7 @@ async function products(url: URL) {
     .select('id, name, price, image_url, category, is_service, stock, store:stores!inner(name, slug, is_verified, is_suspended, city)')
     .neq('is_active', false)
     .eq('store.is_verified', true)
+    .eq('store.country', 'GH')
     .neq('store.is_suspended', true)
     .order('created_at', { ascending: false })
     .range(from, from + pageSize - 1);

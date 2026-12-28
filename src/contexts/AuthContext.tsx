@@ -4,6 +4,8 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { isCountry, setViewerCountry, type Country } from "@/lib/money";
+import { rememberCountry, savedCountry } from "@/lib/countryChoice";
 
 interface Profile {
   id: string;
@@ -16,6 +18,8 @@ interface Profile {
   current_mode: "buyer" | "seller" | "delivery" | null;
   is_suspended: boolean | null;
   city: string | null;
+  /** Ghana or Kenya; chosen once and then locked. */
+  country: Country | null;
 }
 
 interface AuthContextType {
@@ -23,7 +27,9 @@ interface AuthContextType {
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
-  signUp: (email: string, password: string, fullName: string) => Promise<void>;
+  /** The locked country of the signed-in person, or the one a visitor picked on this device. */
+  country: Country | null;
+  signUp: (email: string, password: string, fullName: string, country: Country) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Profile>) => Promise<void>;
@@ -47,12 +53,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [guestCountry, setGuestCountry] = useState<Country | null>(null);
   const { toast } = useToast();
 
   const fetchProfile = async (userId: string, shouldCheckSuspension = true) => {
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, user_id, full_name, avatar_url, phone, campus, smsh_verified, current_mode, created_at, updated_at, is_suspended, is_online, city")
+      .select("id, user_id, full_name, avatar_url, phone, campus, smsh_verified, current_mode, created_at, updated_at, is_suspended, is_online, city, country")
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -72,7 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return null;
     }
 
-    return data;
+    return data ? ({ ...data, country: isCountry(data.country) ? data.country : null } as Profile) : null;
   };
 
   const checkNewDevice = async () => {
@@ -121,16 +128,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, fullName: string) => {
+  const signUp = async (email: string, password: string, fullName: string, country: Country) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { full_name: fullName }
+        data: { full_name: fullName, country }
       }
     });
 
     if (error) throw error;
+    rememberCountry(country);
 
     toast({
       title: "Account created!",
@@ -186,6 +194,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await updateProfile({ current_mode: mode });
   };
 
+  const country = profile?.country ?? guestCountry;
+
+  useEffect(() => {
+    setGuestCountry(savedCountry());
+  }, []);
+
+  // Prices follow the viewer's country; the page shell re-renders its content when this changes.
+  useEffect(() => {
+    if (!country) return;
+    setViewerCountry(country);
+    rememberCountry(country);
+  }, [country]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -193,6 +214,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         session,
         profile,
         loading,
+        country,
         signUp,
         signIn,
         signOut,

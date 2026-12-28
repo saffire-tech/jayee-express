@@ -1,3 +1,4 @@
+import { cur, curLabel } from "@/lib/money";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -200,7 +201,7 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
         </div>
 
         <div>
-          <Label htmlFor="price">Price (₵) *</Label>
+          <Label htmlFor="price">Price ({curLabel()}) *</Label>
           <Input
             id="price"
             type="number"
@@ -261,7 +262,7 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
                 {FOOD_SIZES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Input type="number" step="0.01" min="0" placeholder="Price (₵)" aria-label="Variety price" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
+            <Input type="number" step="0.01" min="0" placeholder={`Price (${curLabel()})`} aria-label="Variety price" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
             <ImageUpload currentImageUrl={newImageUrl || undefined} onImageUploaded={(url) => setNewImageUrl(url)} onImageRemoved={() => setNewImageUrl(null)} />
           </div>
           <Button type="button" variant="outline" disabled={!newColor.trim() || !newSize || !newPrice}
@@ -277,7 +278,7 @@ const ProductForm = ({ product, isRestaurant, onSubmit, onCancel }: ProductFormP
                 <div key={index} className="flex justify-between items-center bg-muted p-2 rounded text-sm gap-2">
                   <div className="flex items-center gap-3">
                     {v.imageUrl && <img src={v.imageUrl} alt={v.color} className="h-12 w-12 rounded object-cover" />}
-                    <span><strong>{v.color}</strong>{v.size ? ` · ${v.size}` : ""}{v.price != null ? ` · ₵${Number(v.price).toLocaleString()}` : ""}</span>
+                    <span><strong>{v.color}</strong>{v.size ? ` · ${v.size}` : ""}{v.price != null ? ` · ${cur()}${Number(v.price).toLocaleString()}` : ""}</span>
                   </div>
                   <button type="button" onClick={() => setVariants(variants.filter((_, i) => i !== index))} className="text-destructive text-xs hover:underline">Remove</button>
                 </div>

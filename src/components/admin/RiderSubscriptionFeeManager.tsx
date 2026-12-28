@@ -1,3 +1,4 @@
+import { curLabel } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -70,7 +71,7 @@ export default function RiderSubscriptionFeeManager() {
             if (nextFee !== null) save.mutate(nextFee);
           }}>
             <div className="space-y-2">
-              <Label htmlFor="rider-weekly-fee">Weekly amount (GH¢)</Label>
+              <Label htmlFor="rider-weekly-fee">Weekly amount ({curLabel("GH")})</Label>
               <Input id="rider-weekly-fee" type="number" min="0.01" step="0.01" inputMode="decimal"
                 value={amount} onChange={(event) => setAmount(event.target.value)} disabled={save.isPending} />
             </div>

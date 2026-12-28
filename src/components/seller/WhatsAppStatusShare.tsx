@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -118,7 +119,7 @@ export default function WhatsAppStatusShare({ products, shopName }: { products: 
                 <label key={p.id} className="flex items-center gap-3 text-sm cursor-pointer">
                   <Checkbox disabled={!!busy || sharing} checked={selected.has(p.id)} onCheckedChange={() => toggle(p.id)} />
                   <span className="flex-1 truncate">{p.name}</span>
-                  <span className="text-muted-foreground">₵{Number(p.price).toFixed(2)}</span>
+                  <span className="text-muted-foreground">{cur()}{Number(p.price).toFixed(2)}</span>
                 </label>
               ))}
             </div>

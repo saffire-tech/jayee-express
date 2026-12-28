@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -82,7 +83,7 @@ const WalletCard = ({ role, storeId }: WalletCardProps) => {
                 <div>
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Available to withdraw</p>
                   <p className="text-3xl font-bold text-primary">
-                    ₵{available.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    {cur()}{available.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </p>
                 </div>
                 <Button
@@ -96,12 +97,12 @@ const WalletCard = ({ role, storeId }: WalletCardProps) => {
               </div>
               {pending > 0 && (
                 <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
-                  <span className="font-medium">₵{pending.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  <span className="font-medium">{cur()}{pending.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   <span className="text-muted-foreground"> pending — released when the buyer confirms delivery.</span>
                 </div>
               )}
               <p className="text-xs text-muted-foreground">
-                Total balance: ₵{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                Total balance: {cur()}{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </p>
             </div>
           )}

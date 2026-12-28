@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -95,7 +96,7 @@ const MyBookings = () => {
                     {(b.status === "waiting" || b.status === "called") && <Position id={b.id} />}
                     {active && (
                       <div className="flex gap-2">
-                        {b.status === "pending_deposit" && <Button size="sm" variant="hero" onClick={() => setPay(b)}>Pay ₵{Number(b.deposit_amount).toFixed(2)} deposit</Button>}
+                        {b.status === "pending_deposit" && <Button size="sm" variant="hero" onClick={() => setPay(b)}>Pay {cur()}{Number(b.deposit_amount).toFixed(2)} deposit</Button>}
                         <Button size="sm" variant="outline" onClick={() => cancel(b)}>Cancel</Button>
                       </div>
                     )}

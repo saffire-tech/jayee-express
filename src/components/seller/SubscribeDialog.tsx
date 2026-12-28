@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -78,7 +79,7 @@ const SubscribeDialog = ({ open, onOpenChange }: Props) => {
                   <div className="text-sm text-muted-foreground">Up to {p.max_products} products</div>
                 </div>
                 <div className="text-right">
-                  <div className="font-bold">₵{Number(p.price_per_month).toFixed(2)}</div>
+                  <div className="font-bold">{cur()}{Number(p.price_per_month).toFixed(2)}</div>
                   <div className="text-xs text-muted-foreground">/ month</div>
                 </div>
               </div>
@@ -105,7 +106,7 @@ const SubscribeDialog = ({ open, onOpenChange }: Props) => {
         <div className="flex justify-between items-center pt-4 border-t">
           <div>
             <div className="text-sm text-muted-foreground">Total</div>
-            <div className="text-2xl font-bold">₵{total.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{cur()}{total.toFixed(2)}</div>
           </div>
           <Button onClick={handleSubscribe} disabled={!plan || loading}>
             {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
@@ -120,7 +121,7 @@ const SubscribeDialog = ({ open, onOpenChange }: Props) => {
           onOpenChange={setPayOpen}
           amount={total}
           title="Pay for your plan"
-          description={`You are paying ₵${total.toFixed(2)} for ${months} month(s) of the ${plan.name} plan.`}
+          description={`You are paying ${cur()}${total.toFixed(2)} for ${months} month(s) of the ${plan.name} plan.`}
           functionName="initialize-subscription"
           body={{ plan_id: plan.id, months }}
           onSuccess={() => {

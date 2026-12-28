@@ -1,3 +1,4 @@
+import { cur, curLabel } from "@/lib/money";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,7 +33,13 @@ const RiderApplications = () => {
         .eq("status", tab)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as any[];
+      // Fees are set in the rider's own currency, so each application carries the rider's country.
+      const ids = (data ?? []).map((a: any) => a.user_id);
+      const { data: profs } = ids.length
+        ? await supabase.from("profiles").select("user_id, country").in("user_id", ids)
+        : { data: [] as { user_id: string; country: string | null }[] };
+      const byUser = new Map((profs ?? []).map((p) => [p.user_id, p.country]));
+      return (data ?? []).map((a: any) => ({ ...a, country: byUser.get(a.user_id) ?? "GH" })) as any[];
     },
   });
 
@@ -75,7 +82,7 @@ const RiderApplications = () => {
           user_id: reviewing.user_id,
           type: "rider_approved",
           title: "Rider Application Approved!",
-          body: `Your application was approved. Monthly subscription: ₵${fee.toFixed(2)}. Pay to activate.`,
+          body: `Your application was approved. Monthly subscription: ${cur(reviewing.country)}${fee.toFixed(2)}. Pay to activate.`,
         } as any);
       } else {
         if (!reason.trim()) throw new Error("Reason required");
@@ -161,7 +168,7 @@ const RiderApplications = () => {
                   </p>
                   {a.status === "approved" && (
                     <div className="flex items-center gap-2">
-                      <p className="font-medium">Monthly Fee: ₵{Number(a.monthly_fee).toFixed(2)}</p>
+                      <p className="font-medium">Monthly Fee: {cur(a.country)}{Number(a.monthly_fee).toFixed(2)}</p>
                       <Button size="sm" variant="ghost" onClick={() => { openReview(a); setAction("edit-fee"); }}>
                         <Pencil className="h-3 w-3" />
                       </Button>
@@ -212,7 +219,7 @@ const RiderApplications = () => {
                   )}
                   {action === "approve" && (
                     <div>
-                      <Label>Monthly Subscription Fee (₵)</Label>
+                      <Label>Monthly Subscription Fee ({curLabel(reviewing?.country)})</Label>
                       <Input
                         type="number"
                         min="1"
@@ -233,7 +240,7 @@ const RiderApplications = () => {
 
               {reviewing.status === "approved" && action === "edit-fee" && (
                 <div>
-                  <Label>Monthly Subscription Fee (₵)</Label>
+                  <Label>Monthly Subscription Fee ({curLabel(reviewing?.country)})</Label>
                   <Input
                     type="number"
                     min="1"

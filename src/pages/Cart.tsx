@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from '@/lib/router-compat';
 import { getCdnImageUrl } from '@/lib/cdn';
@@ -289,7 +290,7 @@ const Cart = () => {
                       )}
 
                       <p className="text-base md:text-lg font-bold text-primary mt-1">
-                        ₵{item.product?.price.toLocaleString()}
+                        {cur()}{item.product?.price.toLocaleString()}
                       </p>
 
                       <div className="flex items-center justify-between mt-2 md:mt-3">
@@ -326,7 +327,7 @@ const Cart = () => {
 
                     <div className="text-right hidden sm:block">
                       <p className="font-bold">
-                        ₵{((item.product?.price || 0) * item.quantity).toLocaleString()}
+                        {cur()}{((item.product?.price || 0) * item.quantity).toLocaleString()}
                       </p>
                     </div>
                   </div>
@@ -350,13 +351,13 @@ const Cart = () => {
               <CardContent className="space-y-3 md:space-y-4">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal ({items.length} items)</span>
-                  <span>₵{totalPrice.toLocaleString()}</span>
+                  <span>{cur()}{totalPrice.toLocaleString()}</span>
                 </div>
 
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Delivery</span>
                   {deliveryData.deliveryFee > 0 ? (
-                    <span>₵{deliveryData.deliveryFee.toLocaleString()}</span>
+                    <span>{cur()}{deliveryData.deliveryFee.toLocaleString()}</span>
                   ) : (
                     <span className="text-primary">
                       {deliveryData.deliveryType === 'pickup' ? 'Pickup' : 'Cash to rider'}
@@ -375,7 +376,7 @@ const Cart = () => {
                 <div className="flex justify-between font-bold text-base md:text-lg">
                   <span>Total</span>
                   <span className="text-primary">
-                    ₵{(totalPrice + deliveryData.deliveryFee).toLocaleString()}
+                    {cur()}{(totalPrice + deliveryData.deliveryFee).toLocaleString()}
                   </span>
                 </div>
               </CardContent>
@@ -428,7 +429,7 @@ const Cart = () => {
         onOpenChange={setPayOpen}
         amount={onlineTotal + deliveryData.deliveryFee}
         title="Complete payment"
-        description={`You are paying ₵${(onlineTotal + deliveryData.deliveryFee).toLocaleString()} for your order.`}
+        description={`You are paying ${cur()}${(onlineTotal + deliveryData.deliveryFee).toLocaleString()} for your order.`}
         functionName="initialize-payment"
         body={{
           items: onlineItems.map((item) => ({

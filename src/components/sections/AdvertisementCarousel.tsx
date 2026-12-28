@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useQuery } from "@tanstack/react-query";
@@ -120,7 +121,7 @@ const AdvertisementCarousel = () => {
                 )}
                 <div className="flex items-center gap-4">
                   <span className="text-base sm:text-xl md:text-2xl font-bold">
-                    GH₵ {product.price.toFixed(2)}
+                    {cur()}{product.price.toFixed(2)}
                   </span>
                   <Button
                     size="sm"

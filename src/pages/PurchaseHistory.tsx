@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import MenuDateLabel from "@/components/store/MenuDateLabel";
 import { getCdnImageUrl } from "@/lib/cdn";
 import DirectPaymentCard from "@/components/payments/DirectPaymentCard";
@@ -652,7 +653,7 @@ const PurchaseHistory = () => {
                         {(item as any).menu_date && <MenuDateLabel date={(item as any).menu_date} />}
                       </div>
                       <p className="font-medium">
-                        ₵{(item.quantity * Number(item.price)).toLocaleString()}
+                        {cur()}{(item.quantity * Number(item.price)).toLocaleString()}
                       </p>
                       {!order.scs_code &&
                         order.status !== "cancelled" &&
@@ -713,11 +714,11 @@ const PurchaseHistory = () => {
                     <Truck className="h-4 w-4 text-primary" />
                     <span>Delivery</span>
                     {order.final_delivery_fee != null ? (
-                      <span className="text-muted-foreground">Rider fee: GH¢{Number(order.final_delivery_fee).toFixed(2)} (cash on delivery)</span>
+                      <span className="text-muted-foreground">Rider fee: {cur()}{Number(order.final_delivery_fee).toFixed(2)} (cash on delivery)</span>
                     ) : order.suggested_delivery_fee != null ? (
-                      <span className="text-muted-foreground">Estimated: about GH¢{Number(order.suggested_delivery_fee).toFixed(2)} (cash on delivery)</span>
+                      <span className="text-muted-foreground">Estimated: about {cur()}{Number(order.suggested_delivery_fee).toFixed(2)} (cash on delivery)</span>
                     ) : order.delivery_fee && order.delivery_fee > 0 ? (
-                      <span className="text-muted-foreground">Fee: ₵{Number(order.delivery_fee).toLocaleString()}</span>
+                      <span className="text-muted-foreground">Fee: {cur()}{Number(order.delivery_fee).toLocaleString()}</span>
                     ) : (
                       <span className="text-muted-foreground">Fee paid to rider in cash</span>
                     )}
@@ -727,7 +728,7 @@ const PurchaseHistory = () => {
                 <div className="flex justify-between items-center pt-4 border-t border-border">
                   <span className="text-muted-foreground">Total</span>
                   <span className="text-lg font-bold text-primary">
-                    ₵{Number(order.total_amount).toLocaleString()}
+                    {cur()}{Number(order.total_amount).toLocaleString()}
                   </span>
                 </div>
               </div>

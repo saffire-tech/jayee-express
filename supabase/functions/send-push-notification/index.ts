@@ -287,7 +287,7 @@ serve(async (req) => {
       } else if (ntype === 'order' && orderId) {
         const { data: order } = await supabase
           .from('orders')
-          .select('buyer_id, store_id, status, total_amount, delivery_person_id, stores!inner(user_id)')
+          .select('buyer_id, store_id, status, total_amount, country, delivery_person_id, stores!inner(user_id)')
           .eq('id', orderId)
           .maybeSingle();
         const storeOwner = (order as { stores?: { user_id?: string } } | null)?.stores?.user_id;
@@ -299,9 +299,9 @@ serve(async (req) => {
           ((order as { delivery_person_id?: string } | null)?.delivery_person_id === callerUserId && buyerId === user_id)
         );
         if (allowed && order) {
-          const o = order as { status?: string; total_amount?: number };
+          const o = order as { status?: string; total_amount?: number; country?: string };
           notification.title = 'Order update';
-          notification.body = `Order #${orderId.slice(0, 8)} is ${o.status ?? 'updated'} (₵${Number(o.total_amount ?? 0).toFixed(2)})`;
+          notification.body = `Order #${orderId.slice(0, 8)} is ${o.status ?? 'updated'} (${o.country === 'KE' ? 'KSh ' : '₵'}${Number(o.total_amount ?? 0).toFixed(2)})`;
           notification.data = { type: 'order', orderId, url: buyerId === user_id ? '/purchases' : '/seller' };
         }
       }

@@ -1,3 +1,4 @@
+import { cur } from "@/lib/money";
 import { useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
@@ -65,7 +66,7 @@ const DailyMenu = ({ products }: { products: MenuProduct[] }) => {
                   <h3 className="font-semibold line-clamp-1">{p.name}</h3>
                   {p.description && <p className="text-sm text-muted-foreground line-clamp-2">{p.description}</p>}
                   <div className="mt-auto flex items-center justify-between pt-2">
-                    <span className="font-bold">₵{Number(p.price).toFixed(2)}</span>
+                    <span className="font-bold">{cur()}{Number(p.price).toFixed(2)}</span>
                     <Button size="sm" className="gap-1" disabled={soldOut}
                       onClick={() => addToCart(p.id, 1, { menuDate: date })}>
                       <ShoppingCart className="h-4 w-4" /> {soldOut ? "Sold out" : "Order"}

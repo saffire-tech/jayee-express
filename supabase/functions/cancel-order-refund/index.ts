@@ -149,7 +149,7 @@ Deno.serve(async (req) => {
             user_id: order.delivery_person_id,
             type: "payout",
             title: "Delivery Refunded",
-            body: `Order #${order_id.slice(0, 8)} was cancelled. ₵${Number(order.delivery_fee).toLocaleString()} delivery fee has been reversed.`,
+            body: `Order #${order_id.slice(0, 8)} was cancelled. ${order.country === "KE" ? "KSh " : "₵"}${Number(order.delivery_fee).toLocaleString()} delivery fee has been reversed.`,
             data: { order_id },
           });
         } catch (e) {
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
               user_id: a.user_id,
               type: "payment",
               title: "Manual refund needed",
-              body: `Order #${order_id.slice(0, 8)} was cancelled but the automatic refund of ₵${refundAmount.toLocaleString()} did not go through. Please refund the buyer manually.`,
+              body: `Order #${order_id.slice(0, 8)} was cancelled but the automatic refund of ${order.country === "KE" ? "KSh " : "₵"}${refundAmount.toLocaleString()} did not go through. Please refund the buyer manually.`,
               data: { order_id, reference: order.payment_reference },
             });
           }
@@ -208,7 +208,7 @@ Deno.serve(async (req) => {
         user_id: store.user_id,
         type: "order",
         title: "Order Cancelled",
-        body: `Order of ₵${Number(order.total_amount).toLocaleString()} from ${buyerProfile?.full_name || "a buyer"} has been cancelled and refunded.`,
+        body: `Order of ${order.country === "KE" ? "KSh " : "₵"}${Number(order.total_amount).toLocaleString()} from ${buyerProfile?.full_name || "a buyer"} has been cancelled and refunded.`,
         data: { order_id },
       });
     }
