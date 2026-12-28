@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { RecommendedGridSkeleton } from "@/components/ui/skeletons";
 import { Sparkles, ShoppingCart, TrendingUp } from "lucide-react";
 import { useNavigate } from "@/lib/router-compat";
+import { useHydrated } from "@tanstack/react-router";
 import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 
@@ -99,7 +100,9 @@ const RecommendedProducts = () => {
     toast.success(`${product.name} added to cart`);
   };
 
-  const isLoading = authLoading || isLoadingRecs || (shouldFetchFallback && isLoadingFeatured);
+  // Sign-in state can resolve before this section hydrates; keep the server's loading view until it has.
+  const hydrated = useHydrated();
+  const isLoading = !hydrated || authLoading || isLoadingRecs || (shouldFetchFallback && isLoadingFeatured);
   
   if (isLoading) {
     return (

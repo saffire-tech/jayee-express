@@ -1,0 +1,190 @@
+{
+ "functions": [
+  {
+   "name": "notify-new-device",
+   "classification": "internal-only",
+   "signal": "called once from the sign-in flow in src/contexts/AuthContext.tsx",
+   "outcome": "migrated"
+  },
+  {
+   "name": "receipt-logo",
+   "classification": "internal-only",
+   "signal": "called once from src/components/pos/ReceiptDialog.tsx",
+   "outcome": "migrated"
+  },
+  {
+   "name": "get-recommendations",
+   "classification": "internal-only",
+   "signal": "called once from RecommendedProducts; needs the AI gateway helper set up before it can move",
+   "outcome": "left"
+  },
+  {
+   "name": "r2-upload",
+   "classification": "internal-only",
+   "signal": "called from src/lib/r2Upload.ts; left so uploads keep working on the externally hosted domain",
+   "outcome": "left"
+  },
+  {
+   "name": "send-email-notification",
+   "classification": "internal-only",
+   "signal": "called from src/lib/emailNotifications.ts; left for a later batch",
+   "outcome": "left"
+  },
+  {
+   "name": "request-withdrawal",
+   "classification": "internal-only",
+   "signal": "called from WithdrawDialog; money movement left for a later batch",
+   "outcome": "left"
+  },
+  {
+   "name": "process-payout",
+   "classification": "internal-only",
+   "signal": "called from admin PayoutsManagement; money movement left for a later batch",
+   "outcome": "left"
+  },
+  {
+   "name": "payout-delivery",
+   "classification": "internal-only",
+   "signal": "called from PurchaseHistory; money movement left for a later batch",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-payment",
+   "classification": "unknown",
+   "signal": "imports _shared/payment-finalize.ts shared with paystack-webhook; one copy of payment finalizing must stay with the webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "reconcile-payments",
+   "classification": "unknown",
+   "signal": "imports _shared/payment-finalize.ts shared with paystack-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "cancel-order-refund",
+   "classification": "unknown",
+   "signal": "imports _shared/paystack.ts shared with paystack-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "initialize-payment",
+   "classification": "unknown",
+   "signal": "imports _shared/paystack.ts and inventory shared with paystack-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "initialize-scs-payment",
+   "classification": "unknown",
+   "signal": "imports _shared/paystack.ts shared with paystack-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "initialize-booking-deposit",
+   "classification": "unknown",
+   "signal": "imports _shared/paystack.ts shared with paystack-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "initialize-subscription",
+   "classification": "unknown",
+   "signal": "imports _shared/paystack.ts shared with paystack-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "initialize-store-subscription",
+   "classification": "unknown",
+   "signal": "imports _shared/paystack.ts shared with paystack-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "initialize-delivery-subscription",
+   "classification": "unknown",
+   "signal": "imports _shared/paystack.ts shared with paystack-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "paystack-webhook",
+   "classification": "webhook receiver",
+   "signal": "verifies x-paystack-signature",
+   "outcome": "left"
+  },
+  {
+   "name": "auth-email-hook",
+   "classification": "webhook receiver",
+   "signal": "verifies Lovable webhook signature",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-suppression",
+   "classification": "webhook receiver",
+   "signal": "verifies HMAC webhook signature",
+   "outcome": "left"
+  },
+  {
+   "name": "process-email-queue",
+   "classification": "cron target",
+   "signal": "referenced in supabase/migrations/20260717143454_email_infra.sql via net.http_post",
+   "outcome": "left"
+  },
+  {
+   "name": "scs-pickup-alert",
+   "classification": "cron target",
+   "signal": "dispatched by dispatch_scs_pickup() scheduled with cron.schedule",
+   "outcome": "left"
+  },
+  {
+   "name": "cart-reminder",
+   "classification": "cron target",
+   "signal": "requires x-cron-secret header; no src call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-push-notification",
+   "classification": "unknown",
+   "signal": "called by scs-pickup-alert and cart-reminder edge functions as well as src",
+   "outcome": "left"
+  },
+  {
+   "name": "send-transactional-email",
+   "classification": "unknown",
+   "signal": "called by notify-app-email edge function; no src call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-app-email",
+   "classification": "unknown",
+   "signal": "calls send-transactional-email function-to-function; part of the email system",
+   "outcome": "left"
+  },
+  {
+   "name": "preview-transactional-email",
+   "classification": "unknown",
+   "signal": "no src call sites; email template preview endpoint",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-unsubscribe",
+   "classification": "custom response",
+   "signal": "token links inside sent emails resolve against its fixed URL",
+   "outcome": "left"
+  },
+  {
+   "name": "og-redirect",
+   "classification": "custom response",
+   "signal": "vercel.json rewrites link-preview bots to its fixed URL",
+   "outcome": "left"
+  },
+  {
+   "name": "mcp",
+   "classification": "MCP server",
+   "signal": "MCP JSON-RPC handler at a fixed URL",
+   "outcome": "left"
+  },
+  {
+   "name": "lite",
+   "classification": "unknown",
+   "signal": "no src call sites; serves no-JS HTML pages at a fixed URL",
+   "outcome": "left"
+  }
+ ]
+}

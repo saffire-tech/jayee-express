@@ -48,7 +48,9 @@ const PERSIST_ALLOWLIST = new Set([
   "purchase-history",
 ]);
 
-export const persistQueryFilter = (query: { queryKey: readonly unknown[] }) => {
+export const persistQueryFilter = (query: { queryKey: readonly unknown[]; state?: { status: string } }) => {
+  // Only finished results are saved: a query still loading carries a promise that cannot be stored.
+  if (query.state && query.state.status !== "success") return false;
   const root = query.queryKey?.[0];
   return typeof root === "string" && PERSIST_ALLOWLIST.has(root);
 };

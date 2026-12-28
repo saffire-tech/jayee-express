@@ -18,14 +18,19 @@ export const usePWAInstall = (): PWAInstallState => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
 
-  // Detect platform
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
-  const isAndroid = /Android/.test(navigator.userAgent);
-  
-  // Check if running as standalone PWA
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches 
-    || (window.navigator as any).standalone === true
-    || document.referrer.includes('android-app://');
+  // Device details are read after mount so the server-rendered page and the first browser render match.
+  const [platform, setPlatform] = useState({ isIOS: false, isAndroid: false, isStandalone: false });
+  const { isIOS, isAndroid, isStandalone } = platform;
+  useEffect(() => {
+    setPlatform({
+      isIOS: /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream,
+      isAndroid: /Android/.test(navigator.userAgent),
+      // Running as an installed app
+      isStandalone: window.matchMedia('(display-mode: standalone)').matches
+        || (window.navigator as any).standalone === true
+        || document.referrer.includes('android-app://'),
+    });
+  }, []);
 
   useEffect(() => {
     // If already in standalone mode, it's installed

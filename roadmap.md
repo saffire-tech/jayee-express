@@ -59,6 +59,10 @@
 - [x] Carry over page structure, brand styles, metadata and custom commands.
 - [x] Verify admin and maintenance access gates against the original pages.
 - [x] Repair strict typing and updated-library compatibility errors.
-- [ ] Classify and migrate eligible behind-the-scenes services, then finish the upgrade metadata switch.
+- [x] Classify all 31 behind-the-scenes services; move the new-device alert and receipt-logo services into the app; finish the upgrade metadata switch.
+- [x] Fix the install page, home-page loading mismatch and saved-data warning; 38 pages load, 77 tests pass.
+- [ ] Move the remaining app-only services (recommendations, uploads, order emails, withdrawals, payouts) when the owner asks; payment, webhook, scheduled and email-system services stay where they are.
+- [ ] Add the server keys (image storage, email, database service key) to the external hosting for jayeeexpress.com before deploying the upgrade there (requires the owner's hosting access).
+- [ ] Build the Android app now that the project supports it (next request).
 - [ ] Verify real sign-in, payments, notifications and the external-domain deployment (requires user accounts and hosting access).
 - [ ] Re-integrate the custom service worker for returning installed users before deploying the upgrade.

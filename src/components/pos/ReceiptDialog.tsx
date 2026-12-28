@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { PAYMENT_LABELS, receiptNo, receiptPdf, type ReceiptData } from "@/lib/posReceipt";
 import jayeeLogo from "@/assets/shodel-logo.png";
-import { supabase } from "@/integrations/supabase/client";
+import { getReceiptLogo } from "@/lib/receiptLogo.functions";
 import { shareReceiptFile } from "@/lib/receiptSharing";
 
 interface Props { receipt: ReceiptData | null; onClose: () => void }
@@ -14,14 +14,11 @@ interface Props { receipt: ReceiptData | null; onClose: () => void }
 async function loadLogo(url?: string | null, isStoreLogo = true): Promise<string | undefined> {
   if (!url) return Promise.resolve(undefined);
   let source = isStoreLogo ? getCdnImageUrl(url) : url;
-  let objectUrl: string | undefined;
   if (isStoreLogo && new URL(source, window.location.origin).hostname === "cdn.jayeeexpress.com") {
-    const { data, error } = await supabase.functions.invoke("receipt-logo", { body: { url: source } });
-    if (error || !(data instanceof Blob)) throw new Error("Store logo could not be loaded. Please retry.");
-    objectUrl = URL.createObjectURL(data);
-    source = objectUrl;
+    try { source = (await getReceiptLogo({ data: { url: source } })).dataUrl; }
+    catch { throw new Error("Store logo could not be loaded. Please retry."); }
   }
-  try { return await new Promise((resolve, reject) => {
+  return await new Promise((resolve, reject) => {
     const image = new Image(); image.crossOrigin = "anonymous";
     const fail = () => isStoreLogo ? reject(new Error("Store logo could not be loaded. Please retry.")) : resolve(undefined);
     const timer = setTimeout(fail, 15000);
@@ -39,7 +36,7 @@ async function loadLogo(url?: string | null, isStoreLogo = true): Promise<string
     };
     image.onerror = () => { clearTimeout(timer); fail(); };
     image.src = source;
-  }); } finally { if (objectUrl) URL.revokeObjectURL(objectUrl); }
+  });
 }
 
 const ReceiptDialog = ({ receipt, onClose }: Props) => {

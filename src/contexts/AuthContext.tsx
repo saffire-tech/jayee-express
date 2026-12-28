@@ -1,3 +1,4 @@
+import { notifyNewDevice } from "@/lib/newDevice.functions";
 import type React from "react";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
@@ -78,9 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const { getDeviceHash, getDeviceLabel } = await import("@/lib/deviceFingerprint");
       const device_hash = await getDeviceHash();
-      await supabase.functions.invoke("notify-new-device", {
-        body: { device_hash, user_agent: getDeviceLabel() },
-      });
+      await notifyNewDevice({ data: { device_hash, user_agent: getDeviceLabel() } });
     } catch (e) {
       console.warn("notify-new-device call failed", e);
     }
