@@ -70,6 +70,7 @@
 ## Android app
 - [x] Add the Android app with product and shop browsing on the shared catalogue
 - [x] Stage 1: sign-in, sign-up, password reset, city choice, profile, privacy policy, terms and account deletion in the app (deletion erases personal details, keeps order records)
+- [x] Address account safety review: disable deleted sellers' products/services, clear shop contacts/payout details and rider applications, and explicitly erase identity metadata; regression coverage added.
 - [ ] Check Stage 1 while signed in: sign-in, city, profile edits and account deletion (needs a real account; only signed-out screens were checked)
 - [ ] Google sign-in in the app (website has it; the app is email and password only for now)
 - [ ] Public account-deletion page on the website (Google Play asks for its address at submission)

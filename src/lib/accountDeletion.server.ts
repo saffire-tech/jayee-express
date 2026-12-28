@@ -32,10 +32,16 @@ export async function deleteAccount(userId: string): Promise<void> {
   });
   if (blocker) throw apiError(409, blocker);
 
-  // Shops close first, so nobody can order from an account that is about to go.
+  // Ordering checks product/service availability, not stores.is_active.
+  // Keep shop identities for historical receipts, but stop new sales and erase contact details.
   if (shopIds.length) {
-    const closed = await supabaseAdmin.from("stores").update({ is_active: false }).eq("user_id", userId);
-    if (closed.error) throw closed.error;
+    const closed = await Promise.all([
+      supabaseAdmin.from("products").update({ is_active: false }).in("store_id", shopIds),
+      supabaseAdmin.from("services").update({ is_active: false }).in("store_id", shopIds),
+      supabaseAdmin.from("stores").update({ is_active: false, phone: null, location: null, latitude: null, longitude: null }).eq("user_id", userId),
+      supabaseAdmin.from("store_payout_details").delete().in("store_id", shopIds),
+    ]);
+    for (const result of closed) if (result.error) throw result.error;
   }
 
   const cleared = await Promise.all([
@@ -46,6 +52,7 @@ export async function deleteAccount(userId: string): Promise<void> {
     supabaseAdmin.from("user_searches").delete().eq("user_id", userId),
     supabaseAdmin.from("user_payout_details").delete().eq("user_id", userId),
     supabaseAdmin.from("notifications").delete().eq("user_id", userId),
+    supabaseAdmin.from("rider_applications").delete().eq("user_id", userId),
   ]);
   for (const result of cleared) if (result.error) throw result.error;
 
@@ -56,11 +63,15 @@ export async function deleteAccount(userId: string): Promise<void> {
   if (profile.error) throw profile.error;
 
   // Order records point at this sign-in, so it is emptied and locked for good rather than removed.
+  const identity = await supabaseAdmin.auth.admin.getUserById(userId);
+  if (identity.error) throw identity.error;
+  // Auth merges metadata updates: explicitly clear every existing key.
+  const clearedMetadata = Object.fromEntries(Object.keys(identity.data.user.user_metadata).map((key) => [key, null]));
   const locked = await supabaseAdmin.auth.admin.updateUserById(userId, {
     email: `deleted-${userId}@deleted.invalid`,
     email_confirm: true,
     password: `${crypto.randomUUID()}${crypto.randomUUID()}`,
-    user_metadata: {},
+    user_metadata: clearedMetadata,
     ban_duration: "876000h",
   });
   if (locked.error) throw locked.error;
