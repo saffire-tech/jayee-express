@@ -17,7 +17,7 @@ import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
-import { AccountProvider } from "../lib/account";
+import { AccountProvider, CountryScope } from "../lib/account";
 import { CartProvider } from "../lib/cart";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
@@ -102,6 +102,7 @@ export default function RootLayout() {
                 <ExpandHost>
                   <LovableApiGate>
                     <AccountProvider>
+                      <CountryScope>
                       <CartProvider>
                       <Stack
                         screenOptions={{
@@ -115,6 +116,7 @@ export default function RootLayout() {
                         <Stack.Screen name="sign-in" options={detailOptions} />
                         <Stack.Screen name="forgot-password" options={detailOptions} />
                         <Stack.Screen name="select-city" options={detailOptions} />
+                        <Stack.Screen name="select-country" options={{ ...detailOptions, gestureEnabled: false, headerBackVisible: false }} />
                         <Stack.Screen name="edit-profile" options={{ ...detailOptions, title: "Your details" }} />
                         <Stack.Screen name="choose-area" options={{ ...detailOptions, title: "Your area" }} />
                         <Stack.Screen name="legal/[page]" options={detailOptions} />
@@ -126,6 +128,7 @@ export default function RootLayout() {
                         <Stack.Screen name="delete-account" options={{ ...detailOptions, title: "Delete account" }} />
                       </Stack>
                       </CartProvider>
+                      </CountryScope>
                     </AccountProvider>
                   </LovableApiGate>
                 </ExpandHost>

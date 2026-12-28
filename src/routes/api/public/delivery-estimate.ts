@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
 import { loadCart } from "@/lib/cart.server";
+import { deliveryRatesFor } from "@/lib/country.server";
 import { deliveryEstimate } from "@/lib/shopping";
 
 export const Route = createFileRoute("/api/public/delivery-estimate")({
@@ -15,6 +16,8 @@ export const Route = createFileRoute("/api/public/delivery-estimate")({
           /** One rider per shop, so one estimate per shop. */
           shops: z.array(z.object({ name: z.string(), km: z.number(), fee: z.number() })),
           total: z.number(),
+          /** How far the rider may move the suggested fee, in the shop's currency. */
+          adjust: z.number(),
         }),
         handler: async ({ input, supabase, userId }) => {
           const { cart, shops } = await loadCart(supabase, userId);
@@ -23,6 +26,7 @@ export const Route = createFileRoute("/api/public/delivery-estimate")({
             shops.map((s) => ({ name: s.name, latitude: s.latitude ?? 0, longitude: s.longitude ?? 0 })),
             input.latitude,
             input.longitude,
+            await deliveryRatesFor(supabase, shops[0]?.country),
           );
         },
       }),

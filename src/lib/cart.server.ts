@@ -16,6 +16,7 @@ type StoreRow = {
   latitude: number | null;
   longitude: number | null;
   is_scs_corner: boolean | null;
+  country?: string | null;
 };
 type LineRow = {
   id: string;
@@ -51,7 +52,7 @@ export async function loadCart(supabase: Db, userId: string): Promise<LoadedCart
   const { data, error } = await supabase
     .from("cart_items")
     .select(
-      "id, product_id, quantity, variant_id, color, size, material, menu_date, product:products(id, name, price, image_url, is_active, menu_days, store:stores(id, name, delivery_enabled, online_payment_enabled, latitude, longitude, is_scs_corner))",
+      "id, product_id, quantity, variant_id, color, size, material, menu_date, product:products(id, name, price, image_url, is_active, menu_days, store:stores(id, name, delivery_enabled, online_payment_enabled, latitude, longitude, is_scs_corner, country))",
     )
     .eq("user_id", userId)
     .order("created_at");

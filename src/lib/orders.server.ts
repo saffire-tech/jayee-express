@@ -1,3 +1,4 @@
+import { mobileMoneyLabel } from "@/lib/money";
 import type { z } from "zod/v4";
 
 import type { OrderCard } from "@/lib/api-schemas/shopping";
@@ -65,10 +66,5 @@ export function toOrderCard(row: OrderRow): z.infer<typeof OrderCard> {
   };
 }
 
-export function momoNetwork(provider: string | null | undefined): string {
-  if (!provider) return "Mobile Money";
-  if (/mtn/i.test(provider)) return "MTN MoMo";
-  if (/voda|telecel/i.test(provider)) return "Telecel Cash";
-  if (/airtel|tigo/i.test(provider)) return "AirtelTigo Money";
-  return provider;
-}
+/** The shop's mobile money network as customers know it (MTN MoMo, M-Pesa…). */
+export const momoNetwork = mobileMoneyLabel;

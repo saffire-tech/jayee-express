@@ -14,7 +14,7 @@ import { useToast } from "@/components/ui/Toast";
 import { refusal, useAccount } from "@/lib/account";
 import { getProduct } from "@/lib/api.gen";
 import { useCart } from "@/lib/cart";
-import { formatCedis } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { cn } from "@/lib/utils";
@@ -105,7 +105,7 @@ export default function ProductScreen() {
         ? "Saving…"
         : line
           ? "Save choice"
-          : `Add to cart · ${formatCedis(product.price * quantity)}`;
+          : `Add to cart · ${formatMoney(product.price * quantity)}`;
 
   return (
     <View className="flex-1 bg-background">
@@ -141,7 +141,7 @@ export default function ProductScreen() {
 
           <View className="px-inset pt-inset">
             <Text className="text-[34px] font-extrabold leading-[41px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-              {formatCedis(product.price)}
+              {formatMoney(product.price)}
             </Text>
             <Text className="mt-inline text-[22px] font-semibold leading-7 text-foreground">{product.name}</Text>
             <Text

@@ -11,7 +11,7 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { refusal } from "@/lib/account";
 import { cancelOrder, confirmOrderReceived, getOrder, type GetOrderOutput } from "@/lib/api.gen";
-import { formatCedis } from "@/lib/format";
+import { directPayName, formatMoney } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { placedLabel, statusLabel, timeLeft } from "@/lib/orders";
@@ -28,7 +28,7 @@ function Heading({ children }: { children: string }) {
   );
 }
 
-/** A value the buyer copies into their MoMo app: press and hold to copy. */
+/** A value the buyer copies into their mobile money app: press and hold to copy. */
 function Detail({ label, value, note }: { label: string; value: string; note?: string | null }) {
   return (
     <View className="min-h-[52px] justify-center py-stack">
@@ -179,10 +179,10 @@ export default function OrderScreen() {
 
       {momo ? (
         <View>
-          <Heading>{`Pay ${order.shopName} by MoMo`}</Heading>
+          <Heading>{`Pay ${order.shopName} by ${momo.network === "Airtel Money" ? momo.network : directPayName()}`}</Heading>
           <Detail label={`Number · ${momo.network}`} value={momo.number} note={momo.accountName ? `Name: ${momo.accountName}` : null} />
           <RowLine />
-          <Detail label="Amount" value={formatCedis(momo.amount)} />
+          <Detail label="Amount" value={formatMoney(momo.amount)} />
           <RowLine />
           <Detail label="Reference" value={momo.reference} />
           <Text className="py-item text-[13px] leading-[18px] text-muted-foreground">
@@ -193,7 +193,7 @@ export default function OrderScreen() {
             variant="tinted"
             onPress={() =>
               void Share.share({
-                message: `MoMo: ${momo.number} (${momo.network}) · Amount: ${formatCedis(momo.amount)} · Reference: ${momo.reference}`,
+                message: `${directPayName()}: ${momo.number} (${momo.network}) · Amount: ${formatMoney(momo.amount)} · Reference: ${momo.reference}`,
               }).catch(() => {})
             }
           >
@@ -236,7 +236,7 @@ export default function OrderScreen() {
                   ) : undefined}
                 </View>
                 <Text className="text-[17px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-                  {formatCedis(item.price * item.quantity)}
+                  {formatMoney(item.price * item.quantity)}
                 </Text>
               </View>
             </View>
@@ -246,7 +246,7 @@ export default function OrderScreen() {
         <View className="min-h-[52px] flex-row items-center">
           <Text className="flex-1 text-[17px] font-semibold text-foreground">Total</Text>
           <Text className="text-[22px] font-extrabold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-            {formatCedis(order.total)}
+            {formatMoney(order.total)}
           </Text>
         </View>
         <Text className="text-[15px] leading-5 text-muted-foreground">{order.payment.note}</Text>
@@ -260,7 +260,7 @@ export default function OrderScreen() {
             {delivery.landmark ? <Text className="text-[15px] text-muted-foreground">Landmark: {delivery.landmark}</Text> : undefined}
             {delivery.fee !== null ? (
               <Text className="text-[15px] leading-5 text-muted-foreground">
-                {delivery.feeIsFinal ? "Rider's fee" : "Rider's fee, about"} {formatCedis(delivery.fee)}, paid to the rider in cash
+                {delivery.feeIsFinal ? "Rider's fee" : "Rider's fee, about"} {formatMoney(delivery.fee)}, paid to the rider in cash
               </Text>
             ) : (
               <Text className="text-[15px] leading-5 text-muted-foreground">The rider's fee is paid to them in cash.</Text>

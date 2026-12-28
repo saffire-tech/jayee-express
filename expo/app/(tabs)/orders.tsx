@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useAccount } from "@/lib/account";
 import { listOrders } from "@/lib/api.gen";
-import { formatCedis } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { type OrderCard, placedLabel, statusLabel } from "@/lib/orders";
 import { space, useThemeColors } from "@/lib/theme";
@@ -23,7 +23,7 @@ function Row({ order }: { order: OrderCard }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${order.firstItem}${more} from ${order.shopName}, ${formatCedis(order.total)}, ${order.nextStep ?? statusLabel(order.status)}`}
+      accessibilityLabel={`${order.firstItem}${more} from ${order.shopName}, ${formatMoney(order.total)}, ${order.nextStep ?? statusLabel(order.status)}`}
       onPress={() => router.push({ pathname: "/order/[id]", params: { id: order.id } })}
       className="min-h-[64px] flex-row gap-item py-item active:opacity-70"
     >
@@ -37,7 +37,7 @@ function Row({ order }: { order: OrderCard }) {
             {more}
           </Text>
           <Text className="text-[17px] font-semibold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-            {formatCedis(order.total)}
+            {formatMoney(order.total)}
           </Text>
         </View>
         <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>

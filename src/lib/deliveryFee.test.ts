@@ -24,3 +24,21 @@ describe('rider adjustment', () => {
     expect(isValidRiderFee(2, -1)).toBe(false);
   });
 });
+
+import { GHANA_DELIVERY_RATES, kenyaRatesFromSettings, KENYA_DEFAULT_DELIVERY_RATES, riderFeeRange as range, suggestedDeliveryFee as fee } from "./deliveryFee";
+
+describe("delivery fees by country", () => {
+  it("keeps Ghana at ₵12 + ₵2/km ± ₵3", () => {
+    expect(GHANA_DELIVERY_RATES).toEqual({ base: 12, perKm: 2, adjust: 3 });
+    expect(fee(3.2)).toBe(18);
+  });
+  it("uses Kenya's own values: KSh 100 first km, KSh 20 each extra km, ± KSh 30", () => {
+    expect(fee(1, KENYA_DEFAULT_DELIVERY_RATES)).toBe(100);
+    expect(fee(3.2, KENYA_DEFAULT_DELIVERY_RATES)).toBe(160);
+    expect(range(160, KENYA_DEFAULT_DELIVERY_RATES)).toEqual({ min: 130, max: 190 });
+  });
+  it("reads admin-set Kenyan values and ignores invalid ones", () => {
+    expect(kenyaRatesFromSettings([{ key: "delivery_base_fee_ke", value: "150" }, { key: "delivery_per_km_ke", value: "abc" }]))
+      .toEqual({ base: 150, perKm: 20, adjust: 30 });
+  });
+});

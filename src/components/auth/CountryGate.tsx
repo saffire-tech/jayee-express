@@ -79,10 +79,13 @@ export default function CountryGate() {
         </DialogHeader>
         <CountryChoice value={choice} onChange={setChoice} disabled={saving} />
         {error && <p className="text-sm text-destructive">{error}</p>}
-        <Button variant="hero" disabled={!choice || saving} onClick={confirm}>
-          {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {mustLock ? "Confirm country" : "Continue"}
-        </Button>
+        {/* Wrapped so the rule that hides the dialog's own close button leaves this one alone. */}
+        <div>
+          <Button variant="hero" className="w-full" disabled={!choice || saving} onClick={confirm}>
+            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {mustLock ? "Confirm country" : "Continue"}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

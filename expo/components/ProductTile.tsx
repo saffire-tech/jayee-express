@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import type { ListProductsOutput } from "@/lib/api.gen";
-import { formatCedis } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 
 export type ProductItem = ListProductsOutput["products"][number];
 
@@ -13,7 +13,7 @@ export function ProductTile({ product, width, showShop = true }: { product: Prod
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${product.name}, ${formatCedis(product.price)}`}
+      accessibilityLabel={`${product.name}, ${formatMoney(product.price)}`}
       onPress={() => router.push({ pathname: "/product/[id]", params: { id: product.id } })}
       className="active:opacity-70"
       style={{ width }}
@@ -24,7 +24,7 @@ export function ProductTile({ product, width, showShop = true }: { product: Prod
         ) : undefined}
       </View>
       <Text className="mt-stack text-[17px] font-bold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-        {formatCedis(product.price)}
+        {formatMoney(product.price)}
       </Text>
       <Text className="text-[15px] leading-5 text-foreground" numberOfLines={2}>
         {product.name}

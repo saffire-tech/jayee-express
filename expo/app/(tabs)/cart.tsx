@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useAccount } from "@/lib/account";
 import { type CartLine, useCart } from "@/lib/cart";
-import { formatCedis } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { space, useThemeColors } from "@/lib/theme";
 
@@ -51,7 +51,7 @@ function Line({ line }: { line: CartLine }) {
         ) : undefined}
         <View className="mt-inline flex-row items-center justify-between gap-item">
           <Text className="flex-1 text-[17px] font-bold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-            {formatCedis(line.lineTotal)}
+            {formatMoney(line.lineTotal)}
           </Text>
           {line.available ? (
             <QuantityControl value={line.quantity} onChange={(q) => setQuantity(line, q)} label={line.name} />
@@ -119,7 +119,7 @@ export default function CartScreen() {
         <View className="flex-row items-baseline justify-between">
           <Text className="text-[17px] text-muted-foreground">Total</Text>
           <Text className="text-[28px] font-extrabold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-            {formatCedis(cart.subtotal)}
+            {formatMoney(cart.subtotal)}
           </Text>
         </View>
         {cart.blocker ? <Text className="text-[15px] leading-5 text-destructive">{cart.blocker}</Text> : undefined}

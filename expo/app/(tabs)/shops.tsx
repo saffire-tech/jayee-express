@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Problem } from "@/components/Problem";
 import { Text } from "@/components/ui/Text";
+import { useAccount } from "@/lib/account";
 import { listShops, type ListShopsOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { space, useThemeColors } from "@/lib/theme";
@@ -52,7 +53,8 @@ export default function ShopsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const colors = useThemeColors();
-  const { data, problem, loading, refreshing, reload, refresh } = useLoad(() => listShops(), "shops", "Shops");
+  const { country } = useAccount();
+  const { data, problem, loading, refreshing, reload, refresh } = useLoad(() => listShops(country ? { country } : {}), `shops-${country ?? ""}`, "Shops");
   const shops = data?.shops ?? [];
   const waiting = loading && !data;
 

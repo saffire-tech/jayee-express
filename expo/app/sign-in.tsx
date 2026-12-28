@@ -2,12 +2,14 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
+import { CountryPicker } from "@/components/CountryPicker";
 import { FormScreen } from "@/components/FormScreen";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { createAccount } from "@/lib/account";
+import { createAccount, useAccount } from "@/lib/account";
+import type { Country } from "@/lib/format";
 import { getAppInfo } from "@/lib/api.gen";
 import { signIn } from "@/lib/supabase-auth";
 
@@ -31,6 +33,9 @@ export default function SignInScreen() {
   const toast = useToast();
   const [creating, setCreating] = useState(params.mode === "create");
   const [fullName, setFullName] = useState("");
+  const account = useAccount();
+  // Starts on the country this phone is already browsing; locked once the account exists.
+  const [country, setCountry] = useState<Country | undefined>(account.country ?? undefined);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,15 +45,17 @@ export default function SignInScreen() {
   const submit = async () => {
     const address = email.trim();
     if (creating && !fullName.trim()) return setProblem("Enter your name.");
+    if (creating && !country) return setProblem("Choose your country.");
     if (!address || !password) return setProblem("Enter your email and password.");
     if (creating && password.length < MIN_PASSWORD) return setProblem(`Choose a password with at least ${MIN_PASSWORD} characters.`);
     setProblem("");
     setBusy(true);
     try {
-      if (creating) {
+      if (creating && country) {
         // The confirmation link opens the website; without its address the account is still created.
         const info = await getAppInfo().catch(() => undefined);
-        const made = await createAccount(address, password, fullName.trim(), info?.siteUrl);
+        const made = await createAccount(address, password, fullName.trim(), country, info?.siteUrl);
+        account.chooseCountry(country);
         if (!made.signedIn) {
           setConfirmEmail(true);
           setCreating(false);
@@ -96,6 +103,14 @@ export default function SignInScreen() {
             autoCapitalize="words"
             returnKeyType="next"
           />
+        ) : undefined}
+        {creating ? (
+          <View className="gap-inline">
+            <CountryPicker value={country} onChange={setCountry} disabled={busy} />
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">
+              You'll see shops, prices and payment options for this country. It can't be changed later.
+            </Text>
+          </View>
         ) : undefined}
         <Input
           accessibilityLabel="Email"

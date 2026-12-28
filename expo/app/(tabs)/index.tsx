@@ -8,6 +8,7 @@ import { Problem } from "@/components/Problem";
 import { ProductTile, ProductTileSkeleton, type ProductItem } from "@/components/ProductTile";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
+import { useAccount } from "@/lib/account";
 import { listProducts } from "@/lib/api.gen";
 import { useProductGrid } from "@/lib/grid";
 import { readable } from "@/lib/layout";
@@ -32,9 +33,10 @@ export default function ShopScreen() {
     return () => clearTimeout(timer);
   }, [typed]);
 
+  const { country } = useAccount();
   const { data, problem, loading, refreshing, reload, refresh } = useLoad(
-    () => listProducts({ ...(search ? { search } : {}), ...(category !== ALL ? { category } : {}) }),
-    `${search}|${category}`,
+    () => listProducts({ ...(search ? { search } : {}), ...(category !== ALL ? { category } : {}), ...(country ? { country } : {}) }),
+    `${country ?? ""}|${search}|${category}`,
     "Products",
   );
   const products = data?.products ?? [];

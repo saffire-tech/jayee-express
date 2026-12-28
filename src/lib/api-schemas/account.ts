@@ -1,6 +1,11 @@
 import { z } from "zod/v4";
 
-/** The cities people can shop in. The website's city page and the phone both read this list. */
+import { COUNTRIES, isCountry } from "@/lib/money";
+
+export { COUNTRIES };
+export const COUNTRY_IDS = ["GH", "KE"] as const;
+
+/** The Ghanaian cities people can shop in (Kenya has no city split). The website's city page and the phone both read this list. */
 export const CITIES = [{ id: "Accra", description: "Greater Accra Region" }] as const;
 
 export const CITY_IDS = CITIES.map((city) => city.id) as string[];
@@ -11,6 +16,8 @@ export const Profile = z.object({
   phone: z.string(),
   area: z.string().nullable(),
   city: z.string().nullable(),
+  /** "GH" or "KE"; null until chosen, then locked. */
+  country: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   suspended: z.boolean(),
 });
@@ -20,11 +27,12 @@ export type ProfileRow = {
   phone: string | null;
   campus: string | null;
   city: string | null;
+  country?: string | null;
   avatar_url: string | null;
   is_suspended: boolean | null;
 };
 
-export const PROFILE_COLUMNS = "full_name, phone, campus, city, avatar_url, is_suspended";
+export const PROFILE_COLUMNS = "full_name, phone, campus, city, country, avatar_url, is_suspended";
 
 export function toProfile(row: ProfileRow | null): z.infer<typeof Profile> {
   return {
@@ -32,6 +40,7 @@ export function toProfile(row: ProfileRow | null): z.infer<typeof Profile> {
     phone: row?.phone ?? "",
     area: row?.campus || null,
     city: row?.city ?? null,
+    country: isCountry(row?.country) ? row.country : null,
     avatarUrl: row?.avatar_url ?? null,
     suspended: row?.is_suspended === true,
   };

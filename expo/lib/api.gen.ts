@@ -167,6 +167,7 @@ export interface EstimateDeliveryOutput {
     fee: number;
   }[];
   total: number;
+  adjust: number;
 }
 export function estimateDelivery(input: EstimateDeliveryInput): Promise<EstimateDeliveryOutput> {
   return api.post<EstimateDeliveryOutput>(`/api/public/delivery-estimate`, input);
@@ -175,6 +176,11 @@ export function estimateDelivery(input: EstimateDeliveryInput): Promise<Estimate
 export interface GetAppInfoOutput {
   cities: {
     id: string;
+    description: string;
+  }[];
+  countries: {
+    id: string;
+    name: string;
     description: string;
   }[];
   passwordResetUrl: string;
@@ -237,6 +243,7 @@ export interface GetMyProfileOutput {
   phone: string;
   area: string | null;
   city: string | null;
+  country: string | null;
   avatarUrl: string | null;
   suspended: boolean;
 }
@@ -366,6 +373,7 @@ export function getShop(input: GetShopInput): Promise<GetShopOutput> {
 
 export interface ListAreasInput {
   city?: string;
+  country?: string;
 }
 export interface ListAreasOutput {
   groups: {
@@ -414,6 +422,7 @@ export function listOrders(): Promise<ListOrdersOutput> {
 export interface ListProductsInput {
   search?: string;
   category?: string;
+  country?: string;
 }
 export interface ListProductsOutput {
   products: {
@@ -431,6 +440,9 @@ export function listProducts(input: ListProductsInput = {}): Promise<ListProduct
   return api.get<ListProductsOutput>(`/api/public/products` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListShopsInput {
+  country?: string;
+}
 export interface ListShopsOutput {
   shops: {
     id: string;
@@ -442,8 +454,8 @@ export interface ListShopsOutput {
     location: string | null;
   }[];
 }
-export function listShops(): Promise<ListShopsOutput> {
-  return api.get<ListShopsOutput>(`/api/public/shops`);
+export function listShops(input: ListShopsInput = {}): Promise<ListShopsOutput> {
+  return api.get<ListShopsOutput>(`/api/public/shops` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface RemoveCartLineInput {
@@ -536,12 +548,14 @@ export interface UpdateMyProfileInput {
   phone?: string;
   area?: string | null;
   city?: string;
+  country?: "GH" | "KE";
 }
 export interface UpdateMyProfileOutput {
   fullName: string;
   phone: string;
   area: string | null;
   city: string | null;
+  country: string | null;
   avatarUrl: string | null;
   suspended: boolean;
 }

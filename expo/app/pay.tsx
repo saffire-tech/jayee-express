@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { verifyPayment } from "@/lib/api.gen";
 import { useCart } from "@/lib/cart";
-import { formatCedis } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { goToTab } from "@/lib/go";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -85,7 +85,7 @@ export default function PayScreen() {
     };
   }, [stage, check]);
 
-  const total = amount ? formatCedis(Number(amount)) : undefined;
+  const total = amount ? formatMoney(Number(amount)) : undefined;
   let body;
   if (stage === "paid") {
     body = (

@@ -77,8 +77,23 @@ export default function AccountScreen() {
           <SettingsRow label="Name and phone" value={profile.phone} onPress={() => router.push("/edit-profile")} />
           <RowLine />
           <SettingsRow label="Area" value={profile.area ?? "Not set"} onPress={() => router.push("/choose-area")} />
+          {profile.country === "GH" ? (
+            <>
+              <RowLine />
+              <SettingsRow label="City" value={profile.city ?? "Not set"} onPress={() => router.push("/select-city")} />
+            </>
+          ) : undefined}
           <RowLine />
-          <SettingsRow label="City" value={profile.city ?? "Not set"} onPress={() => router.push("/select-city")} />
+          <SettingsRow
+            label="Country"
+            value={profile.country === "KE" ? "Kenya" : profile.country === "GH" ? "Ghana" : "Not set"}
+            plain
+            onPress={() =>
+              profile.country
+                ? toast.show({ message: "Your country was chosen when you joined and can't be changed." })
+                : router.push("/select-country")
+            }
+          />
         </View>
         <LegalRows />
         <View>

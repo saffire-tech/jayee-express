@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { refusal, useAccount } from "@/lib/account";
 import { checkout, estimateDelivery, type EstimateDeliveryOutput } from "@/lib/api.gen";
 import { useCart } from "@/lib/cart";
-import { formatCedis } from "@/lib/format";
+import { directPayName, formatMoney } from "@/lib/format";
 import { goToTab } from "@/lib/go";
 import { success } from "@/lib/haptics";
 import { readable, READABLE_WIDTH } from "@/lib/layout";
@@ -87,7 +87,7 @@ export default function CheckoutScreen() {
 
   const missingPlace = toBuyer && !place;
   const blocked = cart.blocker ?? (cart.lines.length === 0 ? "Your cart is empty." : null);
-  const mainLabel = busy ? "Placing your order…" : cart.payInApp > 0 ? `Pay ${formatCedis(cart.payInApp)}` : "Place order";
+  const mainLabel = busy ? "Placing your order…" : cart.payInApp > 0 ? `Pay ${formatMoney(cart.payInApp)}` : "Place order";
 
   const submit = async () => {
     if (missingPlace) {
@@ -111,10 +111,10 @@ export default function CheckoutScreen() {
         return;
       }
       if (result.problem) {
-        toast.show({ message: `Your MoMo orders are placed. ${result.problem}`, duration: 7000 });
+        toast.show({ message: `Your ${directPayName()} orders are placed. ${result.problem}`, duration: 7000 });
       } else {
         success();
-        toast.show({ message: "Order placed. You'll see the shop's MoMo number once they confirm." });
+        toast.show({ message: `Order placed. You'll see the shop's ${directPayName()} number once they confirm.` });
       }
       goToTab("/orders");
     } catch (error) {
@@ -172,17 +172,17 @@ export default function CheckoutScreen() {
               {estimate ? (
                 <View className="gap-inline">
                   <Text className="text-[17px] text-foreground">
-                    Delivery about <Text className="text-[17px] font-bold text-foreground">{formatCedis(estimate.total)}</Text>, paid to the rider in cash
+                    Delivery about <Text className="text-[17px] font-bold text-foreground">{formatMoney(estimate.total)}</Text>, paid to the rider in cash
                   </Text>
                   {estimate.shops.length > 1
                     ? estimate.shops.map((shop) => (
                         <Text key={shop.name} className="text-[13px] text-muted-foreground">
-                          {shop.name}: {shop.km} km, about {formatCedis(shop.fee)}
+                          {shop.name}: {shop.km} km, about {formatMoney(shop.fee)}
                         </Text>
                       ))
                     : undefined}
                   <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    The shop's rider confirms the final fee, which may differ by up to ₵3.
+                    The shop's rider confirms the final fee, which may differ by up to {formatMoney(estimate.adjust)}.
                   </Text>
                 </View>
               ) : (
@@ -194,24 +194,24 @@ export default function CheckoutScreen() {
           ) : undefined}
 
           <View>
-            <Amount label={`Items (${cart.itemCount})`} value={formatCedis(cart.subtotal)} />
+            <Amount label={`Items (${cart.itemCount})`} value={formatMoney(cart.subtotal)} />
             {cart.payToShops > 0 && cart.payInApp > 0 ? (
               <>
                 <RowLine />
-                <Amount label="Paid in the app now" value={formatCedis(cart.payInApp)} />
+                <Amount label="Paid in the app now" value={formatMoney(cart.payInApp)} />
               </>
             ) : undefined}
             {cart.payToShops > 0 ? (
               <>
                 <RowLine />
-                <Amount label="Paid to the shop by MoMo" value={formatCedis(cart.payToShops)} />
+                <Amount label={`Paid to the shop by ${directPayName()}`} value={formatMoney(cart.payToShops)} />
               </>
             ) : undefined}
             <RowLine />
-            <Amount label="Total" value={formatCedis(cart.subtotal)} strong />
+            <Amount label="Total" value={formatMoney(cart.subtotal)} strong />
             {cart.payToShops > 0 ? (
               <Text className="pt-stack text-[13px] leading-[18px] text-muted-foreground">
-                {cart.directShopNames.join(", ")} {cart.directShopNames.length > 1 ? "take" : "takes"} payment directly by MoMo. Their number
+                {cart.directShopNames.join(", ")} {cart.directShopNames.length > 1 ? "take" : "takes"} payment directly by {directPayName()}. Their number
                 appears on your order once they confirm it.
               </Text>
             ) : undefined}

@@ -1,5 +1,5 @@
 import { haversineDistance } from "./distance";
-import { suggestedDeliveryFee } from "./deliveryFee";
+import { GHANA_DELIVERY_RATES, suggestedDeliveryFee, type DeliveryRates } from "./deliveryFee";
 import { accraIsoDow, foodOrderDates, WEEKDAYS } from "./menuDays";
 
 /** Buyers may cancel a pending order for this long after placing it. */
@@ -33,12 +33,13 @@ export function deliveryEstimate(
   shops: { name: string; latitude: number; longitude: number }[],
   latitude: number,
   longitude: number,
+  rates: DeliveryRates = GHANA_DELIVERY_RATES,
 ) {
   const perShop = shops.map((s) => {
     const km = haversineDistance(s.latitude, s.longitude, latitude, longitude);
-    return { name: s.name, km: Math.round(km * 10) / 10, fee: suggestedDeliveryFee(km) };
+    return { name: s.name, km: Math.round(km * 10) / 10, fee: suggestedDeliveryFee(km, rates) };
   });
-  return { shops: perShop, total: perShop.reduce((sum, s) => sum + s.fee, 0) };
+  return { shops: perShop, total: perShop.reduce((sum, s) => sum + s.fee, 0), adjust: rates.adjust };
 }
 
 /** "Today", "Tomorrow" or "Wed 31" for an order date, read in Accra time. */

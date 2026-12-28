@@ -20,7 +20,11 @@ export default function ChooseAreaScreen() {
   const toast = useToast();
   const { profile, signedIn, starting, applyProfile } = useAccount();
   const city = profile?.city ?? undefined;
-  const { data, problem, loading, reload } = useLoad(() => listAreas(city ? { city } : {}), `areas-${city ?? ""}`, "Areas");
+  const { data, problem, loading, reload } = useLoad(
+    () => listAreas({ ...(city ? { city } : {}), ...(profile?.country ? { country: profile.country } : {}) }),
+    `areas-${profile?.country ?? ""}-${city ?? ""}`,
+    "Areas",
+  );
   const [saving, setSaving] = useState<string | undefined>(undefined);
   const current = saving ?? profile?.area ?? undefined;
 

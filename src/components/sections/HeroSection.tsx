@@ -1,3 +1,4 @@
+import { countryName, viewerCountry } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { ShoppingBag, Store, ArrowRight, Zap } from "lucide-react";
 import { Link } from "@/lib/router-compat";
@@ -64,7 +65,7 @@ const HeroSection = () => {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-accent-foreground text-sm font-medium mb-8 animate-fade-up">
             <Zap className="h-4 w-4" />
-            <span>Buy & Sell Locally in Ghana</span>
+            <span>Buy & Sell Locally in {countryName(viewerCountry())}</span>
           </div>
 
           {/* Main Heading */}
