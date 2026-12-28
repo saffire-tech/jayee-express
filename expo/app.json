@@ -32,7 +32,8 @@
       "expo-secure-store"
     ],
     "android": {
-      "package": "app.jayeeexpress.hv67d2"
+      "package": "app.jayeeexpress.hv67d2",
+      "versionCode": 2
     }
   }
 }
