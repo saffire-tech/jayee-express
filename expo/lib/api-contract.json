@@ -840,7 +840,7 @@
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/config/locations.ts": "sha256:5ec8a8a6dea6b986218d584dbe0a4aac5a5a2c2a7873f06592d14fdb5582c025",
-    "src/lib/accountDeletion.server.ts": "sha256:3679133b51d6d765cfdd80ec963a42051bcad2515da8d971b3bd85e25e648fc1",
+    "src/lib/accountDeletion.server.ts": "sha256:0025e192df05eec3c58c71139c3f80d5a5775e074a5aa467227f3f193ef33e8d",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/account.ts": "sha256:e546621cd0002f3a5a6188d092dcc242b892e75d9b2d6640c004e390a9960b2c",
