@@ -2669,7 +2669,7 @@
     "src/lib/api-schemas/catalog.ts": "sha256:6337eb664279bd37104a49f0b38e42423d9be0962fe123ba532af20ca043f523",
     "src/lib/api-schemas/legal.ts": "sha256:507b90cd52bbf26197ba7b16906fab9b1772d2a6aba463dbf068a8a92aa2d4a9",
     "src/lib/api-schemas/shopping.ts": "sha256:80ba7f72affed17fffb4013716f2060bd6b8f2281e97e81c1f6696efc19097df",
-    "src/lib/cart.server.ts": "sha256:a4482792fc36965c8b8e2e39bad9df11186f58bb6d404ffc06be4d3398dbb7e3",
+    "src/lib/cart.server.ts": "sha256:3ee5d8071440d67fceff7493975f193f0e10486f7cc63301f4821d508e02fe4f",
     "src/lib/deliveryFee.ts": "sha256:dbfb26b3b97e8ac1065ba2765f3f4a9acc0bc4a56a3c7a3f545d5946c14b0524",
     "src/lib/distance.ts": "sha256:c7c7283e8d1a90c2603c9b6db08040328c156b5630f19781edbb1f60c1c15823",
     "src/lib/edgeFunctions.server.ts": "sha256:a568ef0efe12ace0df70c80140823ba5287f34ba213b493f0c649ba6cfc1472e",
