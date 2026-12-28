@@ -35,7 +35,7 @@ const AnnouncementBanner = () => {
     const interval = setInterval(fetchAnnouncement, 30000);
 
     const channel = supabase
-      .channel('announcements-realtime')
+      .channel(`announcements-realtime-${crypto.randomUUID()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'announcements' }, () => fetchAnnouncement())
       .subscribe();
 

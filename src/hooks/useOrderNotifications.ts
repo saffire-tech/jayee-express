@@ -15,7 +15,7 @@ export const useOrderNotifications = (storeId: string | null, storeOwnerId: stri
     audioRef.current.volume = 0.5;
 
     const channel = supabase
-      .channel(`orders-${storeId}`)
+      .channel(`orders-${storeId}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {

@@ -90,7 +90,7 @@ export const useNotificationCounts = () => {
 
     // Subscribe to real-time updates for messages
     const messagesChannel = supabase
-      .channel("notification-messages")
+      .channel(`notification-messages-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {
@@ -107,7 +107,7 @@ export const useNotificationCounts = () => {
 
     // Subscribe to real-time updates for orders
     const ordersChannel = supabase
-      .channel("notification-orders")
+      .channel(`notification-orders-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {
@@ -123,7 +123,7 @@ export const useNotificationCounts = () => {
 
     // Subscribe to real-time updates for notifications
     const notificationsChannel = supabase
-      .channel("notification-notifications")
+      .channel(`notification-notifications-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {

@@ -110,7 +110,7 @@ const ActiveDelivery = ({ orderId, onComplete }: ActiveDeliveryProps) => {
     if (!orderId) return;
 
     const channel = supabase
-      .channel(`delivery-confirm-${orderId}`)
+      .channel(`delivery-confirm-${orderId}-${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
         {

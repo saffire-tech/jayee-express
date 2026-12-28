@@ -53,7 +53,7 @@ export function useMaintenanceMode(): MaintenanceState {
     load();
 
     const channel = supabase
-      .channel("maintenance_mode")
+      .channel(`maintenance_mode-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "platform_settings", filter: "key=eq.maintenance_mode" },

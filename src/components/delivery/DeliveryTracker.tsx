@@ -36,7 +36,7 @@ const DeliveryTracker = ({ orderId, storeLocation, buyerLocation, deliveryStatus
     if (!orderId) return;
 
     const channel = supabase
-      .channel(`delivery-status-${orderId}`)
+      .channel(`delivery-status-${orderId}-${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
         {

@@ -29,7 +29,7 @@ export function useDeliveryTracking(orderId: string | null) {
 
     // Subscribe to realtime updates
     const channel = supabase
-      .channel(`delivery-tracking-${orderId}`)
+      .channel(`delivery-tracking-${orderId}-${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
         {

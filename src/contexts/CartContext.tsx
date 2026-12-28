@@ -113,7 +113,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!user) return;
 
     const channel = supabase
-      .channel("cart-realtime")
+      .channel(`cart-realtime-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {

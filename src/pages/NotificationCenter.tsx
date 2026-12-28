@@ -65,7 +65,7 @@ const NotificationCenter = () => {
 
     // Subscribe to real-time updates
     const channel = supabase
-      .channel("notifications-realtime")
+      .channel(`notifications-realtime-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {

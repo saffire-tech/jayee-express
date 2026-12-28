@@ -122,7 +122,7 @@ const Messages = () => {
   useEffect(() => {
     if (!user) return;
     const channel = supabase
-      .channel(`messages-realtime-${user.id}`)
+      .channel(`messages-realtime-${user.id}-${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_id=eq.${user.id}` },

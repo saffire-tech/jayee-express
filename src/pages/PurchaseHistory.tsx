@@ -347,7 +347,7 @@ const PurchaseHistory = () => {
 
       // Subscribe to real-time order updates
       const channel = supabase
-        .channel("buyer-orders-realtime")
+        .channel(`buyer-orders-realtime-${crypto.randomUUID()}`)
         .on(
           "postgres_changes",
           {
