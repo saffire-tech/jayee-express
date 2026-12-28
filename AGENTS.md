@@ -44,3 +44,6 @@
 
 # Barcode catalog saves
 - Save owner product/variety changes through `save_catalog_product`, preserving unchanged variety IDs and rejecting duplicate shop barcodes atomically. Why: barcode rejection must not leave a half-saved product or delete its existing varieties.
+
+# Phone app
+- The phone app lives in `expo/` and reads and writes only through zod-declared operations under `src/routes/api/public/`, called via the generated `expo/lib/api.gen.ts`; keep shared schemas in `src/lib/api-schemas/`. Why: installed builds depend on these contracts, so direct table calls from the phone break on schema changes.

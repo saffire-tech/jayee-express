@@ -66,3 +66,11 @@
 - [ ] Build the Android app now that the project supports it (next request).
 - [ ] Verify real sign-in, payments, notifications and the external-domain deployment (requires user accounts and hosting access).
 - [ ] Re-integrate the custom service worker for returning installed users before deploying the upgrade.
+
+## Android app
+- [x] Add the Android app with product and shop browsing on the shared catalogue
+- [ ] Sign-in in the app with existing accounts (the phone's account connection is created at the start of the next request)
+- [ ] Cart, checkout, orders and messages in the app
+- [ ] Seller, rider and SCS Corner tools in the app
+- [ ] Publish the website so installed builds reach the new listings, then test on an Android phone
+- [ ] Play Store listing, privacy and account-deletion pages
