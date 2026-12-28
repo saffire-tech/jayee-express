@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router-compat';
 import { getCdnImageUrl } from '@/lib/cdn';
 import MoMoPaymentDialog from '@/components/payments/MoMoPaymentDialog';
 import { useCart } from '@/contexts/CartContext';

@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@/lib/router-compat";
 import { HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 

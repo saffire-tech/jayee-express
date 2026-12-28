@@ -1,7 +1,7 @@
 import { UNTRACKED_STOCK, defaultFoodOrderDate, foodOrderDates, formatMenuDate } from "@/lib/menuDays";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect, useMemo, useRef, type PointerEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router-compat';
 import { useProductIdFromParam } from '@/hooks/useProductIdFromParam';
 import SEO from '@/components/SEO';
 import { supabase } from '@/integrations/supabase/client';

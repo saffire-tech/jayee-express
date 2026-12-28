@@ -1,6 +1,6 @@
 import { getCdnImageUrl } from "@/lib/cdn";
 import { onMenuTodayFilter } from "@/lib/menuDays";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { Star, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";

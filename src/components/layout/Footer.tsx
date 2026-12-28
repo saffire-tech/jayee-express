@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Facebook, Twitter, Instagram, Mail } from "lucide-react";
 import shodelLogoWhite from "@/assets/shodel-logo-white.png";
 

@@ -2,7 +2,7 @@ import { getCdnImageUrl } from "@/lib/cdn";
 import { onMenuTodayFilter } from "@/lib/menuDays";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { useCallback, useEffect, useState } from "react";

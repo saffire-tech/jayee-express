@@ -2,7 +2,7 @@ import MenuDateLabel from "@/components/store/MenuDateLabel";
 import { getCdnImageUrl } from "@/lib/cdn";
 import DirectPaymentCard from "@/components/payments/DirectPaymentCard";
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/layout/Navbar";

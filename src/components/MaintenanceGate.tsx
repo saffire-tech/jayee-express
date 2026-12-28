@@ -3,7 +3,7 @@ import { useMaintenanceMode } from "@/hooks/useMaintenanceMode";
 import { useAdmin } from "@/contexts/AdminContext";
 import MaintenancePage from "@/pages/Maintenance";
 import { AlertTriangle } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 
 // Routes that must remain reachable during maintenance so admins can
 // sign in and turn the mode back off from any device/browser.

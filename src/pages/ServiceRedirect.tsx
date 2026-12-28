@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 
 /** Shared service links open the shop that offers the service. */

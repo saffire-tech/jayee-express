@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RecommendedGridSkeleton } from "@/components/ui/skeletons";
 import { Sparkles, ShoppingCart, TrendingUp } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 

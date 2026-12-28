@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext';
 import { toast } from 'sonner';
 import VariantPickerDialog, { PickedVariant } from '@/components/cart/VariantPickerDialog';
 import { defaultFoodOrderDate } from '@/lib/menuDays';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 interface CartItem {
   id: string;

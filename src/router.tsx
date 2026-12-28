@@ -4,7 +4,19 @@ import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        gcTime: 1000 * 60 * 60 * 24 * 7,
+        staleTime: 1000 * 60 * 5,
+        retry: (failureCount) => {
+          if (typeof navigator !== "undefined" && !navigator.onLine) return false;
+          return failureCount < 2;
+        },
+        networkMode: "offlineFirst",
+      },
+    },
+  });
 
   const router = createRouter({
     routeTree,

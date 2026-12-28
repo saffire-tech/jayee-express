@@ -1,6 +1,6 @@
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate } from '@/lib/router-compat';
 import SEO from '@/components/SEO';
 import { supabase } from '@/integrations/supabase/client';
 import { useCart } from '@/contexts/CartContext';

@@ -1,5 +1,5 @@
 import { getCdnImageUrl } from "@/lib/cdn";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Verified, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";

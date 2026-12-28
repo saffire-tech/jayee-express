@@ -31,7 +31,7 @@ import {
 import { Search, MoreHorizontal, Star, StarOff, Eye, EyeOff, Trash2, ExternalLink } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import {
   Pagination,
   PaginationContent,
