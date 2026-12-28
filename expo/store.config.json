@@ -1,0 +1,31 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Jayee Express: Local Shopping",
+        "subtitle": "Browse shops and products",
+        "description": "Discover what your local shops have on offer, all in one place.\n\nJayee Express lets you browse shops near you and see what each one has listed today. Open a shop to look through its products, then tap any item to see its details.\n\nThe Shop tab is your starting point for finding products. The Shops tab shows the stores that are open in your area, so you always know where to look.\n\nSimple, clean and fast. Open the app, pick a shop and start exploring.",
+        "keywords": [
+          "marketplace",
+          "store",
+          "vendors",
+          "buy",
+          "catalog",
+          "deals",
+          "nearby"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Jayee Express",
+        "shortDescription": "Browse local shops and explore the products each one has listed today.",
+        "fullDescription": "Jayee Express is a simple way to explore local shopping from your phone. Open the app to see the shops that are open in your area and check what they have listed today.\n\nThe Shop tab is the place to start looking for products. Scroll through the items on offer, then tap any product to open its own page with more details.\n\nWhen you would rather start with a store, switch to the Shops tab. It lists the shops that are open near you. Choose one to browse its current listings. If a shop has nothing listed for the day, the page says so, which saves you time.\n\nWhat you can do:\n- Browse products on the Shop tab\n- See which shops are open in your area\n- Open a shop to view what it has listed today\n- View a dedicated page for each product\n\nThe layout is clean, quick to learn and easy to use with one hand. Whether you want to compare stores or just see what is available nearby, everything is a few taps away.\n\nInstall the app, pick a shop and start browsing."
+      }
+    }
+  }
+}
