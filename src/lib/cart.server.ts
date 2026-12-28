@@ -3,6 +3,7 @@ import type { z } from "zod/v4";
 
 import type { Database } from "@/integrations/supabase/types";
 import type { Cart } from "@/lib/api-schemas/shopping";
+import { foodOrderDates } from "@/lib/menuDays";
 import { choiceLabel, deliveryBlock, orderDateLabel } from "@/lib/shopping";
 
 type Db = SupabaseClient<Database>;
@@ -31,6 +32,7 @@ type LineRow = {
     price: number | string;
     image_url: string | null;
     is_active: boolean | null;
+    menu_days: number[] | null;
     store: StoreRow | null;
   } | null;
 };
@@ -49,7 +51,7 @@ export async function loadCart(supabase: Db, userId: string): Promise<LoadedCart
   const { data, error } = await supabase
     .from("cart_items")
     .select(
-      "id, product_id, quantity, variant_id, color, size, material, menu_date, product:products(id, name, price, image_url, is_active, store:stores(id, name, delivery_enabled, online_payment_enabled, latitude, longitude, is_scs_corner))",
+      "id, product_id, quantity, variant_id, color, size, material, menu_date, product:products(id, name, price, image_url, is_active, menu_days, store:stores(id, name, delivery_enabled, online_payment_enabled, latitude, longitude, is_scs_corner))",
     )
     .eq("user_id", userId)
     .order("created_at");
@@ -102,6 +104,10 @@ export async function loadCart(supabase: Db, userId: string): Promise<LoadedCart
       itemCount += row.quantity;
       buyable.push({ productId: row.product_id, variantId: row.variant_id, quantity: row.quantity, menuDate: row.menu_date, shop, direct });
       if (needsChoice) blocker ??= `Choose an option for "${name}" first.`;
+      // Re-check at checkout: a saved day may have expired or the shop's menu may have changed.
+      if (product.menu_days?.length && !foodOrderDates(product.menu_days).some((day) => day.date === row.menu_date)) {
+        blocker ??= `Choose a new day for "${name}".`;
+      }
     } else {
       blocker ??= `Remove "${name}" to continue: it is no longer available.`;
     }

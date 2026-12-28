@@ -75,6 +75,7 @@
 - [ ] Google sign-in in the app (website has it; the app is email and password only for now)
 - [ ] Public account-deletion page on the website (Google Play asks for its address at submission)
 - [x] Stage 2: cart, product options and menu days, pickup or delivery, in-app and direct MoMo checkout, orders, cancelling within 15 minutes, confirming receipt and writing a review
+- [x] Address checkout safety review: re-check saved meal dates against the current Accra ordering window and menu before starting payment; retain the line for removal or date replacement.
 - [ ] Check Stage 2 while signed in: add to cart, checkout both ways, pay, cancel, confirm receipt, review (needs a real account; signed-in checks are not available for this project's backend)
 - [ ] Other buyers' reviews on product pages in the app (needs report and block controls for the stores)
 - [ ] Stage 3: messages, bookings, notifications and help in the app
