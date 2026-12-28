@@ -49,7 +49,7 @@ const StoreDeliverySettings = ({ storeId, initialEnabled }: { storeId: string; i
     setSaving(true);
     const { error } = await supabase.from("stores").update({ delivery_enabled: next } as any).eq("id", storeId);
     setSaving(false);
-    if (error) return toast.error("Couldn't update delivery setting");
+    if (error) { toast.error("Couldn't update delivery setting"); return; }
     setEnabled(next);
     toast.success(next ? "Delivery turned on" : "Delivery off — customers will see pickup only");
   };
@@ -59,7 +59,7 @@ const StoreDeliverySettings = ({ storeId, initialEnabled }: { storeId: string; i
     setInviting(true);
     const { error } = await (supabase.rpc as any)("invite_rider", { _store_id: storeId, _contact: contact.trim() });
     setInviting(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Invite sent");
     setContact("");
     load();
@@ -67,7 +67,7 @@ const StoreDeliverySettings = ({ storeId, initialEnabled }: { storeId: string; i
 
   const remove = async (id: string) => {
     const { error } = await (supabase.rpc as any)("remove_store_rider", { _id: id });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setRiders((r) => r.filter((x) => x.id !== id));
   };
 

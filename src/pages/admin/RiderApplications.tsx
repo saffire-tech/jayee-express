@@ -21,7 +21,7 @@ const RiderApplications = () => {
   const [action, setAction] = useState<"approve" | "reject" | "edit-fee" | null>(null);
   const [monthlyFee, setMonthlyFee] = useState("50");
   const [reason, setReason] = useState("");
-  const [docs, setDocs] = useState<{ card?: string; photo?: string }>({});
+  const [docs, setDocs] = useState<{ card?: string | undefined; photo?: string | undefined }>({});
 
   const { data: apps = [], isLoading } = useQuery({
     queryKey: ["rider-applications", tab],

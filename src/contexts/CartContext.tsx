@@ -10,18 +10,18 @@ interface CartItem {
   id: string;
   product_id: string;
   quantity: number;
-  variant_id?: string | null;
-  color?: string | null;
-  size?: string | null;
-  material?: string | null;
-  menu_date?: string | null;
+  variant_id?: string | null | undefined;
+  color?: string | null | undefined;
+  size?: string | null | undefined;
+  material?: string | null | undefined;
+  menu_date?: string | null | undefined;
   product?: {
     id: string;
     name: string;
     price: number;
     image_url: string | null;
     store_id: string;
-  } | null;
+  } | null | undefined;
 }
 
 interface CartContextType {
@@ -30,7 +30,7 @@ interface CartContextType {
   addToCart: (
     productId: string, 
     quantity?: number, 
-    variantMeta?: { variantId?: string | null; color?: string | null; size?: string | null; material?: string | null; menuDate?: string | null }
+    variantMeta?: { variantId?: string | null | undefined; color?: string | null | undefined; size?: string | null | undefined; material?: string | null | undefined; menuDate?: string | null | undefined }
   ) => Promise<void>;
   removeFromCart: (itemId: string) => Promise<void>;
   updateQuantity: (itemId: string, quantity: number) => Promise<void>;
@@ -53,7 +53,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [productsWithVariants, setProductsWithVariants] = useState<Set<string>>(new Set());
   const [picker, setPicker] = useState<{
     productId: string;
-    name?: string;
+    name?: string | undefined;
     onConfirm: (v: PickedVariant) => void;
   } | null>(null);
 
@@ -143,7 +143,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCartWithMeta = async (
     productId: string, 
     quantity = 1, 
-    variantMeta?: { variantId?: string | null; color?: string | null; size?: string | null; material?: string | null; menuDate?: string | null }
+    variantMeta?: { variantId?: string | null | undefined; color?: string | null | undefined; size?: string | null | undefined; material?: string | null | undefined; menuDate?: string | null | undefined }
   ) => {
     if (!user) {
       toast.error('Please login to add items to cart');
@@ -200,7 +200,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCart = async (
     productId: string,
     quantity = 1,
-    variantMeta?: { variantId?: string | null; color?: string | null; size?: string | null; material?: string | null; menuDate?: string | null }
+    variantMeta?: { variantId?: string | null | undefined; color?: string | null | undefined; size?: string | null | undefined; material?: string | null | undefined; menuDate?: string | null | undefined }
   ) => {
     if (!user) {
       toast.error('Please login to add items to cart');

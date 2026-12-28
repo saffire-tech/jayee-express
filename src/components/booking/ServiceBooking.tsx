@@ -69,7 +69,7 @@ const ServiceBooking = ({ storeId, ownerId }: { storeId: string; ownerId: string
       _service_id: service.id, _kind: kind, _date: kind === "queue" ? toISODate(new Date()) : date, _slot_start: kind === "slot" ? slot : null,
     });
     setSubmitting(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setService(null);
     if (Number(res?.deposit) > 0) setPay({ bookingId: res.booking_id, amount: Number(res.deposit) });
     else { toast.success("You're booked!"); navigate("/bookings"); }

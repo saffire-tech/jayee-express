@@ -13,7 +13,7 @@ interface StoreInfo {
   name: string;
   latitude: number | null;
   longitude: number | null;
-  delivery_enabled?: boolean | null;
+  delivery_enabled?: boolean | null | undefined;
 }
 
 interface DeliveryOptionProps {
@@ -21,10 +21,10 @@ interface DeliveryOptionProps {
   onDeliveryChange: (data: {
     deliveryType: 'pickup' | 'delivery';
     deliveryFee: number;
-    deliveryLatitude?: number;
-    deliveryLongitude?: number;
-    deliveryAddress?: string;
-    deliveryLandmark?: string;
+    deliveryLatitude?: number | undefined;
+    deliveryLongitude?: number | undefined;
+    deliveryAddress?: string | undefined;
+    deliveryLandmark?: string | undefined;
   }) => void;
 }
 
@@ -180,7 +180,7 @@ const DeliveryOption = ({ stores, onDeliveryChange }: DeliveryOptionProps) => {
                   </p>
                 ))}
               {routeInfo.length === 1 && (
-                <p className="text-xs text-muted-foreground">Distance: {routeInfo[0].km.toFixed(1)} km</p>
+                <p className="text-xs text-muted-foreground">Distance: {routeInfo[0]?.km.toFixed(1)} km</p>
               )}
               <p>
                 Estimated delivery cost: <strong>about GH¢{deliveryFee.toFixed(2)}</strong>

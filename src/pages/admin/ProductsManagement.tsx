@@ -98,7 +98,7 @@ export default function ProductsManagement() {
   });
 
   const updateProductMutation = useMutation({
-    mutationFn: async ({ productId, updates }: { productId: string; updates: Record<string, boolean> }) => {
+    mutationFn: async ({ productId, updates }: { productId: string; updates: Pick<import("@/integrations/supabase/types").Database["public"]["Tables"]["products"]["Update"], "is_active" | "is_featured"> }) => {
       const { error } = await supabase.from('products').update(updates).eq('id', productId);
       if (error) throw error;
     },

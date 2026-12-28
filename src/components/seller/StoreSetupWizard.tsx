@@ -17,10 +17,10 @@ interface StoreSetupWizardProps {
     phone: string;
     campus: string;
     city: string;
-    cover_url?: string;
-    logo_url?: string;
-    latitude?: number;
-    longitude?: number;
+    cover_url?: string | undefined;
+    logo_url?: string | undefined;
+    latitude?: number | undefined;
+    longitude?: number | undefined;
   }) => Promise<unknown>;
 }
 

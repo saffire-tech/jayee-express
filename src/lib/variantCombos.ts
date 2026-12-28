@@ -1,12 +1,12 @@
 export interface ComboRow {
-  barcode?: string | null;
+  barcode?: string | null | undefined;
   color: string;
   size: string;
   material: string;
   stock: number;
-  imageUrl?: string | null;
-  price?: number | null;
-  description?: string | null;
+  imageUrl?: string | null | undefined;
+  price?: number | null | undefined;
+  description?: string | null | undefined;
   enabled: boolean;
 }
 

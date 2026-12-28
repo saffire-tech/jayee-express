@@ -64,14 +64,14 @@ export default function WhatsAppStatusShare({ products, shopName }: { products: 
 
   const prepare = async () => {
     const list = eligible.filter((p) => selected.has(p.id));
-    if (!list.length) return toast.error("Pick at least one product.");
+    if (!list.length) { toast.error("Pick at least one product."); return; }
     const run = ++preparation.current;
     try {
       const files: File[] = [];
       for (let i = 0; i < list.length; i++) {
         if (preparation.current !== run) return;
         setBusy(`Preparing ${i + 1} of ${list.length}…`);
-        files.push(await makeStatusCard(list[i], shopName));
+        files.push(await makeStatusCard(list[i]!, shopName));
       }
       if (preparation.current !== run) return;
       setBatches(chunk(files)); setNext(0);

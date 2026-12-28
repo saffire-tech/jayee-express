@@ -149,7 +149,7 @@ const StorePage = () => {
     if (servicesError) {
       console.error('Error fetching web services:', servicesError);
     } else {
-      setWebServices(servicesData || []);
+      setWebServices((servicesData || []).map(s => ({...s, icon: s.icon ?? "link"})));
     }
 
     setLoading(false);

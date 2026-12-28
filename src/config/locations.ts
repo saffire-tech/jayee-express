@@ -1,7 +1,7 @@
 export interface LocationGroup {
   id: string;
   name: string;
-  city?: string;
+  city?: string | undefined;
   locations: string[];
 }
 

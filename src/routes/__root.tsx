@@ -1,5 +1,5 @@
 import { useState, useEffect, Suspense, type ReactNode } from "react";
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts, useRouter } from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Outlet, Scripts, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { HelmetProvider } from "react-helmet-async";
@@ -17,8 +17,6 @@ import InventorySync from "@/components/InventorySync";
 import { PWABadgeManager } from "@/components/PWABadgeManager";
 import { PushNotificationManager } from "@/components/PushNotificationManager";
 import RequireCity from "@/components/auth/RequireCity";
-import MobileTabBar from "@/components/layout/MobileTabBar";
-import { FloatingHelpButton } from "@/components/help/FloatingHelpButton";
 import NotFound from "@/pages/NotFound";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { useLocation } from "@/lib/router-compat";
@@ -69,7 +67,7 @@ function RootComponent() {
               <InventorySync /><PWABadgeManager /><PushNotificationManager /><RequireCity />
               <AdminProvider><CartProvider>
                 <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
-                  <Outlet /><MobileTabBar /><FloatingHelpButton />
+                  <Outlet />
                 </Suspense>
               </CartProvider></AdminProvider>
             </AuthProvider>
@@ -79,7 +77,7 @@ function RootComponent() {
     </HelmetProvider>
   );
 }
-function RootError({ error, reset }: { error: Error; reset: () => void }) {
+function RootError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => { console.error(error); reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
   return <main className="min-h-screen flex flex-col items-center justify-center gap-4 bg-background text-foreground"><h1 className="text-2xl font-bold">This page didn't load</h1><p>Please try again.</p><button className="rounded-lg bg-primary text-primary-foreground px-4 py-2" onClick={() => { router.invalidate(); reset(); }}>Try again</button><a href="/" className="underline">Go home</a></main>;
@@ -87,7 +85,7 @@ function RootError({ error, reset }: { error: Error; reset: () => void }) {
 
 const HEAD_META = [
   {
-    "charset": "UTF-8"
+    "charSet": "utf-8"
   },
   {
     "name": "viewport",

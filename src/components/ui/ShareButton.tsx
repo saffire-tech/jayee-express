@@ -13,9 +13,9 @@ import { PUBLIC_SITE_URL } from '@/lib/siteUrl';
 interface ShareButtonProps {
   url: string;
   title: string;
-  description?: string;
-  variant?: 'default' | 'outline' | 'ghost';
-  size?: 'default' | 'sm' | 'lg' | 'icon';
+  description?: string | undefined;
+  variant?: 'default' | 'outline' | 'ghost' | undefined;
+  size?: 'default' | 'sm' | 'lg' | 'icon' | undefined;
 }
 
 const ShareButton = ({ url, title, description, variant = 'outline', size = 'default' }: ShareButtonProps) => {

@@ -28,18 +28,18 @@ export interface Store {
 }
 
 export interface ProductVariantInput {
-  barcode?: string | null;
+  barcode?: string | null | undefined;
   color: string;
   size: string;
   material: string;
   stock: number;
-  imageUrl?: string | null;
-  price?: number | null;
-  description?: string | null;
+  imageUrl?: string | null | undefined;
+  price?: number | null | undefined;
+  description?: string | null | undefined;
 }
 
 export interface Product {
-  barcode?: string | null;
+  barcode?: string | null | undefined;
   id: string;
   store_id: string;
   name: string;
@@ -48,7 +48,7 @@ export interface Product {
   category: string;
   image_url: string | null;
   images: string[];
-  video_url?: string | null;
+  video_url?: string | null | undefined;
   is_service: boolean;
   is_active: boolean;
   stock: number;
@@ -66,25 +66,29 @@ export interface Order {
   notes: string | null;
   created_at: string;
   updated_at: string;
-  buyer?: { full_name: string | null };
-  order_items?: OrderItem[];
+  buyer?: { full_name: string | null } | undefined;
+  order_items?: OrderItem[] | undefined;
 }
 
 export interface OrderItem {
-  variant_id?: string | null;
+  variant_id?: string | null | undefined;
   id: string;
   order_id: string;
   product_id: string;
   quantity: number;
   price: number;
-  color?: string | null;
-  size?: string | null;
-  material?: string | null;
-  created_at?: string;
-  product?: { name: string; image_url: string | null };
+  color?: string | null | undefined;
+  size?: string | null | undefined;
+  material?: string | null | undefined;
+  created_at?: string | undefined;
+  product?: { name: string; image_url: string | null } | undefined;
   // Variant metadata returned by fetches (nullable)
-  variant?: { id: string; image_url?: string | null; price?: number | null } | null;
+  variant?: { id: string; image_url?: string | null | undefined; price?: number | null | undefined } | null | undefined;
 }
+
+const normalizeProduct = (row: import('@/integrations/supabase/types').Database['public']['Tables']['products']['Row']): Product => ({
+  ...row, images: row.images ?? [], is_service: row.is_service ?? false, is_active: row.is_active ?? false, stock: row.stock ?? 0, views: row.views ?? 0,
+});
 
 export const useStore = () => {
   const { user } = useAuth();
@@ -109,7 +113,7 @@ export const useStore = () => {
       console.error("Error fetching store:", error);
       return null;
     }
-    return data;
+    return data ? { ...data, is_verified: data.is_verified ?? false, is_active: data.is_active ?? false, total_views: data.total_views ?? 0, total_sales: data.total_sales ?? 0 } : null;
   };
 
   const fetchProducts = async (storeId: string) => {
@@ -123,7 +127,7 @@ export const useStore = () => {
       console.error("Error fetching products:", error);
       return [];
     }
-    return data || [];
+    return (data || []).map(normalizeProduct);
   };
 
   const fetchOrders = async (storeId: string) => {
@@ -218,7 +222,7 @@ export const useStore = () => {
     };
   }, [user, store?.id]);
 
-  const createStore = async (data: { name: string; description: string; location: string; phone: string; campus: string; city: string; cover_url?: string; logo_url?: string; latitude?: number; longitude?: number }) => {
+  const createStore = async (data: { name: string; description: string; location: string; phone: string; campus: string; city: string; cover_url?: string | undefined; logo_url?: string | undefined; latitude?: number | undefined; longitude?: number | undefined }) => {
     if (!user) throw new Error("Not authenticated");
 
     let city = data.city;
@@ -260,7 +264,7 @@ export const useStore = () => {
 
       if (error) throw error;
 
-      setStore(newStore);
+      setStore({ ...newStore, is_verified: newStore.is_verified ?? false, is_active: newStore.is_active ?? false, total_views: newStore.total_views ?? 0, total_sales: newStore.total_sales ?? 0 });
       try {
         await supabase.functions.invoke("notify-app-email", {
           body: {
@@ -302,25 +306,25 @@ export const useStore = () => {
   };
 
   const createProduct = async (
-    data: Omit<Product, "id" | "store_id" | "views" | "created_at" | "updated_at"> & { variants?: ProductVariantInput[] }
+    data: Omit<Product, "id" | "store_id" | "views" | "created_at" | "updated_at"> & { variants?: ProductVariantInput[] | undefined }
   ) => {
     if (!store) throw new Error("No store found");
 
     const { variants, ...productData } = data;
 
     const { data: newProduct, error } = await supabase.rpc("save_catalog_product", {
-      _store_id: store.id, _product_id: null,
+      _store_id: store.id, _product_id: null as unknown as string, // RPC accepts null for creation; generated signature omits null.
       _data: productData as unknown as import('@/integrations/supabase/types').Json,
       _variants: (variants ?? []) as unknown as import('@/integrations/supabase/types').Json,
     });
     if (error) { toast({ title: "Cannot add product", description: error.message, variant: "destructive" }); throw error; }
 
-    setProducts([newProduct, ...products]);
+    setProducts([normalizeProduct(newProduct), ...products]);
     toast({ title: "Product added!" });
-    return newProduct;
+    return normalizeProduct(newProduct);
   };
 
-  const updateProduct = async (productId: string, updates: Partial<Product> & { variants?: ProductVariantInput[] }) => {
+  const updateProduct = async (productId: string, updates: Partial<Product> & { variants?: ProductVariantInput[] | undefined }) => {
     const { variants, ...productData } = updates;
 
     if (!store) throw new Error("No store found");

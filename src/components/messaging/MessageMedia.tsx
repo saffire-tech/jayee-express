@@ -7,9 +7,9 @@ import { humanSize, type MediaKind } from '@/lib/messageMedia';
 interface Props {
   url: string;
   type: MediaKind;
-  name?: string | null;
-  size?: number | null;
-  mime?: string | null;
+  name?: string | null | undefined;
+  size?: number | null | undefined;
+  mime?: string | null | undefined;
   isOwn: boolean;
 }
 

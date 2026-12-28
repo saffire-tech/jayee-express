@@ -12,8 +12,8 @@ describe("daily menu days", () => {
   it("customers can order today and pre-order for the rest of the week (7 days)", () => {
     const days = next7Days(new Date(2026, 11, 5));
     expect(days).toHaveLength(7);
-    expect(days[0].date).toBe("2026-12-05");
-    expect(days[6].date).toBe("2026-12-11");
+    expect(days[0]?.date).toBe("2026-12-05");
+    expect(days[6]?.date).toBe("2026-12-11");
     expect(isoDow(new Date(2026, 11, 5))).toBe(6); // Saturday
   });
 });

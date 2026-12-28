@@ -10,7 +10,7 @@ const networkLabel = (p?: string | null) =>
   !p ? "Mobile Money" : /mtn/i.test(p) ? "MTN MoMo" : /voda|telecel/i.test(p) ? "Telecel Cash" : /airtel|tigo/i.test(p) ? "AirtelTigo Money" : p;
 
 /** Shown to the buyer of a direct-MoMo order. The number only loads once the shop has confirmed. */
-const DirectPaymentCard = ({ orderId, status, paymentStatus, reference: bookingReference }: { orderId: string; status: string; paymentStatus?: string | null; reference?: string | null }) => {
+const DirectPaymentCard = ({ orderId, status, paymentStatus, reference: bookingReference }: { orderId: string; status: string; paymentStatus?: string | null | undefined; reference?: string | null | undefined }) => {
   const [details, setDetails] = useState<Details | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const confirmed = status === "confirmed" || status === "completed";
@@ -66,14 +66,14 @@ const DirectPaymentCard = ({ orderId, status, paymentStatus, reference: bookingR
     </Button>
   );
 
-  const Row = ({ title, value, k, copyValue, sub }: { title: string; value: string; k: string; copyValue: string; sub?: string | null }) => (
+  const Row = ({ title, value, k, copyValue, sub }: { title: string; value: string; k: string; copyValue: string; sub?: string | null | undefined }) => (
     <div className="flex items-center justify-between gap-3 rounded-md bg-background p-3 border border-border">
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{title}</p>
         <p className="text-lg font-bold tracking-wide break-all">{value}</p>
         {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
       </div>
-      <CopyBtn k={k} text={copyValue} label={title.split(" ")[0]} />
+      <CopyBtn k={k} text={copyValue} label={title.split(" ")[0] ?? title} />
     </div>
   );
 

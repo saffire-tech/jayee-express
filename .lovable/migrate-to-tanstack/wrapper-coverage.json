@@ -1,0 +1,720 @@
+[
+  {
+    "routePath": "/",
+    "routeFile": "src/routes/index.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/auth",
+    "routeFile": "src/routes/auth.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/reset-password",
+    "routeFile": "src/routes/reset-password.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/select-city",
+    "routeFile": "src/routes/select-city.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/.lovable/oauth/consent",
+    "routeFile": "src/routes/[.]lovable/oauth/consent.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/profile",
+    "routeFile": "src/routes/profile.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/purchases",
+    "routeFile": "src/routes/purchases.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/seller",
+    "routeFile": "src/routes/seller/index.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/seller/pos",
+    "routeFile": "src/routes/seller/pos.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/seller/bookings",
+    "routeFile": "src/routes/seller/bookings.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/bookings",
+    "routeFile": "src/routes/bookings.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/products",
+    "routeFile": "src/routes/products/index.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/product/:id",
+    "routeFile": "src/routes/product/$id.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/products/:id",
+    "routeFile": "src/routes/products/$id.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/service/:id",
+    "routeFile": "src/routes/service/$id.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/stores",
+    "routeFile": "src/routes/stores.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/store/:slug",
+    "routeFile": "src/routes/store/$slug.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cart",
+    "routeFile": "src/routes/cart.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/messages",
+    "routeFile": "src/routes/messages.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/notifications",
+    "routeFile": "src/routes/notifications.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin",
+    "routeFile": "src/routes/admin/index.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 171,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/users",
+    "routeFile": "src/routes/admin/users.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 172,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/stores",
+    "routeFile": "src/routes/admin/stores.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 173,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/products",
+    "routeFile": "src/routes/admin/products.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 174,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/orders",
+    "routeFile": "src/routes/admin/orders.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 175,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/reports",
+    "routeFile": "src/routes/admin/reports.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 176,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/riders",
+    "routeFile": "src/routes/admin/riders.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 177,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/payouts",
+    "routeFile": "src/routes/admin/payouts.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 178,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/payments",
+    "routeFile": "src/routes/admin/payments.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 179,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/help",
+    "routeFile": "src/routes/admin/help.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 180,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/emails",
+    "routeFile": "src/routes/admin/emails.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      },
+      {
+        "name": "AdminRoute",
+        "openingTag": "<AdminRoute>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 181,
+          "openingTag": "<AdminRoute>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/help",
+    "routeFile": "src/routes/help.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/delivery",
+    "routeFile": "src/routes/delivery.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/report-issue",
+    "routeFile": "src/routes/report-issue.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/download",
+    "routeFile": "src/routes/download.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/privacy-policy",
+    "routeFile": "src/routes/privacy-policy.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/terms",
+    "routeFile": "src/routes/terms.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/unsubscribe",
+    "routeFile": "src/routes/unsubscribe.tsx",
+    "wrappers": [
+      {
+        "name": "MaintenanceGate",
+        "openingTag": "<MaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "App.tsx (recovered backup)",
+          "line": 148,
+          "openingTag": "<MaintenanceGate>"
+        }
+      }
+    ]
+  }
+]

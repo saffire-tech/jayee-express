@@ -20,5 +20,5 @@ export default defineMcp({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
   }),
-  tools: [searchProducts, getProduct, listStores],
+  tools: [searchProducts, getProduct, listStores].map(({ outputSchema: _outputSchema, ...tool }) => tool),
 });

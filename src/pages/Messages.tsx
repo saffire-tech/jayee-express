@@ -212,7 +212,7 @@ const Messages = () => {
         }
 
         const list: Conversation[] = Array.from(conversationMap.entries()).map(([id, conv]) => {
-          const profile = profiles?.find((p) => p.user_id === id);
+          const profile = profiles?.find((p: { user_id: string; full_name: string | null; avatar_url: string | null }) => p.user_id === id);
           return {
             id,
             otherUserId: id,

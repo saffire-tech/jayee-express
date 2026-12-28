@@ -57,7 +57,7 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
 
   if (!order) return null;
 
-  const status = statusConfig[order.status] || statusConfig.pending;
+  const status = statusConfig[order.status] || { label: "Pending", color: "bg-yellow-500/10 text-yellow-600" };
   const orderData = order as any;
 
   return (
@@ -246,7 +246,7 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
                     setMarking(true);
                     const { error } = await (supabase.rpc as any)("mark_direct_payment_received", { _order_id: order.id });
                     setMarking(false);
-                    if (error) return toast.error(error.message);
+                    if (error) { toast.error(error.message); return; }
                     setPaidDirect(true);
                     toast.success("Marked as paid");
                   }}

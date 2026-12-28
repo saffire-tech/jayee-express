@@ -24,9 +24,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { ScanBarcode } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
-interface Variant { barcode?: string | null; id: string; color: string | null; size: string | null; material: string | null; stock: number; price: number | null }
-interface PosProduct { barcode?: string | null; id: string; name: string; price: number; stock: number | null; image_url: string | null; images: string[] | null; is_active: boolean; product_variants: Variant[] }
-interface CartLine { key: string; product: PosProduct; variant?: Variant; quantity: number; unitPrice: number; available: number }
+interface Variant { barcode?: string | null | undefined; id: string; color: string | null; size: string | null; material: string | null; stock: number; price: number | null }
+interface PosProduct { barcode?: string | null | undefined; id: string; name: string; price: number; stock: number | null; image_url: string | null; images: string[] | null; is_active: boolean; product_variants: Variant[] }
+interface CartLine { key: string; product: PosProduct; variant?: Variant | undefined; quantity: number; unitPrice: number; available: number }
 
 const variantLabel = (v?: Variant) => (v ? [v.color, v.size, v.material].filter(Boolean).join(" / ") : "");
 
@@ -80,7 +80,7 @@ const SellerPOS = () => {
           .select("id,name,price,stock,image_url,images,is_active,barcode,product_variants(id,color,size,material,stock,price,barcode)")
           .eq("store_id", store.id).eq("is_active", true).order("name").order("id").range(offset, offset + 499);
         if (error) throw error;
-        all.push(...(data ?? []));
+        all.push(...(data ?? []).map(p => ({...p, is_active: p.is_active ?? false})));
         if ((data?.length ?? 0) < 500) return all;
       }
     },

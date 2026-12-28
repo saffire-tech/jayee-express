@@ -126,7 +126,7 @@ interface OrderItem {
   product?: {
     name: string;
     image_url: string | null;
-  };
+  } | null;
 }
 
 interface Order {
@@ -156,7 +156,7 @@ interface Order {
     logo_url: string | null;
     latitude?: number | null;
     longitude?: number | null;
-  };
+  } | null;
   order_items: OrderItem[];
 }
 
@@ -212,7 +212,7 @@ const OrderStatusTracker = ({ status }: { status: string }) => {
       {statusSteps.map((step, index) => {
         const isCompleted = index <= currentIndex;
         const isCurrent = index === currentIndex;
-        const config = statusConfig[step];
+        const config = statusConfig[step] ?? { label: "Pending", className: "", icon: <Clock className="h-4 w-4" /> };
         
         return (
           <div key={step} className="flex-1 flex flex-col items-center">
@@ -366,6 +366,7 @@ const PurchaseHistory = () => {
         supabase.removeChannel(channel);
       };
     }
+    return undefined;
   }, [user]);
 
   const fetchOrders = async () => {

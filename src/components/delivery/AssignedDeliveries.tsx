@@ -33,11 +33,11 @@ const BillCard = ({ order, onBilled }: { order: AssignedOrder; onBilled: () => v
       : null;
 
   const send = async () => {
-    if (!isValidRiderFee(suggested, fee)) return toast.error(`Fee must be between GH¢${min} and GH¢${max}`);
+    if (!isValidRiderFee(suggested, fee)) { toast.error(`Fee must be between GH¢${min} and GH¢${max}`); return; }
     setBusy(true);
     const { error } = await (supabase.rpc as any)('bill_delivery', { _order_id: order.id, _fee: fee });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success('Bill sent to the customer');
     onBilled();
   };

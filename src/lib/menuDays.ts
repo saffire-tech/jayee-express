@@ -18,7 +18,7 @@ export const toISODate = (d: Date) =>
 export const next7Days = (from = new Date()) =>
   Array.from({ length: 7 }, (_, i) => {
     const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
-    return { date: toISODate(d), iso: isoDow(d), label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : WEEKDAYS[isoDow(d) - 1].short, day: d.getDate() };
+    return { date: toISODate(d), iso: isoDow(d), label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : WEEKDAYS[isoDow(d) - 1]!.short, day: d.getDate() };
   });
 
 export const isOnMenu = (menuDays: number[] | null | undefined, isoDate: string) =>
@@ -27,7 +27,7 @@ export const isOnMenu = (menuDays: number[] | null | undefined, isoDate: string)
 export const formatMenuDate = (isoDate: string) =>
   new Date(isoDate + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
 
-const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const toMin = (t: string) => { const [h = NaN, m = NaN] = t.split(":").map(Number); return h * 60 + m; };
 const toTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
 /** Start times between opening and closing for a service of `durationMin` minutes. */

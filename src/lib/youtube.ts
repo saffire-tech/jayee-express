@@ -11,7 +11,7 @@ export function getYouTubeId(url: string | null | undefined): string | null {
       if (u.pathname === "/watch") return u.searchParams.get("v");
       const parts = u.pathname.split("/").filter(Boolean);
       // /shorts/<id>, /embed/<id>, /v/<id>, /live/<id>
-      if (["shorts", "embed", "v", "live"].includes(parts[0])) {
+      if (["shorts", "embed", "v", "live"].includes(parts[0] ?? "")) {
         return parts[1] || null;
       }
     }

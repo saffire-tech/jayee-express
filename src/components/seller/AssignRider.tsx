@@ -31,7 +31,7 @@ const AssignRider = ({ orderId, storeId, currentRiderId, deliveryStatus, onAssig
     setBusy(true);
     const { data, error } = await (supabase.rpc as any)("assign_order_rider", { _order_id: orderId, _rider_id: selected });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Rider assigned and notified");
     onAssigned?.(selected, Number((data as any)?.suggested_fee ?? 0));
   };

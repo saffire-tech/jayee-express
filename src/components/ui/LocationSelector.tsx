@@ -9,13 +9,13 @@ import { ChevronLeft, X, MapPin } from 'lucide-react';
 interface LocationSelectorProps {
   value: string;
   onChange: (location: string) => void;
-  placeholder?: string;
-  showAllOption?: boolean;
-  allOptionLabel?: string;
-  className?: string;
-  disabled?: boolean;
+  placeholder?: string | undefined;
+  showAllOption?: boolean | undefined;
+  allOptionLabel?: string | undefined;
+  className?: string | undefined;
+  disabled?: boolean | undefined;
   /** Limit the areas shown to a single city (Accra). */
-  city?: string | null;
+  city?: string | null | undefined;
 }
 
 const LocationSelector = ({
@@ -46,9 +46,9 @@ const LocationSelector = ({
         .order('zone', { ascending: true })
         .order('display_order', { ascending: true });
       if (cancelled || error || !data || data.length === 0) return;
-      const byZone = new Map<string, { locations: string[]; city?: string }>();
+      const byZone = new Map<string, { locations: string[]; city?: string | undefined }>();
       for (const row of data) {
-        const entry = byZone.get(row.zone) || { locations: [], city: (row as { city?: string }).city };
+        const entry: { locations: string[]; city?: string | undefined } = byZone.get(row.zone) || { locations: [], city: row.city };
         entry.locations.push(row.name);
         byZone.set(row.zone, entry);
       }

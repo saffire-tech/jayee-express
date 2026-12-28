@@ -33,12 +33,12 @@ interface MapboxResult {
 }
 
 interface MapPickerProps {
-  latitude?: number | null;
-  longitude?: number | null;
+  latitude?: number | null | undefined;
+  longitude?: number | null | undefined;
   onLocationSelect: (lat: number, lng: number) => void;
-  storeMarkers?: StoreMarker[];
-  className?: string;
-  enableCommunityContributions?: boolean;
+  storeMarkers?: StoreMarker[] | undefined;
+  className?: string | undefined;
+  enableCommunityContributions?: boolean | undefined;
 }
 
 const MapPicker = ({
@@ -64,7 +64,7 @@ const MapPicker = ({
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
 
   // Save-as-pin form state
-  const [pendingPin, setPendingPin] = useState<{ lat: number; lng: number; suggestedName?: string } | null>(null);
+  const [pendingPin, setPendingPin] = useState<{ lat: number; lng: number; suggestedName?: string | undefined } | null>(null);
   const [pinName, setPinName] = useState('');
   const [savingPin, setSavingPin] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -205,7 +205,7 @@ const MapPicker = ({
     setShowSuggestions(false);
     setSearchQuery(res.place_name);
     if (enableCommunityContributions && user) {
-      const short = res.place_name.split(',')[0];
+      const short = res.place_name.split(',')[0] ?? res.place_name;
       setPendingPin({ lat, lng, suggestedName: short });
       setPinName(short);
     }

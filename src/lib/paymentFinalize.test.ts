@@ -19,7 +19,7 @@ describe("rider payment activation", () => {
     };
     await expect(finalizeSuccessfulPayment(supabase, attempt, 0.02)).rejects.toThrow("Subscription storage failed");
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ last_error: "Subscription storage failed" }));
-    expect(update.mock.calls[0][0]).not.toHaveProperty("status");
+    expect(update.mock.calls[0]?.[0]).not.toHaveProperty("status");
   });
 
   it("reports repeat verification without granting another week", async () => {

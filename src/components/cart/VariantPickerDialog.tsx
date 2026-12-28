@@ -21,7 +21,7 @@ interface Variant {
 
 interface Props {
   productId: string | null;
-  productName?: string;
+  productName?: string | undefined;
   open: boolean;
   onCancel: () => void;
   onConfirm: (variant: PickedVariant) => void;

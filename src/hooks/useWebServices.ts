@@ -16,6 +16,8 @@ export interface WebService {
   updated_at: string;
 }
 
+const normalizeWebService = (row: import('@/integrations/supabase/types').Database['public']['Tables']['store_web_services']['Row']): WebService => ({ ...row, icon: row.icon ?? 'link', is_active: row.is_active ?? false, display_order: row.display_order ?? 0 });
+
 export const useWebServices = (storeId: string | null) => {
   const { toast } = useToast();
   const [webServices, setWebServices] = useState<WebService[]>([]);
@@ -36,7 +38,7 @@ export const useWebServices = (storeId: string | null) => {
     if (error) {
       console.error("Error fetching web services:", error);
     } else {
-      setWebServices(data || []);
+      setWebServices((data || []).map(normalizeWebService));
     }
     setLoading(false);
   };
@@ -68,9 +70,9 @@ export const useWebServices = (storeId: string | null) => {
       throw error;
     }
 
-    setWebServices([...webServices, newService]);
+    setWebServices([...webServices, normalizeWebService(newService)]);
     toast({ title: "Web service added!" });
-    return newService;
+    return normalizeWebService(newService);
   };
 
   const updateWebService = async (id: string, updates: Partial<WebService>) => {

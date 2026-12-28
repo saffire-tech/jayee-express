@@ -16,12 +16,13 @@ const StorePaymentSettings = ({ storeId, initialEnabled }: { storeId: string; in
       const row = Array.isArray(data) ? data[0] : null;
       if (!row?.momo_number) {
         setSaving(false);
-        return toast.error("Add your MoMo payout number in the Wallet tab first, so customers know where to pay.");
+        toast.error("Add your MoMo payout number in the Wallet tab first, so customers know where to pay.");
+        return;
       }
     }
     const { error } = await supabase.from("stores").update({ online_payment_enabled: next } as any).eq("id", storeId);
     setSaving(false);
-    if (error) return toast.error("Couldn't update payment setting");
+    if (error) { toast.error("Couldn't update payment setting"); return; }
     setEnabled(next);
     toast.success(next ? "Customers will pay in the app" : "Customers will pay your MoMo number directly");
   };

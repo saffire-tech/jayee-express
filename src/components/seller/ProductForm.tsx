@@ -30,21 +30,21 @@ const categories = [
 ];
 
 export interface ProductVariantInput {
-  barcode?: string | null;
+  barcode?: string | null | undefined;
   color: string;
   size: string;
   material: string;
   stock: number;
-  imageUrl?: string | null;
-  price?: number | null;
-  description?: string | null;
+  imageUrl?: string | null | undefined;
+  price?: number | null | undefined;
+  description?: string | null | undefined;
 }
 
 interface ProductFormProps {
-  product?: Product;
+  product?: Product | undefined;
   /** Restaurants pick which weekdays a dish is on the menu. */
-  isRestaurant?: boolean;
-  onSubmit: (data: Omit<Product, "id" | "store_id" | "views" | "created_at" | "updated_at"> & { variants?: ProductVariantInput[] }) => Promise<void>;
+  isRestaurant?: boolean | undefined;
+  onSubmit: (data: Omit<Product, "id" | "store_id" | "views" | "created_at" | "updated_at"> & { variants?: ProductVariantInput[] | undefined }) => Promise<void>;
   onCancel: () => void;
 }
 

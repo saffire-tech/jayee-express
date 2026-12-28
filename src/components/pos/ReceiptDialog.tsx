@@ -43,7 +43,7 @@ async function loadLogo(url?: string | null, isStoreLogo = true): Promise<string
 }
 
 const ReceiptDialog = ({ receipt, onClose }: Props) => {
-  const [prepared, setPrepared] = useState<{ receipt: ReceiptData; file: File; storeLogo?: string; appLogo?: string } | null>(null);
+  const [prepared, setPrepared] = useState<{ receipt: ReceiptData; file: File; storeLogo?: string | undefined; appLogo?: string | undefined } | null>(null);
   const [prepareError, setPrepareError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   useEffect(() => {

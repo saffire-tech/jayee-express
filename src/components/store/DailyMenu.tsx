@@ -21,7 +21,7 @@ export interface MenuProduct {
 
 const DailyMenu = ({ products }: { products: MenuProduct[] }) => {
   const days = next7Days();
-  const [date, setDate] = useState(days[0].date);
+  const [date, setDate] = useState(days[0]?.date ?? "");
   const { addToCart } = useCart();
   const dishes = products.filter((p) => isOnMenu(p.menu_days, date));
 
@@ -41,7 +41,7 @@ const DailyMenu = ({ products }: { products: MenuProduct[] }) => {
           </button>
         ))}
       </div>
-      {date !== days[0].date && (
+      {date !== (days[0]?.date ?? "") && (
         <p className="mb-4 text-sm text-muted-foreground">Pre-ordering for {formatMenuDate(date)}.</p>
       )}
       {dishes.length === 0 ? (

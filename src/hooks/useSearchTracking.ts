@@ -16,8 +16,8 @@ export const useSearchTracking = () => {
       await supabase.from('user_searches').insert({
         user_id: user.id,
         search_query: searchQuery.trim(),
-        category: category !== 'All' ? category : null,
-        campus: campus !== 'All' ? campus : null,
+        category: category && category !== 'All' ? category : null,
+        campus: campus && campus !== 'All' ? campus : null,
       });
     } catch (error) {
       console.error('Error tracking search:', error);

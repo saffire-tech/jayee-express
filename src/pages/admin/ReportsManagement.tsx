@@ -127,13 +127,13 @@ export default function ReportsManagement() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, status, notes }: { id: string; status: string; notes: string }) => {
-      const updateData: Record<string, unknown> = {
+      const updateData: import("@/integrations/supabase/types").Database["public"]["Tables"]["reports"]["Update"] = {
         status,
         admin_notes: notes || null,
       };
 
       if (status === 'resolved' || status === 'dismissed') {
-        updateData.resolved_at = new Date().toISOString();
+        updateData["resolved_at"] = new Date().toISOString();
       }
 
       const { error } = await supabase.from('reports').update(updateData).eq('id', id);

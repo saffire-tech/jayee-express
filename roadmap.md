@@ -54,3 +54,11 @@
 - [x] Add shared phone scanner to product upload, varieties and POS.
 - [x] Verify barcode lookup, repeat guard, stock limits and duplicate-code rejection (64 unit tests, rollback SQL checks, simulated Code128 camera at phone/desktop sizes).
 - [ ] Test physical phone camera scanning and a signed-in owner sale (requires owner's device; external Supabase sign-in unavailable).
+
+# TanStack Start upgrade
+- [x] Carry over page structure, brand styles, metadata and custom commands.
+- [x] Verify admin and maintenance access gates against the original pages.
+- [x] Repair strict typing and updated-library compatibility errors.
+- [ ] Classify and migrate eligible behind-the-scenes services, then finish the upgrade metadata switch.
+- [ ] Verify real sign-in, payments, notifications and the external-domain deployment (requires user accounts and hosting access).
+- [ ] Re-integrate the custom service worker for returning installed users before deploying the upgrade.

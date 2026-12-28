@@ -35,13 +35,13 @@ export const useOrderNotifications = (storeId: string | null, storeOwnerId: stri
           // Show toast notification
           toast({
             title: "🎉 New Order Received!",
-            description: `Order #${order.id.slice(0, 8)} - ₵${order.total_amount.toFixed(2)}`,
+            description: `Order #${order['id'].slice(0, 8)} - ₵${order['total_amount'].toFixed(2)}`,
             duration: 10000,
           });
 
           // Send push notification to store owner
           if (storeOwnerId) {
-            await sendOrderNotification(storeOwnerId, order.id, order.total_amount);
+            await sendOrderNotification(storeOwnerId, order['id'], order['total_amount']);
           }
 
           // Callback to refresh orders

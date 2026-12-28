@@ -4,12 +4,12 @@ interface SEOProps {
   title: string;
   description: string;
   /** Path-only or absolute. Defaults to the current pathname. */
-  canonicalPath?: string;
-  image?: string;
-  type?: "website" | "article" | "product";
+  canonicalPath?: string | undefined;
+  image?: string | undefined;
+  type?: "website" | "article" | "product" | undefined;
   /** Structured data object (or array of objects). Will be JSON.stringified. */
-  jsonLd?: object | object[];
-  noindex?: boolean;
+  jsonLd?: object | object[] | undefined;
+  noindex?: boolean | undefined;
 }
 
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteUrl";

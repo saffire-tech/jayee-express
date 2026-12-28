@@ -71,7 +71,7 @@ export async function makeStatusCard(p: StatusCardProduct, shopName: string): Pr
 
   ctx.fillStyle = "#f97316"; ctx.fillRect(0, 0, W, 150);
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 56px sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(wrap(ctx, shopName, W - 120, 1)[0], W / 2, 98);
+  ctx.fillText(wrap(ctx, shopName, W - 120, 1)[0] ?? "", W / 2, 98);
 
   ctx.textAlign = "left"; ctx.font = "bold 72px sans-serif"; ctx.fillStyle = "#ffffff";
   wrap(ctx, p.name, W - 120, 2).forEach((l, i) => ctx.fillText(l, 60, 1420 + i * 86));
@@ -81,7 +81,7 @@ export async function makeStatusCard(p: StatusCardProduct, shopName: string): Pr
   ctx.fillStyle = "#f97316"; ctx.fillRect(60, 1720, W - 120, 120);
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 40px sans-serif"; ctx.textAlign = "center";
   const link = `${PUBLIC_SITE_URL.replace(/^https?:\/\//, "")}/products/${p.slug || p.id}`;
-  ctx.fillText(wrap(ctx, link, W - 160, 1)[0], W / 2, 1795);
+  ctx.fillText(wrap(ctx, link, W - 160, 1)[0] ?? "", W / 2, 1795);
 
   let blob: Blob | null = null;
   try { blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.9)); } catch { blob = null; }

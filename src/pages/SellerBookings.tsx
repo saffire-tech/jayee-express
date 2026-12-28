@@ -100,8 +100,8 @@ const TodayQueue = ({ storeId }: { storeId: string }) => {
     setBusy(true);
     const { data, error } = await db.rpc("call_next_booking", { _store_id: storeId });
     setBusy(false);
-    if (error) return toast.error(error.message);
-    if (!data?.called) return toast.info("Nobody is waiting");
+    if (error) { toast.error(error.message); return; }
+    if (!data?.called) { toast.info("Nobody is waiting"); return; }
     toast.success("Customer called");
     for (const n of data.notify || []) {
       sendPushNotification(n.customer_id, { title: "Booking update", body: "Your place in line has changed", data: { type: "booking" as any, bookingId: n.booking_id, url: "/bookings" } });
@@ -111,7 +111,7 @@ const TodayQueue = ({ storeId }: { storeId: string }) => {
 
   const mark = async (id: string, status: "served" | "no_show") => {
     const { error } = await db.rpc("mark_booking", { _booking_id: id, _status: status });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["store-bookings", storeId] });
   };
 
@@ -181,7 +181,7 @@ const ServicesManager = ({ storeId }: { storeId: string }) => {
   });
 
   const add = async () => {
-    if (!form.name.trim() || !form.price) return toast.error("Enter a name and price");
+    if (!form.name.trim() || !form.price) { toast.error("Enter a name and price"); return; }
     setSaving(true);
     const { error } = await db.from("services").insert({
       store_id: storeId, name: form.name.trim(), description: form.description || null, image_url: form.image_url,
@@ -189,7 +189,7 @@ const ServicesManager = ({ storeId }: { storeId: string }) => {
       sort_order: services?.length || 0,
     });
     setSaving(false);
-    if (error) { console.error(error); return toast.error(`Couldn't add the service: ${error.message}`); }
+    if (error) { console.error(error); toast.error(`Couldn't add the service: ${error.message}`); return; }
     setForm(emptyService);
     qc.invalidateQueries({ queryKey: ["owner-services", storeId] });
   };
@@ -246,11 +246,11 @@ const SettingsForm = ({ storeId, onSaved }: { storeId: string; onSaved: () => vo
   if (!s) return <Loader2 className="h-6 w-6 animate-spin" />;
 
   const save = async () => {
-    if (s.open_time >= s.close_time) return toast.error("Closing time must be after opening time");
+    if (s.open_time >= s.close_time) { toast.error("Closing time must be after opening time"); return; }
     setSaving(true);
     const { error } = await db.from("service_settings").upsert({ store_id: storeId, ...s, open_days: [...s.open_days].sort() });
     setSaving(false);
-    if (error) { console.error(error); return toast.error(`Couldn't save settings: ${error.message}`); }
+    if (error) { console.error(error); toast.error(`Couldn't save settings: ${error.message}`); return; }
     toast.success("Settings saved");
     onSaved();
   };

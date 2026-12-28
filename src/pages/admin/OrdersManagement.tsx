@@ -186,7 +186,7 @@ export default function OrdersManagement() {
               <p className="text-center py-8 text-muted-foreground">No orders found</p>
             ) : (
               paginatedOrders.map((order) => {
-                const config = statusConfig[order.status] || statusConfig.pending;
+                const config = statusConfig[order.status] || {color: "text-yellow-600 border-yellow-600", icon: Clock};
                 const StatusIcon = config.icon;
                 return (
                   <MobileCard key={order.id} actions={<OrderActions order={order} />}>
@@ -234,7 +234,7 @@ export default function OrdersManagement() {
                   </TableRow>
                 ) : (
                   paginatedOrders.map((order) => {
-                    const config = statusConfig[order.status] || statusConfig.pending;
+                    const config = statusConfig[order.status] || {color: "text-yellow-600 border-yellow-600", icon: Clock};
                     const StatusIcon = config.icon;
                     return (
                       <TableRow key={order.id}>

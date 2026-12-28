@@ -1,3 +1,4 @@
+import type { Feature } from "geojson";
 import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -12,14 +13,14 @@ interface StoreLocation {
 }
 
 interface DeliveryMapProps {
-  deliveryLocation?: { latitude: number; longitude: number } | null;
-  storeLocations?: StoreLocation[];
+  deliveryLocation?: { latitude: number; longitude: number } | null | undefined;
+  storeLocations?: StoreLocation[] | undefined;
   /** @deprecated Use storeLocations instead */
-  storeLocation?: { latitude: number; longitude: number } | null;
-  buyerLocation?: { latitude: number; longitude: number } | null;
-  showRoute?: boolean;
-  deliveryStatus?: string;
-  className?: string;
+  storeLocation?: { latitude: number; longitude: number } | null | undefined;
+  buyerLocation?: { latitude: number; longitude: number } | null | undefined;
+  showRoute?: boolean | undefined;
+  deliveryStatus?: string | undefined;
+  className?: string | undefined;
 }
 
 const DeliveryMap = ({ deliveryLocation, storeLocations, storeLocation, buyerLocation, showRoute, deliveryStatus, className }: DeliveryMapProps) => {
@@ -36,7 +37,7 @@ const DeliveryMap = ({ deliveryLocation, storeLocations, storeLocation, buyerLoc
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
 
-    const center: [number, number] = allStores.length > 0
+    const center: [number, number] = allStores[0] !== undefined
       ? [allStores[0].longitude, allStores[0].latitude]
       : [0, 0];
 
@@ -139,7 +140,7 @@ const DeliveryMap = ({ deliveryLocation, storeLocations, storeLocation, buyerLoc
         const m = map.current;
         if (!m) return;
 
-        const sourceData: GeoJSON.Feature = {
+        const sourceData: Feature = {
           type: 'Feature',
           properties: {},
           geometry: route.geometry,
@@ -217,13 +218,15 @@ function nearestNeighborOrder(
     let nearestIdx = 0;
     let nearestDist = Infinity;
     for (let i = 0; i < remaining.length; i++) {
-      const d = haversineDistanceSimple(current.lat, current.lng, remaining[i].lat, remaining[i].lng);
+      const d = haversineDistanceSimple(current.lat, current.lng, remaining[i]!.lat, remaining[i]!.lng);
       if (d < nearestDist) {
         nearestDist = d;
         nearestIdx = i;
       }
     }
-    current = remaining.splice(nearestIdx, 1)[0];
+    const nearest = remaining.splice(nearestIdx, 1)[0];
+    if (!nearest) break;
+    current = nearest;
     result.push(current);
   }
   return result;

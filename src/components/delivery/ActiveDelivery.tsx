@@ -23,7 +23,7 @@ interface StoreLocation {
 }
 
 const statusProgression = ['accepted', 'picked_up', 'in_transit', 'delivered'] as const;
-const statusLabels: Record<string, { label: string; icon: React.ReactNode }> = {
+const statusLabels: Record<typeof statusProgression[number], { label: string; icon: React.ReactNode }> = {
   accepted: { label: 'Head to Store', icon: <Navigation className="h-4 w-4" /> },
   picked_up: { label: 'Picked Up', icon: <Package className="h-4 w-4" /> },
   in_transit: { label: 'In Transit', icon: <Truck className="h-4 w-4" /> },
@@ -141,6 +141,7 @@ const ActiveDelivery = ({ orderId, onComplete }: ActiveDeliveryProps) => {
     if (currentIdx >= statusProgression.length - 1) return;
 
     const nextStatus = statusProgression[currentIdx + 1];
+    if (!nextStatus) return;
     setUpdating(true);
 
     try {
@@ -190,7 +191,7 @@ const ActiveDelivery = ({ orderId, onComplete }: ActiveDeliveryProps) => {
                 ? `${allStoreLocations.length} Stores`
                 : order.store?.name || 'Order'}
             </CardTitle>
-            <Badge>{statusLabels[order.delivery_status]?.label || order.delivery_status}</Badge>
+            <Badge>{statusLabels[order.delivery_status as keyof typeof statusLabels]?.label || order.delivery_status}</Badge>
           </div>
           {allStoreLocations.length > 1 && (
             <p className="text-xs text-muted-foreground mt-1">

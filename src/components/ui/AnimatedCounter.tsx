@@ -23,7 +23,7 @@ export function AnimatedCounter({
   const [displayValue, setDisplayValue] = useState(0);
   const startTimeRef = useRef<number | null>(null);
   const startValueRef = useRef(0);
-  const rafRef = useRef<number>();
+  const rafRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     startValueRef.current = displayValue;
@@ -92,7 +92,7 @@ export function CompactCounter({ value, duration = 1500, className }: CompactCou
   const [displayValue, setDisplayValue] = useState(0);
   const startTimeRef = useRef<number | null>(null);
   const startValueRef = useRef(0);
-  const rafRef = useRef<number>();
+  const rafRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     startValueRef.current = displayValue;

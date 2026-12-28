@@ -81,7 +81,7 @@ const PayoutsManagement = () => {
       (profs || []).forEach((p: any) => { profiles[p.user_id] = p.full_name; });
       (rs || []).forEach((r: any) => {
         if (!roles[r.user_id]) roles[r.user_id] = new Set();
-        roles[r.user_id].add(r.role);
+        (roles[r.user_id] ??= new Set()).add(r.role);
       });
     }
     // Determine sellers via stores

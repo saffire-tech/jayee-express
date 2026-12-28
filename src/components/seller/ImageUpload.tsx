@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { compressImage } from "@/lib/imageCompression";
 
 interface ImageUploadProps {
-  currentImageUrl?: string | null;
+  currentImageUrl?: string | null | undefined;
   onImageUploaded: (url: string) => void;
   onImageRemoved: () => void;
 }

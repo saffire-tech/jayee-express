@@ -49,8 +49,8 @@ const useWebPushNotifications = (): PushNotificationState => {
       if (!user) return;
 
       const subscriptionJson = subscription.toJSON();
-      const p256dh = subscriptionJson.keys?.p256dh;
-      const auth = subscriptionJson.keys?.auth;
+      const p256dh = subscriptionJson.keys?.['p256dh'];
+      const auth = subscriptionJson.keys?.['auth'];
 
       if (!p256dh || !auth) {
         throw new Error('Failed to read subscription keys');
@@ -143,8 +143,8 @@ const useWebPushNotifications = (): PushNotificationState => {
       });
 
       const subscriptionJson = subscription.toJSON();
-      const p256dh = subscriptionJson.keys?.p256dh;
-      const auth = subscriptionJson.keys?.auth;
+      const p256dh = subscriptionJson.keys?.['p256dh'];
+      const auth = subscriptionJson.keys?.['auth'];
 
       if (!p256dh || !auth) {
         throw new Error('Failed to get subscription keys');

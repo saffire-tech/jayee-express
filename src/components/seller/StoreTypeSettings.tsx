@@ -40,7 +40,7 @@ const StoreTypeSettings = ({ initialType, initialLocked, onSave }: StoreTypeSett
     }
   };
 
-  const selected = TYPES.find((item) => item.value === type) || TYPES[0];
+  const selected = TYPES.find((item) => item.value === type) || TYPES[0]!;
 
   if (locked) {
     const Icon = selected.icon;

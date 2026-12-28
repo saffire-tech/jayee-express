@@ -39,7 +39,7 @@ const SubscribeDialog = ({ open, onOpenChange }: Props) => {
       .order("display_order", { ascending: true })
       .then(({ data }) => {
         setPlans((data as Plan[]) || []);
-        if (data && data.length && !selected) setSelected(data[0].id);
+        if (data?.[0] && !selected) setSelected(data[0].id);
       });
   }, [open]);
 

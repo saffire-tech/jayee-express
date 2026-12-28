@@ -63,7 +63,7 @@ const MyBookings = () => {
   const cancel = async (b: Booking) => {
     if (!confirm(Number(b.deposit_amount) > 0 ? "Cancel this booking? Your deposit will not be refunded." : "Cancel this booking?")) return;
     const { error } = await db.rpc("cancel_my_booking", { _booking_id: b.id });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Booking cancelled");
     qc.invalidateQueries({ queryKey: ["my-bookings"] });
   };

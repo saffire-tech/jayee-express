@@ -33,7 +33,7 @@ const RiderInvites = ({ onChange }: { onChange?: () => void }) => {
 
   const respond = async (id: string, accept: boolean) => {
     const { error } = await (supabase.rpc as any)('respond_rider_invite', { _id: id, _accept: accept });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(accept ? 'You are now a rider for this shop' : 'Invite declined');
     await load();
     onChange?.();

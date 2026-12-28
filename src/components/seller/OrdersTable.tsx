@@ -39,7 +39,7 @@ const OrdersTable = ({ orders, onUpdateStatus, storeLocation }: OrdersTableProps
   return (
     <div className="space-y-4">
       {orders.map((order) => {
-        const status = statusConfig[order.status];
+        const status = statusConfig[order.status as keyof typeof statusConfig] ?? statusConfig.pending;
         const StatusIcon = status.icon;
 
         return (

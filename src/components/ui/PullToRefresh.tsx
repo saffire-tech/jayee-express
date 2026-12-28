@@ -19,14 +19,14 @@ export function PullToRefresh({ onRefresh, children, className }: PullToRefreshP
   const isPulling = useRef(false);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    if (containerRef.current?.scrollTop === 0 && !isRefreshing) {
+    if (containerRef.current?.scrollTop === 0 && !isRefreshing && e.touches[0]) {
       startY.current = e.touches[0].clientY;
       isPulling.current = true;
     }
   }, [isRefreshing]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (!isPulling.current || isRefreshing) return;
+    if (!isPulling.current || isRefreshing || !e.touches[0]) return;
     
     const currentY = e.touches[0].clientY;
     const diff = currentY - startY.current;

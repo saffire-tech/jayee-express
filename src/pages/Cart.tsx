@@ -21,8 +21,8 @@ interface StoreInfo {
   name: string;
   latitude: number | null;
   longitude: number | null;
-  delivery_enabled?: boolean | null;
-  online_payment_enabled?: boolean | null;
+  delivery_enabled?: boolean | null | undefined;
+  online_payment_enabled?: boolean | null | undefined;
 }
 
 const Cart = () => {
@@ -45,10 +45,10 @@ const Cart = () => {
   const [deliveryData, setDeliveryData] = useState<{
     deliveryType: 'pickup' | 'delivery';
     deliveryFee: number;
-    deliveryLatitude?: number;
-    deliveryLongitude?: number;
-    deliveryAddress?: string;
-    deliveryLandmark?: string;
+    deliveryLatitude?: number | undefined;
+    deliveryLongitude?: number | undefined;
+    deliveryAddress?: string | undefined;
+    deliveryLandmark?: string | undefined;
   }>({ deliveryType: 'pickup', deliveryFee: 0 });
 
   const [cartStores, setCartStores] = useState<StoreInfo[]>([]);
@@ -77,7 +77,7 @@ const Cart = () => {
       return;
     }
 
-    const uniqueStoreIds = [...new Set(items.map((item) => item.product.store_id))];
+    const uniqueStoreIds = [...new Set(items.flatMap((item) => item.product ? [item.product.store_id] : []))];
 
     supabase
       .from('stores')
@@ -113,8 +113,8 @@ const Cart = () => {
   };
 
   const directStoreIds = new Set(cartStores.filter((s) => s.online_payment_enabled === false).map((s) => s.id));
-  const directItems = items.filter((i) => directStoreIds.has(i.product?.store_id));
-  const onlineItems = items.filter((i) => !directStoreIds.has(i.product?.store_id));
+  const directItems = items.filter((i) => directStoreIds.has(i.product?.store_id ?? ""));
+  const onlineItems = items.filter((i) => !directStoreIds.has(i.product?.store_id ?? ""));
   const onlineTotal = onlineItems.reduce((sum, i) => sum + Number(i.product?.price || 0) * i.quantity, 0);
 
   const placeDirectOrders = async () => {
@@ -124,7 +124,7 @@ const Cart = () => {
       _delivery: deliveryData,
     });
     setCheckingOut(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     window.dispatchEvent(new Event('inventory-updated'));
     if (onlineItems.length > 0) {
       toast.success('Direct MoMo orders placed. Now pay for the rest in the app.');

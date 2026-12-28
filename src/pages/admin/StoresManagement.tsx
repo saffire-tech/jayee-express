@@ -107,7 +107,7 @@ export default function StoresManagement() {
   const rejected = stores.filter((s) => !s.is_verified && s.rejection_reason);
 
   const updateStoreMutation = useMutation({
-    mutationFn: async ({ storeId, updates }: { storeId: string; updates: Record<string, any> }) => {
+    mutationFn: async ({ storeId, updates }: { storeId: string; updates: import("@/integrations/supabase/types").Database["public"]["Tables"]["stores"]["Update"] }) => {
       const { error } = await supabase.from('stores').update(updates).eq('id', storeId);
       if (error) throw error;
     },

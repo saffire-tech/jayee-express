@@ -183,6 +183,7 @@ const ProductDetail = () => {
   }, [id]);
 
   const fetchProduct = async () => {
+    if (!id) return;
     const { data, error } = await supabase
       .from('products')
       .select(`
@@ -207,6 +208,7 @@ const ProductDetail = () => {
   };
 
   const fetchVariants = async () => {
+    if (!id) return;
     const { data, error } = await supabase
       .from('product_variants')
       .select('id, product_id, color, size, material, stock, price, description, image_url')
@@ -242,6 +244,7 @@ const ProductDetail = () => {
   };
 
   const fetchReviews = async () => {
+    if (!id) return;
     const { data, error } = await supabase
       .from('reviews')
       .select('*')
@@ -356,7 +359,7 @@ const ProductDetail = () => {
   const myReview = user ? reviews.find(r => r.user_id === user.id) : undefined;
 
   const handleSubmitReview = async () => {
-    if (!user) {
+    if (!user || !id) {
       toast.error('Please login to submit a review');
       return;
     }
