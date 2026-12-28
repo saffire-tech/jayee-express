@@ -47,3 +47,5 @@
 
 # Phone app
 - The phone app lives in `expo/` and reads and writes only through zod-declared operations under `src/routes/api/public/`, called via the generated `expo/lib/api.gen.ts`; keep shared schemas in `src/lib/api-schemas/`. Why: installed builds depend on these contracts, so direct table calls from the phone break on schema changes.
+- Phone checkout, payment checks and cancellations call the existing `initialize-payment`, `verify-payment`, `cancel-order-refund` functions and order RPCs from the API routes as the caller; never re-implement payment or refund logic there. Why: one payment path keeps charges, refunds and stock rules identical on web and phone.
+

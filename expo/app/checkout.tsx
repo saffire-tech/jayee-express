@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { refusal } from "@/lib/account";
+import { refusal, useAccount } from "@/lib/account";
 import { checkout, estimateDelivery, type EstimateDeliveryOutput } from "@/lib/api.gen";
 import { useCart } from "@/lib/cart";
 import { formatCedis } from "@/lib/format";
@@ -39,6 +39,7 @@ export default function CheckoutScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { cart, failed, reload, place } = useCart();
+  const { starting, signedIn } = useAccount();
   const [how, setHow] = useState<How>("pickup");
   const [landmark, setLandmark] = useState("");
   const [estimate, setEstimate] = useState<EstimateDeliveryOutput | undefined>(undefined);
@@ -62,6 +63,11 @@ export default function CheckoutScreen() {
       live = false;
     };
   }, [toBuyer, latitude, longitude]);
+
+  // Checkout belongs to a signed-in buyer; anyone else is sent to the cart, which asks them to sign in.
+  useEffect(() => {
+    if (!starting && !signedIn) goToTab("/cart");
+  }, [starting, signedIn]);
 
   if (!cart) {
     return (

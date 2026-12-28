@@ -74,7 +74,10 @@
 - [ ] Check Stage 1 while signed in: sign-in, city, profile edits and account deletion (needs a real account; only signed-out screens were checked)
 - [ ] Google sign-in in the app (website has it; the app is email and password only for now)
 - [ ] Public account-deletion page on the website (Google Play asks for its address at submission)
-- [ ] Cart, checkout, orders and messages in the app
+- [x] Stage 2: cart, product options and menu days, pickup or delivery, in-app and direct MoMo checkout, orders, cancelling within 15 minutes, confirming receipt and writing a review
+- [ ] Check Stage 2 while signed in: add to cart, checkout both ways, pay, cancel, confirm receipt, review (needs a real account; signed-in checks are not available for this project's backend)
+- [ ] Other buyers' reviews on product pages in the app (needs report and block controls for the stores)
+- [ ] Stage 3: messages, bookings, notifications and help in the app
 - [ ] Seller and rider tools in the app (admin dashboard and SCS Corner stay website-only for now)
 - [ ] Publish the website so installed builds reach the new listings, then test on an Android phone
 - [ ] Play Store listing, privacy and account-deletion pages
