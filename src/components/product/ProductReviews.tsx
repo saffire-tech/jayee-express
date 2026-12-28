@@ -224,7 +224,7 @@ export default function ProductReviews({ productId, onReviewChange }: ProductRev
                       onClick={() => setRating(value)}
                       aria-label={`${value} star${value === 1 ? '' : 's'}`}
                       aria-pressed={rating === value}
-                      className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Star
                         className={`h-6 w-6 ${

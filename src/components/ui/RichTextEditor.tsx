@@ -25,7 +25,7 @@ export function RichTextEditor({ value, onChange, placeholder }: Props) {
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
     editorProps: {
       attributes: {
-        class: "prose prose-sm dark:prose-invert max-w-none min-h-[160px] focus:outline-none px-3 py-2",
+        class: "prose prose-sm dark:prose-invert max-w-none min-h-[160px] focus:outline-hidden px-3 py-2",
       },
     },
   });
