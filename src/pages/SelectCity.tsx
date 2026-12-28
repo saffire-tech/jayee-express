@@ -6,10 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import SEO from "@/components/SEO";
+import { CITIES } from "@/lib/api-schemas/account";
 
-const CITIES = [
-  { id: "Accra", description: "Greater Accra Region" },
-] as const;
 
 const SelectCity = () => {
   const navigate = useNavigate();

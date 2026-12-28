@@ -3,6 +3,215 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "deleteMyAccount",
+      "method": "DELETE",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "const": "DELETE"
+          }
+        },
+        "required": [
+          "confirm"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getAppInfo",
+      "method": "GET",
+      "path": "/api/public/app-info",
+      "file": "src/routes/api/public/app-info.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "cities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "passwordResetUrl": {
+            "type": "string"
+          },
+          "siteUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cities",
+          "passwordResetUrl",
+          "siteUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getLegalPage",
+      "method": "GET",
+      "path": "/api/public/legal/$page",
+      "file": "src/routes/api/public/legal.$page.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "page"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "heading",
+                    "subheading",
+                    "paragraph",
+                    "bullets"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "text",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "updated",
+          "blocks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyProfile",
+      "method": "GET",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avatarUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suspended": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fullName",
+          "phone",
+          "area",
+          "city",
+          "avatarUrl",
+          "suspended"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getProduct",
       "method": "GET",
       "path": "/api/public/products/$id",
@@ -300,6 +509,54 @@
       }
     },
     {
+      "name": "listAreas",
+      "method": "GET",
+      "path": "/api/public/areas",
+      "file": "src/routes/api/public/areas.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "areas": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "areas"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listProducts",
       "method": "GET",
       "path": "/api/public/products",
@@ -488,16 +745,114 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "updateMyProfile",
+      "method": "PATCH",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avatarUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suspended": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fullName",
+          "phone",
+          "area",
+          "city",
+          "avatarUrl",
+          "suspended"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/config/locations.ts": "sha256:5ec8a8a6dea6b986218d584dbe0a4aac5a5a2c2a7873f06592d14fdb5582c025",
+    "src/lib/accountDeletion.server.ts": "sha256:3679133b51d6d765cfdd80ec963a42051bcad2515da8d971b3bd85e25e648fc1",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/account.ts": "sha256:e546621cd0002f3a5a6188d092dcc242b892e75d9b2d6640c004e390a9960b2c",
     "src/lib/api-schemas/catalog.ts": "sha256:6337eb664279bd37104a49f0b38e42423d9be0962fe123ba532af20ca043f523",
+    "src/lib/api-schemas/legal.ts": "sha256:507b90cd52bbf26197ba7b16906fab9b1772d2a6aba463dbf068a8a92aa2d4a9",
     "src/lib/menuDays.ts": "sha256:48adc19fbe407d582bce7b9da64aaba01f3b90cec081c6c9666c900904614b04",
     "src/lib/siteUrl.ts": "sha256:f758563b7ced80941a9ee0ea6605fa1cc23a4a1042286fa6ddb6d6a37af4e23b",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/app-info.ts": "sha256:7dcf03f7c21c5c1448b2ed040976930e9e6f7bfac5e196d374667800f51498f6",
+    "src/routes/api/public/areas.ts": "sha256:054e61c44e4bce81eeb0912b77a21654954843601d879e975cf2d375904ad924",
+    "src/routes/api/public/legal.$page.ts": "sha256:d0c739388421075186becfbfb52c1c3d8a1e18fb4d3381fb27b71eb8b1897b56",
+    "src/routes/api/public/me.ts": "sha256:41a2f6e24f15b3b8290ea9e449f82d14fadf0a5c89b93bf5dace9b19add9b34e",
     "src/routes/api/public/products.$id.ts": "sha256:97f7ae9bb7d7992f54bdc58a118966716521d26c415086cde7fc4729194b6ff4",
     "src/routes/api/public/products.ts": "sha256:52d1159ae3a296ab4a3e59cb440ed3e78e97db539d06455037391e1f9a04fda3",
     "src/routes/api/public/shops.$id.ts": "sha256:ee40cfcdbae7df9826455daebf08321ce8749590f392b10cff2bb9bf9207f64e",

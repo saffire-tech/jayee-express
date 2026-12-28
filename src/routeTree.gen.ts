@@ -47,9 +47,13 @@ import { Route as SellerPosRouteImport } from './routes/seller/pos'
 import { Route as ServiceIdRouteImport } from './routes/service/$id'
 import { Route as StoreSlugRouteImport } from './routes/store/$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
+import { Route as ApiPublicAppInfoRouteImport } from './routes/api/public/app-info'
+import { Route as ApiPublicAreasRouteImport } from './routes/api/public/areas'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicProductsRouteImport } from './routes/api/public/products'
 import { Route as ApiPublicShopsRouteImport } from './routes/api/public/shops'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicLegalPageRouteImport } from './routes/api/public/legal.$page'
 import { Route as ApiPublicProductsIdRouteImport } from './routes/api/public/products.$id'
 import { Route as ApiPublicShopsIdRouteImport } from './routes/api/public/shops.$id'
 
@@ -243,6 +247,21 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppInfoRoute = ApiPublicAppInfoRouteImport.update({
+  id: '/api/public/app-info',
+  path: '/api/public/app-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAreasRoute = ApiPublicAreasRouteImport.update({
+  id: '/api/public/areas',
+  path: '/api/public/areas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicProductsRoute = ApiPublicProductsRouteImport.update({
   id: '/api/public/products',
   path: '/api/public/products',
@@ -256,6 +275,11 @@ const ApiPublicShopsRoute = ApiPublicShopsRouteImport.update({
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLegalPageRoute = ApiPublicLegalPageRouteImport.update({
+  id: '/api/public/legal/$page',
+  path: '/api/public/legal/$page',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicProductsIdRoute = ApiPublicProductsIdRouteImport.update({
@@ -308,9 +332,13 @@ export interface FileRoutesByFullPath {
   '/products/': typeof ProductsIndexRoute
   '/seller/': typeof SellerIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/app-info': typeof ApiPublicAppInfoRoute
+  '/api/public/areas': typeof ApiPublicAreasRoute
+  '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/products': typeof ApiPublicProductsRouteWithChildren
   '/api/public/shops': typeof ApiPublicShopsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/legal/$page': typeof ApiPublicLegalPageRoute
   '/api/public/products/$id': typeof ApiPublicProductsIdRoute
   '/api/public/shops/$id': typeof ApiPublicShopsIdRoute
 }
@@ -353,9 +381,13 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsIndexRoute
   '/seller': typeof SellerIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/app-info': typeof ApiPublicAppInfoRoute
+  '/api/public/areas': typeof ApiPublicAreasRoute
+  '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/products': typeof ApiPublicProductsRouteWithChildren
   '/api/public/shops': typeof ApiPublicShopsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/legal/$page': typeof ApiPublicLegalPageRoute
   '/api/public/products/$id': typeof ApiPublicProductsIdRoute
   '/api/public/shops/$id': typeof ApiPublicShopsIdRoute
 }
@@ -399,9 +431,13 @@ export interface FileRoutesById {
   '/products/': typeof ProductsIndexRoute
   '/seller/': typeof SellerIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/app-info': typeof ApiPublicAppInfoRoute
+  '/api/public/areas': typeof ApiPublicAreasRoute
+  '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/products': typeof ApiPublicProductsRouteWithChildren
   '/api/public/shops': typeof ApiPublicShopsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/legal/$page': typeof ApiPublicLegalPageRoute
   '/api/public/products/$id': typeof ApiPublicProductsIdRoute
   '/api/public/shops/$id': typeof ApiPublicShopsIdRoute
 }
@@ -446,9 +482,13 @@ export interface FileRouteTypes {
     | '/products/'
     | '/seller/'
     | '/.lovable/oauth/consent'
+    | '/api/public/app-info'
+    | '/api/public/areas'
+    | '/api/public/me'
     | '/api/public/products'
     | '/api/public/shops'
     | '/api/public/version'
+    | '/api/public/legal/$page'
     | '/api/public/products/$id'
     | '/api/public/shops/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -491,9 +531,13 @@ export interface FileRouteTypes {
     | '/products'
     | '/seller'
     | '/.lovable/oauth/consent'
+    | '/api/public/app-info'
+    | '/api/public/areas'
+    | '/api/public/me'
     | '/api/public/products'
     | '/api/public/shops'
     | '/api/public/version'
+    | '/api/public/legal/$page'
     | '/api/public/products/$id'
     | '/api/public/shops/$id'
   id:
@@ -536,9 +580,13 @@ export interface FileRouteTypes {
     | '/products/'
     | '/seller/'
     | '/.lovable/oauth/consent'
+    | '/api/public/app-info'
+    | '/api/public/areas'
+    | '/api/public/me'
     | '/api/public/products'
     | '/api/public/shops'
     | '/api/public/version'
+    | '/api/public/legal/$page'
     | '/api/public/products/$id'
     | '/api/public/shops/$id'
   fileRoutesById: FileRoutesById
@@ -582,9 +630,13 @@ export interface RootRouteChildren {
   ProductsIndexRoute: typeof ProductsIndexRoute
   SellerIndexRoute: typeof SellerIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicAppInfoRoute: typeof ApiPublicAppInfoRoute
+  ApiPublicAreasRoute: typeof ApiPublicAreasRoute
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicProductsRoute: typeof ApiPublicProductsRouteWithChildren
   ApiPublicShopsRoute: typeof ApiPublicShopsRouteWithChildren
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicLegalPageRoute: typeof ApiPublicLegalPageRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -855,6 +907,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-info': {
+      id: '/api/public/app-info'
+      path: '/api/public/app-info'
+      fullPath: '/api/public/app-info'
+      preLoaderRoute: typeof ApiPublicAppInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/areas': {
+      id: '/api/public/areas'
+      path: '/api/public/areas'
+      fullPath: '/api/public/areas'
+      preLoaderRoute: typeof ApiPublicAreasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/products': {
       id: '/api/public/products'
       path: '/api/public/products'
@@ -874,6 +947,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/version'
       fullPath: '/api/public/version'
       preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/legal/$page': {
+      id: '/api/public/legal/$page'
+      path: '/api/public/legal/$page'
+      fullPath: '/api/public/legal/$page'
+      preLoaderRoute: typeof ApiPublicLegalPageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/products/$id': {
@@ -955,9 +1035,13 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsIndexRoute: ProductsIndexRoute,
   SellerIndexRoute: SellerIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicAppInfoRoute: ApiPublicAppInfoRoute,
+  ApiPublicAreasRoute: ApiPublicAreasRoute,
+  ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicProductsRoute: ApiPublicProductsRouteWithChildren,
   ApiPublicShopsRoute: ApiPublicShopsRouteWithChildren,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicLegalPageRoute: ApiPublicLegalPageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

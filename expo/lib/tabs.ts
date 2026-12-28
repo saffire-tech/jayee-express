@@ -18,6 +18,7 @@ export const tabs: AppTab[] = [
     md: "storefront",
     web: "storefront",
   },
+  { name: "account", title: "Account", sf: { default: "person", selected: "person.fill" }, md: "person", web: "person" },
 ];
 
 export const accent = "#ff5500";

@@ -69,8 +69,11 @@
 
 ## Android app
 - [x] Add the Android app with product and shop browsing on the shared catalogue
-- [ ] Sign-in in the app with existing accounts (the phone's account connection is created at the start of the next request)
+- [x] Stage 1: sign-in, sign-up, password reset, city choice, profile, privacy policy, terms and account deletion in the app (deletion erases personal details, keeps order records)
+- [ ] Check Stage 1 while signed in: sign-in, city, profile edits and account deletion (needs a real account; only signed-out screens were checked)
+- [ ] Google sign-in in the app (website has it; the app is email and password only for now)
+- [ ] Public account-deletion page on the website (Google Play asks for its address at submission)
 - [ ] Cart, checkout, orders and messages in the app
-- [ ] Seller, rider and SCS Corner tools in the app
+- [ ] Seller and rider tools in the app (admin dashboard and SCS Corner stay website-only for now)
 - [ ] Publish the website so installed builds reach the new listings, then test on an Android phone
 - [ ] Play Store listing, privacy and account-deletion pages

@@ -17,6 +17,7 @@ import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
+import { AccountProvider } from "../lib/account";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -99,16 +100,25 @@ export default function RootLayout() {
                 <StatusBar style="auto" />
                 <ExpandHost>
                   <LovableApiGate>
-                    <Stack
-                      screenOptions={{
-                        headerShown: false,
-                        ...platformStackOptions,
-                      }}
-                    >
-                      <Stack.Screen name="(tabs)" />
-                      <Stack.Screen name="product/[id]" options={detailOptions} />
-                      <Stack.Screen name="shop/[id]" options={detailOptions} />
-                    </Stack>
+                    <AccountProvider>
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          ...platformStackOptions,
+                        }}
+                      >
+                        <Stack.Screen name="(tabs)" />
+                        <Stack.Screen name="product/[id]" options={detailOptions} />
+                        <Stack.Screen name="shop/[id]" options={detailOptions} />
+                        <Stack.Screen name="sign-in" options={detailOptions} />
+                        <Stack.Screen name="forgot-password" options={detailOptions} />
+                        <Stack.Screen name="select-city" options={detailOptions} />
+                        <Stack.Screen name="edit-profile" options={{ ...detailOptions, title: "Your details" }} />
+                        <Stack.Screen name="choose-area" options={{ ...detailOptions, title: "Your area" }} />
+                        <Stack.Screen name="legal/[page]" options={detailOptions} />
+                        <Stack.Screen name="delete-account" options={{ ...detailOptions, title: "Delete account" }} />
+                      </Stack>
+                    </AccountProvider>
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />

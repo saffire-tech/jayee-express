@@ -35,6 +35,57 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface DeleteMyAccountInput {
+  confirm: "DELETE";
+}
+export interface DeleteMyAccountOutput {
+  deleted: boolean;
+}
+export function deleteMyAccount(input: DeleteMyAccountInput): Promise<DeleteMyAccountOutput> {
+  return api.delete<DeleteMyAccountOutput>(`/api/public/me` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetAppInfoOutput {
+  cities: {
+    id: string;
+    description: string;
+  }[];
+  passwordResetUrl: string;
+  siteUrl: string;
+}
+export function getAppInfo(): Promise<GetAppInfoOutput> {
+  return api.get<GetAppInfoOutput>(`/api/public/app-info`);
+}
+
+export interface GetLegalPageInput {
+  page: string;
+}
+export interface GetLegalPageOutput {
+  title: string;
+  updated: string;
+  blocks: {
+    kind: "heading" | "subheading" | "paragraph" | "bullets" | "__unknown__";
+    text: string;
+    items: string[];
+  }[];
+}
+export function getLegalPage(input: GetLegalPageInput): Promise<GetLegalPageOutput> {
+  const { page, ...rest } = input;
+  return api.get<GetLegalPageOutput>(`/api/public/legal/${encodeURIComponent(String(page))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"blocks":{"items":{"props":{"kind":{"enum":["heading","subheading","paragraph","bullets"]}}}}}}) as GetLegalPageOutput);
+}
+
+export interface GetMyProfileOutput {
+  fullName: string;
+  phone: string;
+  area: string | null;
+  city: string | null;
+  avatarUrl: string | null;
+  suspended: boolean;
+}
+export function getMyProfile(): Promise<GetMyProfileOutput> {
+  return api.get<GetMyProfileOutput>(`/api/public/me`);
+}
+
 export interface GetProductInput {
   id: string;
 }
@@ -89,6 +140,19 @@ export function getShop(input: GetShopInput): Promise<GetShopOutput> {
   return api.get<GetShopOutput>(`/api/public/shops/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface ListAreasInput {
+  city?: string;
+}
+export interface ListAreasOutput {
+  groups: {
+    name: string;
+    areas: string[];
+  }[];
+}
+export function listAreas(input: ListAreasInput = {}): Promise<ListAreasOutput> {
+  return api.get<ListAreasOutput>(`/api/public/areas` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListProductsInput {
   search?: string;
   category?: string;
@@ -122,4 +186,22 @@ export interface ListShopsOutput {
 }
 export function listShops(): Promise<ListShopsOutput> {
   return api.get<ListShopsOutput>(`/api/public/shops`);
+}
+
+export interface UpdateMyProfileInput {
+  fullName?: string;
+  phone?: string;
+  area?: string | null;
+  city?: string;
+}
+export interface UpdateMyProfileOutput {
+  fullName: string;
+  phone: string;
+  area: string | null;
+  city: string | null;
+  avatarUrl: string | null;
+  suspended: boolean;
+}
+export function updateMyProfile(input: UpdateMyProfileInput = {}): Promise<UpdateMyProfileOutput> {
+  return api.patch<UpdateMyProfileOutput>(`/api/public/me`, input);
 }
