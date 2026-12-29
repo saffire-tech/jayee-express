@@ -309,6 +309,7 @@ export function getOrder(input: GetOrderInput): Promise<GetOrderOutput> {
 
 export interface GetProductInput {
   id: string;
+  country?: string;
 }
 export interface GetProductOutput {
   id: string;
@@ -345,6 +346,7 @@ export function getProduct(input: GetProductInput): Promise<GetProductOutput> {
 
 export interface GetShopInput {
   id: string;
+  country?: string;
 }
 export interface GetShopOutput {
   shop: {

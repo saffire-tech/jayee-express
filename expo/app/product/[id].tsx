@@ -25,7 +25,7 @@ export default function ProductScreen() {
   // `line` is set when the screen was opened from the cart to choose an option for an item already in it.
   const { id, line } = useLocalSearchParams<{ id: string; line?: string }>();
   const toast = useToast();
-  const { signedIn } = useAccount();
+  const { signedIn, country } = useAccount();
   const cart = useCart();
   const [option, setOption] = useState<string | undefined>(undefined);
   const [day, setDay] = useState<string | undefined>(undefined);
@@ -36,7 +36,7 @@ export default function ProductScreen() {
   const { width } = useWindowDimensions();
   const photo = Math.min(width, READABLE_WIDTH);
   const [page, setPage] = useState(0);
-  const { data: product, problem, loading, reload } = useLoad(() => getProduct({ id: id ?? "" }), id ?? "", "This product");
+  const { data: product, problem, loading, reload } = useLoad(() => getProduct({ id: id ?? "", ...(country ? { country } : {}) }), `${country ?? "GH"}-${id ?? ""}`, "This product");
 
   const defaultDay = product?.defaultDay ?? product?.orderDays[0]?.date;
   useEffect(() => {

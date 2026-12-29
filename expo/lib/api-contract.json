@@ -1398,6 +1398,9 @@
         "properties": {
           "id": {
             "type": "string"
+          },
+          "country": {
+            "type": "string"
           }
         },
         "required": [
@@ -1588,6 +1591,9 @@
         "type": "object",
         "properties": {
           "id": {
+            "type": "string"
+          },
+          "country": {
             "type": "string"
           }
         },
@@ -2738,17 +2744,17 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/account.ts": "sha256:4dcfa9c3dd9a2d3c2fec89ce3d1bcbb59ac29a174f7ae2a70f06928a7006ccf4",
     "src/lib/api-schemas/catalog.ts": "sha256:6337eb664279bd37104a49f0b38e42423d9be0962fe123ba532af20ca043f523",
-    "src/lib/api-schemas/legal.ts": "sha256:507b90cd52bbf26197ba7b16906fab9b1772d2a6aba463dbf068a8a92aa2d4a9",
+    "src/lib/api-schemas/legal.ts": "sha256:628cb94fdd2a5380a073b31d037c320a095c782c38463c57e394265f8b54abe2",
     "src/lib/api-schemas/shopping.ts": "sha256:80ba7f72affed17fffb4013716f2060bd6b8f2281e97e81c1f6696efc19097df",
-    "src/lib/cart.server.ts": "sha256:944fee68f0954c1a76c8674292430db9279abdb6502531c3f80356c2bc43ec05",
+    "src/lib/cart.server.ts": "sha256:7399f25afaf45d6528cd67804f1be82da26f8b7ca4caf030df8cd6c72c9564a0",
     "src/lib/country.server.ts": "sha256:26c3d9191c30e5552fc0aef2072eee2834202a9c730f79eac0755bd18817bb69",
     "src/lib/deliveryFee.ts": "sha256:d2798c1124f4dba867dbdea77e9f64a9ef2e54aa439667506b94365079e49f8e",
     "src/lib/distance.ts": "sha256:c7c7283e8d1a90c2603c9b6db08040328c156b5630f19781edbb1f60c1c15823",
     "src/lib/edgeFunctions.server.ts": "sha256:a568ef0efe12ace0df70c80140823ba5287f34ba213b493f0c649ba6cfc1472e",
-    "src/lib/menuDays.ts": "sha256:48adc19fbe407d582bce7b9da64aaba01f3b90cec081c6c9666c900904614b04",
+    "src/lib/menuDays.ts": "sha256:b8687b36beae6006a6af34cbae26be40e0e72b40ad11d6dec9f6ad4f47393596",
     "src/lib/money.ts": "sha256:46f239b6a4ef15c3f037718de003e867ed1b2bf7b8ddc5643227ae9e031c75d5",
     "src/lib/orders.server.ts": "sha256:5e0e30eca72edf3ca11bd04d131e05bd684cdb5ac24e6d1b3b19080351826115",
-    "src/lib/shopping.ts": "sha256:1a1c65de089862a0c5d45d1e78b6b3a93100d3407b217622d2efecf4b9ab1b9f",
+    "src/lib/shopping.ts": "sha256:c6d24906c29d24618b77f6382f9a5b90889599a67566f8a9c3f92c4fdec918a4",
     "src/lib/siteUrl.ts": "sha256:f758563b7ced80941a9ee0ea6605fa1cc23a4a1042286fa6ddb6d6a37af4e23b",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/app-info.ts": "sha256:41ed34c03ac27f8e4c27837e9a3c261cdca5f46d2eab0099ad3d28743df1e7d3",
@@ -2766,9 +2772,9 @@
     "src/routes/api/public/orders.ts": "sha256:99212e011fa6c9d519ce72f953c657fc3e3adda217872cac5ce2afcf16823d80",
     "src/routes/api/public/payments.verify.ts": "sha256:5c047fe5276ff764d15229dfafe1e356b037b031e641256a615e846a1b057d75",
     "src/routes/api/public/products.$id.review.ts": "sha256:02e7b394c6f3e6ab7191e90bb09f9a25dff785f47bddd56e57be46f052e66de1",
-    "src/routes/api/public/products.$id.ts": "sha256:b10dc6e9956939c53ef4054cb9a3869a701a348225a8af32cb81a2ffed252ac5",
-    "src/routes/api/public/products.ts": "sha256:0cf02866e1eb66b764c3d0a32afb5ac596a08336f4b3f7b7cb6b5208379f5a71",
-    "src/routes/api/public/shops.$id.ts": "sha256:ee40cfcdbae7df9826455daebf08321ce8749590f392b10cff2bb9bf9207f64e",
+    "src/routes/api/public/products.$id.ts": "sha256:0e901f92794cb27a9e340d843aae948b09cc03920af549b80cd15c3197f96276",
+    "src/routes/api/public/products.ts": "sha256:d3f7aff363c11769e780677afaa3ae80da498706018191e020fe9fa4c315f772",
+    "src/routes/api/public/shops.$id.ts": "sha256:c9439fec2d55bb46cc152308117343c2ba0875188291784a00eac9687a6c49e0",
     "src/routes/api/public/shops.ts": "sha256:16710ff6ab76b64e5e691b347455d3bc3c15eeea8f65825635d6eafdb18fac72",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }

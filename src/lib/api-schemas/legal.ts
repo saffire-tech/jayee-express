@@ -316,7 +316,7 @@ export const LEGAL_PAGES: Record<"privacy" | "terms", LegalPageData> = {
         "text": "",
         "items": [
           "Provide accurate and complete product/service descriptions",
-          "Set fair and honest prices in Ghana Cedis (₵)",
+          "Set fair and honest prices in your country’s currency: Ghana cedis (₵) or Kenyan shillings (KSh)",
           "Fulfill orders promptly and professionally",
           "Respond to buyer inquiries in a timely manner",
           "Comply with all applicable laws and regulations",
@@ -404,7 +404,7 @@ export const LEGAL_PAGES: Record<"privacy" | "terms", LegalPageData> = {
       },
       {
         "kind": "paragraph",
-        "text": "All prices on the Platform are displayed in Ghana Cedis (₵). Jayee Express does not process payments directly and is not responsible for payment disputes between users.",
+        "text": "Prices on the Platform are displayed in Ghana cedis (₵) for Ghana and Kenyan shillings (KSh) for Kenya. Jayee Express does not process payments directly and is not responsible for payment disputes between users.",
         "items": []
       },
       {

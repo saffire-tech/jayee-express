@@ -106,7 +106,7 @@ export async function loadCart(supabase: Db, userId: string): Promise<LoadedCart
       buyable.push({ productId: row.product_id, variantId: row.variant_id, quantity: row.quantity, menuDate: row.menu_date, shop, direct });
       if (needsChoice) blocker ??= `Choose an option for "${name}" first.`;
       // Re-check at checkout: a saved day may have expired or the shop's menu may have changed.
-      if (product.menu_days?.length && !foodOrderDates(product.menu_days).some((day) => day.date === row.menu_date)) {
+      if (product.menu_days?.length && !foodOrderDates(product.menu_days, new Date(), shop.country ?? "GH").some((day) => day.date === row.menu_date)) {
         blocker ??= `Choose a new day for "${name}".`;
       }
     } else {

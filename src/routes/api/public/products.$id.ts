@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
+import { callerCountry } from "@/lib/country.server";
 import { isUuid } from "@/lib/api-schemas/catalog";
 import { defaultFoodOrderDate, UNTRACKED_STOCK } from "@/lib/menuDays";
 import { choiceLabel, orderDateChoices } from "@/lib/shopping";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/api/public/products/$id")({
       apiGet({
         name: "getProduct",
         public: true,
-        input: z.object({ id: z.string() }),
+        input: z.object({ id: z.string(), country: z.string().optional() }),
         output: z.object({
           id: z.string(),
           name: z.string(),
@@ -53,14 +54,16 @@ export const Route = createFileRoute("/api/public/products/$id")({
           /** The day picked for the buyer when the dish is served today. */
           defaultDay: z.string().nullable(),
         }),
-        handler: async ({ input, supabase }) => {
+        handler: async ({ input, supabase, userId }) => {
+          const country = await callerCountry(supabase, userId, input.country);
           if (!isUuid(input.id)) throw apiError(404, "Product not found");
           const { data, error } = await supabase
             .from("products")
             .select(
-              "id, slug, name, description, price, image_url, images, category, is_service, stock, menu_days, store:stores!inner(id, name, campus, logo_url, is_scs_corner)",
+              "id, slug, name, description, price, image_url, images, category, is_service, stock, menu_days, store:stores!inner(id, name, campus, logo_url, is_scs_corner, country)",
             )
             .eq("id", input.id)
+            .eq("store.country", country)
             .eq("is_active", true)
             .maybeSingle();
           if (error) throw error;
@@ -90,8 +93,8 @@ export const Route = createFileRoute("/api/public/products/$id")({
               label: choiceLabel(v) ?? `Option ${index + 1}`,
               available: (v.stock ?? 0) > 0,
             })),
-            orderDays: orderDateChoices(row.menu_days),
-            defaultDay: row.menu_days?.length ? defaultFoodOrderDate(row.menu_days) : null,
+            orderDays: orderDateChoices(row.menu_days, new Date(), country),
+            defaultDay: row.menu_days?.length ? defaultFoodOrderDate(row.menu_days, new Date(), country) : null,
           };
         },
       }),

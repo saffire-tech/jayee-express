@@ -5,6 +5,9 @@ import { Pressable, SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Problem } from "@/components/Problem";
+import { FormScreen } from "@/components/FormScreen";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { refusal, useAccount } from "@/lib/account";
@@ -27,6 +30,7 @@ export default function ChooseAreaScreen() {
   );
   const [saving, setSaving] = useState<string | undefined>(undefined);
   const current = saving ?? profile?.area ?? undefined;
+  const [town, setTown] = useState(profile?.area ?? "");
 
   useEffect(() => {
     if (!starting && !signedIn) router.replace("/");
@@ -61,6 +65,15 @@ export default function ChooseAreaScreen() {
       <Text className="py-pause text-center text-[17px] text-muted-foreground">No areas are listed for your city yet.</Text>
     );
 
+  // Every Kenyan town is accepted, not only the suggestions in the area list.
+  if (profile?.country === "KE") return (
+    <FormScreen>
+      <Text accessibilityRole="header" className="text-[28px] font-bold text-foreground">Your town or neighbourhood</Text>
+      <Text className="text-[17px] text-muted-foreground">Shodel is available throughout Kenya. Enter your town or neighbourhood so shops and riders know where you are.</Text>
+      <Input accessibilityLabel="Town or neighbourhood" placeholder="Town or neighbourhood in Kenya" value={town} onChangeText={setTown} maxLength={80} />
+      <Button disabled={!town.trim() || Boolean(saving)} onPress={() => void choose(town.trim())}>{saving ? "Saving…" : "Save area"}</Button>
+    </FormScreen>
+  );
   return (
     <SectionList
       className="bg-background"

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ChevronLeft, X, MapPin } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { Input } from '@/components/ui/input';
 
 interface LocationSelectorProps {
   value: string;
@@ -19,7 +20,7 @@ interface LocationSelectorProps {
   city?: string | null | undefined;
 }
 
-const LocationSelector = ({
+const GhanaLocationSelector = ({
   value,
   onChange,
   placeholder = 'Select area',
@@ -186,4 +187,11 @@ const LocationSelector = ({
   );
 };
 
+const LocationSelector = (props: LocationSelectorProps) => {
+  const { country } = useAuth();
+  return country === "KE" ? (
+    <Input value={props.value === "All" ? "" : props.value} onChange={(e) => props.onChange(e.target.value)}
+      placeholder="Your town or neighbourhood in Kenya" disabled={props.disabled} className={props.className} />
+  ) : <GhanaLocationSelector {...props} />;
+};
 export default LocationSelector;

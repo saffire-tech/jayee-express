@@ -23,9 +23,11 @@ Deno.serve(async (req) => {
 
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: booking } = await admin.from("bookings")
-      .select("id, customer_id, status, deposit_amount, created_at")
+      .select("id, customer_id, status, deposit_amount, created_at, store_id")
       .eq("id", parsed.data.booking_id).maybeSingle();
     if (!booking || booking.customer_id !== user.id) return json({ error: "Booking not found" }, 404);
+    const { data: shop } = await admin.from("stores").select("country").eq("id", booking.store_id).maybeSingle();
+    if (shop?.country === "KE") return json({ error: "Kenyan bookings do not require an in-app deposit." }, 400);
     if (booking.status !== "pending_deposit") return json({ error: "This booking is already confirmed or closed" }, 400);
     if (Date.now() - new Date(booking.created_at).getTime() > 15 * 60 * 1000) {
       return json({ error: "This place was held for 15 minutes and has expired. Please book again." }, 400);

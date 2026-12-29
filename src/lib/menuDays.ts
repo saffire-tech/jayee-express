@@ -1,3 +1,4 @@
+import { viewerCountry } from "@/lib/money";
 // Days use ISO numbering: 1 = Monday … 7 = Sunday (matches Postgres isodow).
 export const WEEKDAYS = [
   { iso: 1, short: "Mon", long: "Monday" },
@@ -41,22 +42,26 @@ export const buildSlots = (open: string, close: string, durationMin: number) => 
 /** ISO weekday (1=Mon…7=Sun) in Accra, which runs on UTC all year. */
 export const accraIsoDow = (d: Date = new Date()) => ((d.getUTCDay() + 6) % 7) + 1;
 
+/** A UTC-shaped Date whose calendar fields are the country’s local calendar (Kenya is UTC+3). */
+export const countryCalendar = (d: Date, country: string = viewerCountry()): Date => new Date(d.getTime() + (country === "KE" ? 3 * 60 * 60 * 1000 : 0));
+
 /** PostgREST `.or()` filter: non-menu products, or menu dishes served today. */
-export const onMenuTodayFilter = (d: Date = new Date()) => `menu_days.is.null,menu_days.cs.{${accraIsoDow(d)}}`;
+export const onMenuTodayFilter = (d: Date = new Date(), country: string = viewerCountry()) => `menu_days.is.null,menu_days.cs.{${accraIsoDow(countryCalendar(d, country))}}`;
 
 /** Client-side equivalent of onMenuTodayFilter. */
-export const isAvailableToday = (menuDays: number[] | null | undefined, d: Date = new Date()) =>
-  !menuDays?.length || menuDays.includes(accraIsoDow(d));
+export const isAvailableToday = (menuDays: number[] | null | undefined, d: Date = new Date(), country: string = viewerCountry()) =>
+  !menuDays?.length || menuDays.includes(accraIsoDow(countryCalendar(d, country)));
 
 /** Order dates use the shop's Accra date, not the customer's device timezone. */
-export const foodOrderDates = (menuDays: number[] | null | undefined, from = new Date()) =>
+export const foodOrderDates = (menuDays: number[] | null | undefined, from = new Date(), country: string = viewerCountry()) =>
   Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate() + i));
+    const local = countryCalendar(from, country);
+    const day = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + i));
     return { date: day.toISOString().slice(0, 10), iso: accraIsoDow(day) };
   }).filter((day) => !menuDays?.length || menuDays.includes(day.iso));
 
-export const defaultFoodOrderDate = (menuDays: number[] | null | undefined, from = new Date()) =>
-  isAvailableToday(menuDays, from) ? from.toISOString().slice(0, 10) : null;
+export const defaultFoodOrderDate = (menuDays: number[] | null | undefined, from = new Date(), country: string = viewerCountry()) =>
+  isAvailableToday(menuDays, from, country) ? countryCalendar(from, country).toISOString().slice(0, 10) : null;
 
 /** Restaurant dishes are not stock-tracked; this stands in for "unlimited". */
 export const UNTRACKED_STOCK = 100000;

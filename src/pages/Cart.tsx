@@ -1,4 +1,4 @@
-import { cur } from "@/lib/money";
+import { cur, directPayName } from "@/lib/money";
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from '@/lib/router-compat';
 import { getCdnImageUrl } from '@/lib/cdn';
@@ -128,10 +128,10 @@ const Cart = () => {
     if (error) { toast.error(error.message); return; }
     window.dispatchEvent(new Event('inventory-updated'));
     if (onlineItems.length > 0) {
-      toast.success('Direct MoMo orders placed. Now pay for the rest in the app.');
+      toast.success(`Direct ${directPayName()} orders placed. Now pay for the rest in the app.`);
       setPayOpen(true);
     } else {
-      toast.success("Order placed! You'll see the shop's MoMo number once they confirm.");
+      toast.success(`Order placed! You'll see the shop's ${directPayName()} number once they confirm.`);
       navigate('/purchases');
     }
   };
@@ -367,7 +367,7 @@ const Cart = () => {
 
                 {directItems.length > 0 && (
                   <p className="text-xs text-muted-foreground rounded-md bg-muted/50 p-2">
-                    {directItems.length === items.length ? 'This shop takes' : 'Some shops take'} payment directly by MoMo. After the shop confirms your order, you'll see their number to pay.
+                    {directItems.length === items.length ? 'This shop takes' : 'Some shops take'} payment directly by {directPayName()}. After the shop confirms your order, you'll see their number to pay.
                   </p>
                 )}
 

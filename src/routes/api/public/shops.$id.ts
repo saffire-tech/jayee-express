@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
+import { callerCountry } from "@/lib/country.server";
 import {
   isUuid,
   ProductCard,
@@ -19,14 +20,16 @@ export const Route = createFileRoute("/api/public/shops/$id")({
       apiGet({
         name: "getShop",
         public: true,
-        input: z.object({ id: z.string() }),
+        input: z.object({ id: z.string(), country: z.string().optional() }),
         output: z.object({ shop: ShopCard, products: z.array(ProductCard) }),
-        handler: async ({ input, supabase }) => {
+        handler: async ({ input, supabase, userId }) => {
+          const country = await callerCountry(supabase, userId, input.country);
           if (!isUuid(input.id)) throw apiError(404, "Shop not found");
           const { data: shop, error } = await supabase
             .from("stores")
             .select("id, name, description, logo_url, cover_url, campus, location")
             .eq("id", input.id)
+            .eq("country", country)
             .eq("is_active", true)
             .eq("is_verified", true)
             .eq("is_suspended", false)
@@ -39,7 +42,7 @@ export const Route = createFileRoute("/api/public/shops/$id")({
             .select("id, name, price, image_url, category, store:stores!inner(name, campus)")
             .eq("store_id", input.id)
             .eq("is_active", true)
-            .or(onMenuTodayFilter())
+            .or(onMenuTodayFilter(new Date(), country))
             .order("created_at", { ascending: false })
             .limit(120);
           if (productsError) throw productsError;

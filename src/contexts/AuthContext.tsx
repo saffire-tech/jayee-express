@@ -195,6 +195,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const country = profile?.country ?? guestCountry;
+  // Set prices before the country-scoped children render, never in the server worker.
+  if (typeof window !== "undefined") setViewerCountry(country ?? "GH");
 
   useEffect(() => {
     setGuestCountry(savedCountry());

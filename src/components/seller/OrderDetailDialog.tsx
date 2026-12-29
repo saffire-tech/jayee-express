@@ -1,4 +1,4 @@
-import { cur } from "@/lib/money";
+import { cur, directPayName } from "@/lib/money";
 import MenuDateLabel from "@/components/store/MenuDateLabel";
 import { getCdnImageUrl } from "@/lib/cdn";
 import { useState, useEffect } from "react";
@@ -227,7 +227,7 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
                 <span className="text-muted-foreground">Payment Status</span>
                 <Badge variant={["paid", "paid_direct"].includes(orderData.payment_status) || paidDirect ? "default" : "secondary"}>
                   {paidDirect || orderData.payment_status === "paid_direct"
-                    ? "Paid by MoMo"
+                    ? `Paid by ${directPayName()}`
                     : orderData.payment_status === "awaiting_direct"
                     ? "Awaiting payment"
                     : orderData.payment_status || "unpaid"}
@@ -235,7 +235,7 @@ const OrderDetailDialog = ({ order, open, onOpenChange }: OrderDetailDialogProps
               </div>
               {orderData.payment_method === "direct_momo" && (
                 <p className="text-xs text-muted-foreground">
-                  Customer pays your MoMo number directly. They see it after you confirm the order.
+                  Customer pays your {directPayName()} number directly. They see it after you confirm the order.
                 </p>
               )}
               {orderData.payment_status === "awaiting_direct" && !paidDirect && order.status !== "cancelled" && (

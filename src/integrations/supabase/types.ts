@@ -201,6 +201,7 @@ export type Database = {
       community_locations: {
         Row: {
           contributed_by: string | null
+          country: string
           created_at: string
           id: string
           is_flagged: boolean
@@ -214,6 +215,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           contributed_by?: string | null
+          country?: string
           created_at?: string
           id?: string
           is_flagged?: boolean
@@ -226,6 +228,7 @@ export type Database = {
         }
         Update: {
           contributed_by?: string | null
+          country?: string
           created_at?: string
           id?: string
           is_flagged?: boolean
@@ -2813,6 +2816,7 @@ export type Database = {
         Returns: boolean
       }
       order_delivery_km: { Args: { _order_id: string }; Returns: number }
+      pin_country_matches: { Args: { _country: string }; Returns: boolean }
       platform_revenue_summary: {
         Args: Record<PropertyKey, never>
         Returns: {

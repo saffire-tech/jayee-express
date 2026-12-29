@@ -7,6 +7,7 @@ import { Problem } from "@/components/Problem";
 import { ProductTile, ProductTileSkeleton, type ProductItem } from "@/components/ProductTile";
 import { Text } from "@/components/ui/Text";
 import { getShop } from "@/lib/api.gen";
+import { useAccount } from "@/lib/account";
 import { useProductGrid } from "@/lib/grid";
 import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
@@ -16,7 +17,8 @@ export default function ShopScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { columns, gap, tile } = useProductGrid();
-  const { data, problem, loading, reload } = useLoad(() => getShop({ id: id ?? "" }), id ?? "", "This shop");
+  const { country } = useAccount();
+  const { data, problem, loading, reload } = useLoad(() => getShop({ id: id ?? "", ...(country ? { country } : {}) }), `${country ?? "GH"}-${id ?? ""}`, "This shop");
   const shop = data?.shop;
   const place = shop ? shop.area ?? shop.location?.trim() ?? "" : "";
 

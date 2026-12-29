@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/public/products")({
             .from("products")
             .select("id, name, price, image_url, category, store:stores!inner(name, campus, is_scs_corner, country)")
             .eq("is_active", true)
-            .or(onMenuTodayFilter())
+            .or(onMenuTodayFilter(new Date(), country))
             .eq("store.is_scs_corner", false)
             .eq("store.country", country)
             .order("created_at", { ascending: false })

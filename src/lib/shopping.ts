@@ -53,9 +53,9 @@ export function orderDateLabel(isoDate: string, from = new Date()): string {
 }
 
 /** The days a dish can be ordered for, with the label the buyer sees. Empty for things that are not menu dishes. */
-export function orderDateChoices(menuDays: number[] | null | undefined, from = new Date()) {
+export function orderDateChoices(menuDays: number[] | null | undefined, from = new Date(), country?: string) {
   if (!menuDays?.length) return [];
-  return foodOrderDates(menuDays, from).map((d) => ({ date: d.date, label: orderDateLabel(d.date, from) }));
+  return foodOrderDates(menuDays, from, country).map((d) => ({ date: d.date, label: orderDateLabel(d.date, from) }));
 }
 
 /** The four states an order can be in; older rows with other words are read as the nearest one. */

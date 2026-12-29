@@ -80,16 +80,19 @@ Deno.serve(async (req) => {
 
     const { data: storeRows, error: storeErr } = await admin
       .from('stores')
-      .select('id, name, delivery_enabled, latitude, longitude, online_payment_enabled, is_scs_corner, user_id, is_verified, is_suspended, subscription_expires_at, city')
+      .select('id, name, delivery_enabled, latitude, longitude, online_payment_enabled, is_scs_corner, user_id, is_verified, is_suspended, subscription_expires_at, city, country')
       .in('id', uniqueStoreIds);
 
     if (storeErr) throw storeErr;
 
     // Only shops the buyer can actually see may be bought from
-    const { data: buyerProfile } = await admin.from('profiles').select('city').eq('user_id', user.id).maybeSingle();
+    const { data: buyerProfile } = await admin.from('profiles').select('city, country').eq('user_id', user.id).maybeSingle();
     const buyerCity = (buyerProfile as { city?: string | null } | null)?.city ?? null;
+    if (!buyerProfile?.country) throw new Error("Choose your country before checking out.");
     for (const s of storeRows || []) {
       const st = s as any;
+      if (st.country !== buyerProfile.country) throw new Error("This shop is not available in your country.");
+      if (st.country === "KE") throw new Error("Kenyan shops take payment directly by mobile money.");
       const visible = st.user_id === user.id || (st.is_verified === true && !st.is_suspended
         && st.subscription_expires_at && new Date(st.subscription_expires_at) > new Date()
         && (!buyerCity || st.city === buyerCity));

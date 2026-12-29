@@ -62,7 +62,7 @@ const Terms = () => {
                 <p className="text-muted-foreground leading-relaxed">As a seller on Jayee Express, you agree to:</p>
                 <ul className="list-disc pl-6 text-muted-foreground space-y-2 mt-3">
                   <li>Provide accurate and complete product/service descriptions</li>
-                  <li>Set fair and honest prices in Ghana Cedis (₵)</li>
+                  <li>Set fair and honest prices in your country’s currency: Ghana cedis (₵) or Kenyan shillings (KSh)</li>
                   <li>Fulfill orders promptly and professionally</li>
                   <li>Respond to buyer inquiries in a timely manner</li>
                   <li>Comply with all applicable laws and regulations</li>
@@ -121,7 +121,7 @@ const Terms = () => {
                   <li>Resolving disputes directly with the other party</li>
                 </ul>
                 <p className="text-muted-foreground leading-relaxed mt-4">
-                  All prices on the Platform are displayed in Ghana Cedis (₵). Jayee Express does not process payments 
+                  Prices on the Platform are displayed in Ghana cedis (₵) for Ghana and Kenyan shillings (KSh) for Kenya. Jayee Express does not process payments 
                   directly and is not responsible for payment disputes between users.
                 </p>
               </section>
