@@ -442,6 +442,25 @@ export function listProducts(input: ListProductsInput = {}): Promise<ListProduct
   return api.get<ListProductsOutput>(`/api/public/products` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListPurchasesOutput {
+  purchases: {
+    id: string;
+    reference: string;
+    shopName: string;
+    shopLogoUrl: string | null;
+    total: number;
+    status: "pending" | "confirmed" | "completed" | "cancelled" | "__unknown__";
+    placedAt: string;
+    itemCount: number;
+    firstItem: string;
+    imageUrl: string | null;
+    nextStep: string | null;
+  }[];
+}
+export function listPurchases(): Promise<ListPurchasesOutput> {
+  return api.get<ListPurchasesOutput>(`/api/public/purchases`).then((data) => _knownEnums(data, {"props":{"purchases":{"items":{"props":{"status":{"enum":["pending","confirmed","completed","cancelled"]}}}}}}) as ListPurchasesOutput);
+}
+
 export interface ListShopsInput {
   country?: string;
 }

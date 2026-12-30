@@ -2053,6 +2053,108 @@
       }
     },
     {
+      "name": "listPurchases",
+      "method": "GET",
+      "path": "/api/public/purchases",
+      "file": "src/routes/api/public/purchases.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "purchases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reference": {
+                  "type": "string"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "shopLogoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "total": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "confirmed",
+                    "completed",
+                    "cancelled"
+                  ]
+                },
+                "placedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "itemCount": {
+                  "type": "number"
+                },
+                "firstItem": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nextStep": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "reference",
+                "shopName",
+                "shopLogoUrl",
+                "total",
+                "status",
+                "placedAt",
+                "itemCount",
+                "firstItem",
+                "imageUrl",
+                "nextStep"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "purchases"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listShops",
       "method": "GET",
       "path": "/api/public/shops",
@@ -2740,8 +2842,8 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/config/locations.ts": "sha256:b9dd9c0e5dba7f151d91a36eeb7c5a96a67f6ec978af1e17af200b40783a1b65",
     "src/lib/accountDeletion.server.ts": "sha256:0025e192df05eec3c58c71139c3f80d5a5775e074a5aa467227f3f193ef33e8d",
-    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
-    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
+    "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/account.ts": "sha256:4dcfa9c3dd9a2d3c2fec89ce3d1bcbb59ac29a174f7ae2a70f06928a7006ccf4",
     "src/lib/api-schemas/catalog.ts": "sha256:6337eb664279bd37104a49f0b38e42423d9be0962fe123ba532af20ca043f523",
     "src/lib/api-schemas/legal.ts": "sha256:628cb94fdd2a5380a073b31d037c320a095c782c38463c57e394265f8b54abe2",
@@ -2754,7 +2856,7 @@
     "src/lib/menuDays.ts": "sha256:b8687b36beae6006a6af34cbae26be40e0e72b40ad11d6dec9f6ad4f47393596",
     "src/lib/money.ts": "sha256:46f239b6a4ef15c3f037718de003e867ed1b2bf7b8ddc5643227ae9e031c75d5",
     "src/lib/orders.server.ts": "sha256:5e0e30eca72edf3ca11bd04d131e05bd684cdb5ac24e6d1b3b19080351826115",
-    "src/lib/shopping.ts": "sha256:c6d24906c29d24618b77f6382f9a5b90889599a67566f8a9c3f92c4fdec918a4",
+    "src/lib/shopping.ts": "sha256:3f77c235b0c4cb849f8e25e1d7d2f779b896673af836ce64dfaeb058b0fabcd6",
     "src/lib/siteUrl.ts": "sha256:f758563b7ced80941a9ee0ea6605fa1cc23a4a1042286fa6ddb6d6a37af4e23b",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/app-info.ts": "sha256:41ed34c03ac27f8e4c27837e9a3c261cdca5f46d2eab0099ad3d28743df1e7d3",
@@ -2774,8 +2876,10 @@
     "src/routes/api/public/products.$id.review.ts": "sha256:02e7b394c6f3e6ab7191e90bb09f9a25dff785f47bddd56e57be46f052e66de1",
     "src/routes/api/public/products.$id.ts": "sha256:0e901f92794cb27a9e340d843aae948b09cc03920af549b80cd15c3197f96276",
     "src/routes/api/public/products.ts": "sha256:d3f7aff363c11769e780677afaa3ae80da498706018191e020fe9fa4c315f772",
+    "src/routes/api/public/purchases.ts": "sha256:e6b646793b468fde8586f75c7dcad5e5d303bc074600acbd0244e4e05deb5a38",
     "src/routes/api/public/shops.$id.ts": "sha256:c9439fec2d55bb46cc152308117343c2ba0875188291784a00eac9687a6c49e0",
     "src/routes/api/public/shops.ts": "sha256:16710ff6ab76b64e5e691b347455d3bc3c15eeea8f65825635d6eafdb18fac72",
-    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/start.ts": "sha256:c47dceb1ae56cc06acaee3cdeba0d910fe0c286c584f1b43b40fc22b20ffa9c2"
   }
 }

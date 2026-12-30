@@ -95,6 +95,9 @@ export default function AccountScreen() {
             }
           />
         </View>
+        <View>
+          <SettingsRow label="Purchase history" onPress={() => router.push("/purchases")} />
+        </View>
         <LegalRows />
         <View>
           <SettingsRow label="Sign out" plain onPress={leave} />

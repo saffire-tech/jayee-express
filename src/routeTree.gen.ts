@@ -56,6 +56,7 @@ import { Route as ApiPublicDeliveryPlacesRouteImport } from './routes/api/public
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicOrdersRouteImport } from './routes/api/public/orders'
 import { Route as ApiPublicProductsRouteImport } from './routes/api/public/products'
+import { Route as ApiPublicPurchasesRouteImport } from './routes/api/public/purchases'
 import { Route as ApiPublicShopsRouteImport } from './routes/api/public/shops'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicCartIdRouteImport } from './routes/api/public/cart.$id'
@@ -304,6 +305,11 @@ const ApiPublicProductsRoute = ApiPublicProductsRouteImport.update({
   path: '/api/public/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPurchasesRoute = ApiPublicPurchasesRouteImport.update({
+  id: '/api/public/purchases',
+  path: '/api/public/purchases',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicShopsRoute = ApiPublicShopsRouteImport.update({
   id: '/api/public/shops',
   path: '/api/public/shops',
@@ -410,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/orders': typeof ApiPublicOrdersRouteWithChildren
   '/api/public/products': typeof ApiPublicProductsRouteWithChildren
+  '/api/public/purchases': typeof ApiPublicPurchasesRoute
   '/api/public/shops': typeof ApiPublicShopsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/cart/$id': typeof ApiPublicCartIdRoute
@@ -470,6 +477,7 @@ export interface FileRoutesByTo {
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/orders': typeof ApiPublicOrdersRouteWithChildren
   '/api/public/products': typeof ApiPublicProductsRouteWithChildren
+  '/api/public/purchases': typeof ApiPublicPurchasesRoute
   '/api/public/shops': typeof ApiPublicShopsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/cart/$id': typeof ApiPublicCartIdRoute
@@ -531,6 +539,7 @@ export interface FileRoutesById {
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/orders': typeof ApiPublicOrdersRouteWithChildren
   '/api/public/products': typeof ApiPublicProductsRouteWithChildren
+  '/api/public/purchases': typeof ApiPublicPurchasesRoute
   '/api/public/shops': typeof ApiPublicShopsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/cart/$id': typeof ApiPublicCartIdRoute
@@ -593,6 +602,7 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/orders'
     | '/api/public/products'
+    | '/api/public/purchases'
     | '/api/public/shops'
     | '/api/public/version'
     | '/api/public/cart/$id'
@@ -653,6 +663,7 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/orders'
     | '/api/public/products'
+    | '/api/public/purchases'
     | '/api/public/shops'
     | '/api/public/version'
     | '/api/public/cart/$id'
@@ -713,6 +724,7 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/orders'
     | '/api/public/products'
+    | '/api/public/purchases'
     | '/api/public/shops'
     | '/api/public/version'
     | '/api/public/cart/$id'
@@ -774,6 +786,7 @@ export interface RootRouteChildren {
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicOrdersRoute: typeof ApiPublicOrdersRouteWithChildren
   ApiPublicProductsRoute: typeof ApiPublicProductsRouteWithChildren
+  ApiPublicPurchasesRoute: typeof ApiPublicPurchasesRoute
   ApiPublicShopsRoute: typeof ApiPublicShopsRouteWithChildren
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicLegalPageRoute: typeof ApiPublicLegalPageRoute
@@ -1111,6 +1124,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/purchases': {
+      id: '/api/public/purchases'
+      path: '/api/public/purchases'
+      fullPath: '/api/public/purchases'
+      preLoaderRoute: typeof ApiPublicPurchasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/shops': {
       id: '/api/public/shops'
       path: '/api/public/shops'
@@ -1310,6 +1330,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicOrdersRoute: ApiPublicOrdersRouteWithChildren,
   ApiPublicProductsRoute: ApiPublicProductsRouteWithChildren,
+  ApiPublicPurchasesRoute: ApiPublicPurchasesRoute,
   ApiPublicShopsRoute: ApiPublicShopsRouteWithChildren,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicLegalPageRoute: ApiPublicLegalPageRoute,

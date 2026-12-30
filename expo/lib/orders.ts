@@ -34,3 +34,28 @@ export function timeLeft(untilIso: string, now: number): string | undefined {
   const seconds = Math.floor((left % 60000) / 1000);
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
+
+export interface ReceiptFacts {
+  shopName: string;
+  reference: string;
+  placedAt: string;
+  total: number;
+  items: { name: string; quantity: number; price: number; choice: string | null }[];
+  paidHow: string;
+}
+
+/** The receipt as plain text, for sharing or saving outside the app. */
+export function receiptText(receipt: ReceiptFacts, money: (amount: number) => string): string {
+  const lines = receipt.items.map(
+    (item) => `${item.quantity} × ${item.name}${item.choice ? ` (${item.choice})` : ""}: ${money(item.price * item.quantity)}`,
+  );
+  return [
+    `Receipt from ${receipt.shopName}`,
+    `${receipt.reference} · ${placedLabel(receipt.placedAt)}`,
+    "",
+    ...lines,
+    "",
+    `Total: ${money(receipt.total)}`,
+    receipt.paidHow,
+  ].join("\n");
+}

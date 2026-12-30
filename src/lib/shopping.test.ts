@@ -46,3 +46,16 @@ describe("options and menu days", () => {
     expect(orderStatus("whatever")).toBe("pending");
   });
 });
+
+describe("purchase history", () => {
+  it("lists paid or completed orders and leaves out unpaid and cancelled ones", async () => {
+    const { isPurchase } = await import("./shopping");
+    expect(isPurchase({ status: "pending", payment_status: "paid" })).toBe(true);
+    expect(isPurchase({ status: "confirmed", payment_status: "paid_direct" })).toBe(true);
+    expect(isPurchase({ status: "completed", payment_status: "pending" })).toBe(true);
+    expect(isPurchase({ status: "delivered", payment_status: null })).toBe(true);
+    expect(isPurchase({ status: "confirmed", payment_status: "pending" })).toBe(false);
+    expect(isPurchase({ status: "pending", payment_status: "awaiting_direct" })).toBe(false);
+    expect(isPurchase({ status: "cancelled", payment_status: "paid" })).toBe(false);
+  });
+});

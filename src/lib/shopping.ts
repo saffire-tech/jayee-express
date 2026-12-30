@@ -77,3 +77,10 @@ export function deliveryStage(deliveryStatus: string | null | undefined): string
     default: return null;
   }
 }
+
+/** A purchase is an order the buyer paid for or received, and that was not cancelled: only these get a receipt. */
+export function isPurchase(order: { status: string; payment_status: string | null }): boolean {
+  const status = orderStatus(order.status);
+  if (status === "cancelled") return false;
+  return status === "completed" || order.payment_status === "paid" || order.payment_status === "paid_direct";
+}

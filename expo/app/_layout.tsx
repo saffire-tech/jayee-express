@@ -124,6 +124,8 @@ export default function RootLayout() {
                         <Stack.Screen name="delivery-place" options={{ ...detailOptions, title: "Deliver to" }} />
                         <Stack.Screen name="pay" options={{ ...detailOptions, title: "Payment", gestureEnabled: false, headerBackVisible: false }} />
                         <Stack.Screen name="order/[id]" options={{ ...detailOptions, title: "Order" }} />
+                        <Stack.Screen name="purchases" options={{ ...detailOptions, title: "Purchase history" }} />
+                        <Stack.Screen name="receipt/[id]" options={{ ...detailOptions, title: "Receipt" }} />
                         <Stack.Screen name="review" options={{ ...detailOptions, title: "Your review" }} />
                         <Stack.Screen name="delete-account" options={{ ...detailOptions, title: "Delete account" }} />
                       </Stack>
