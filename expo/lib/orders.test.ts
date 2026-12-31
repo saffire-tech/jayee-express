@@ -35,3 +35,12 @@ test("a shared receipt lists every item, the total and how it was paid", async (
   expect(text).toContain("Total: GHS 130.00");
   expect(text.endsWith("Paid in the app")).toBe(true);
 });
+
+test("the Orders tab keeps only orders still in progress", async () => {
+  const { isOngoing } = await import("./orders");
+  expect(isOngoing("pending")).toBe(true);
+  expect(isOngoing("confirmed")).toBe(true);
+  expect(isOngoing("__unknown__")).toBe(true);
+  expect(isOngoing("completed")).toBe(false);
+  expect(isOngoing("cancelled")).toBe(false);
+});

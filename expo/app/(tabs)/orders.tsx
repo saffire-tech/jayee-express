@@ -13,7 +13,7 @@ import { useAccount } from "@/lib/account";
 import { listOrders } from "@/lib/api.gen";
 import { formatMoney } from "@/lib/format";
 import { readable } from "@/lib/layout";
-import { type OrderCard, placedLabel, statusLabel } from "@/lib/orders";
+import { isOngoing, type OrderCard, placedLabel, statusLabel } from "@/lib/orders";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
@@ -77,12 +77,14 @@ export default function OrdersScreen() {
     }, [ready]),
   );
 
+  const ongoing = ready ? (data?.orders ?? []).filter((order) => isOngoing(order.status)) : [];
+
   const empty =
     !starting && !signedIn ? (
       <SignInPrompt message="Sign in to see what you have ordered and where each order stands." />
     ) : !data && problem ? (
       <Problem message={problem} onRetry={reload} />
-    ) : !ready || (loading && !data?.orders.length) ? (
+    ) : !ready || (loading && !data) ? (
       <View className="gap-item">
         {Array.from({ length: 4 }, (_, i) => (
           <View key={i} className="flex-row gap-item">
@@ -97,16 +99,19 @@ export default function OrdersScreen() {
     ) : (
       <View className="gap-item">
         <Text className="text-[17px] leading-[22px] text-muted-foreground">
-          Orders you place appear here, with what to pay and when they are on the way.
+          Orders in progress appear here, with what to pay and when they are on the way.
         </Text>
         <Button onPress={() => router.navigate("/")}>Browse products</Button>
+        <Button variant="tinted" onPress={() => router.push("/purchases")}>
+          Purchase history
+        </Button>
       </View>
     );
 
   return (
     <FlatList
       className="bg-background"
-      data={ready ? (data?.orders ?? []) : []}
+      data={ongoing}
       keyExtractor={(order) => order.id}
       renderItem={({ item }) => <Row order={item} />}
       ItemSeparatorComponent={() => <View className="h-hairline bg-foreground/10" />}
@@ -116,6 +121,13 @@ export default function OrdersScreen() {
         </Text>
       }
       ListEmptyComponent={empty}
+      ListFooterComponent={
+        ongoing.length ? (
+          <Button variant="tinted" className="mt-group" onPress={() => router.push("/purchases")}>
+            Purchase history
+          </Button>
+        ) : undefined
+      }
       refreshControl={ready ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} /> : undefined}
       contentContainerStyle={{
         ...readable,

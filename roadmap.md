@@ -82,3 +82,4 @@
 - [ ] Seller and rider tools in the app (admin dashboard and SCS Corner stay website-only for now)
 - [ ] Publish the website so installed builds reach the new listings, then test on an Android phone
 - [ ] Play Store listing, privacy and account-deletion pages
+- [ ] Phone app bottom bar: Products, Services, Cart, Orders (ongoing only), Menu (account and settings)

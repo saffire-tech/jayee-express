@@ -13,9 +13,11 @@ import { readable } from "@/lib/layout";
 import { signOut } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
 
-function LegalRows() {
+function BrowseAndLegalRows() {
   return (
     <View>
+      <SettingsRow label="Shops" onPress={() => router.push("/shops")} />
+      <RowLine />
       <SettingsRow label="Privacy policy" onPress={() => router.push({ pathname: "/legal/[page]", params: { page: "privacy" } })} />
       <RowLine />
       <SettingsRow label="Terms of service" onPress={() => router.push({ pathname: "/legal/[page]", params: { page: "terms" } })} />
@@ -57,7 +59,7 @@ export default function AccountScreen() {
             Create account
           </Button>
         </View>
-        <LegalRows />
+        <BrowseAndLegalRows />
       </View>
     );
   } else if (!profile) {
@@ -98,7 +100,7 @@ export default function AccountScreen() {
         <View>
           <SettingsRow label="Purchase history" onPress={() => router.push("/purchases")} />
         </View>
-        <LegalRows />
+        <BrowseAndLegalRows />
         <View>
           <SettingsRow label="Sign out" plain onPress={leave} />
           <RowLine />
@@ -119,7 +121,7 @@ export default function AccountScreen() {
       }}
     >
       <Text accessibilityRole="header" className="pb-item text-[34px] font-extrabold italic leading-[41px] text-foreground">
-        Account
+        Menu
       </Text>
       {body}
     </ScrollView>

@@ -46,7 +46,7 @@ export default function ShopScreen() {
   const header = (
     <View style={{ paddingBottom: space.inset }}>
       <Text accessibilityRole="header" className="text-[34px] font-extrabold italic leading-[41px] text-foreground">
-        Shop
+        Products
       </Text>
       <View className="mt-item flex-row items-center rounded-control bg-input pl-item">
         <SymbolView name={{ ios: "magnifyingglass", android: "search", web: "search" }} tintColor={colors.mutedForeground} size={20} />

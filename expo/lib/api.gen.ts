@@ -367,6 +367,17 @@ export interface GetShopOutput {
     shopName: string;
     area: string | null;
   }[];
+  services?: {
+    id: string;
+    name: string;
+    description: string | null;
+    price: number;
+    durationMin: number;
+    imageUrl: string | null;
+    shopId: string;
+    shopName: string;
+    area: string | null;
+  }[];
 }
 export function getShop(input: GetShopInput): Promise<GetShopOutput> {
   const { id, ...rest } = input;
@@ -459,6 +470,26 @@ export interface ListPurchasesOutput {
 }
 export function listPurchases(): Promise<ListPurchasesOutput> {
   return api.get<ListPurchasesOutput>(`/api/public/purchases`).then((data) => _knownEnums(data, {"props":{"purchases":{"items":{"props":{"status":{"enum":["pending","confirmed","completed","cancelled"]}}}}}}) as ListPurchasesOutput);
+}
+
+export interface ListServicesInput {
+  country?: string;
+}
+export interface ListServicesOutput {
+  services: {
+    id: string;
+    name: string;
+    description: string | null;
+    price: number;
+    durationMin: number;
+    imageUrl: string | null;
+    shopId: string;
+    shopName: string;
+    area: string | null;
+  }[];
+}
+export function listServices(input: ListServicesInput = {}): Promise<ListServicesOutput> {
+  return api.get<ListServicesOutput>(`/api/public/services` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListShopsInput {

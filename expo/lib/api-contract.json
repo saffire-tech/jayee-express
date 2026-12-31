@@ -1735,6 +1735,74 @@
               ],
               "additionalProperties": false
             }
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "price": {
+                  "type": "number"
+                },
+                "durationMin": {
+                  "type": "number"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "shopId": {
+                  "type": "string"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "area": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "price",
+                "durationMin",
+                "imageUrl",
+                "shopId",
+                "shopName",
+                "area"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -2150,6 +2218,100 @@
         },
         "required": [
           "purchases"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listServices",
+      "method": "GET",
+      "path": "/api/public/services",
+      "file": "src/routes/api/public/services.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "price": {
+                  "type": "number"
+                },
+                "durationMin": {
+                  "type": "number"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "shopId": {
+                  "type": "string"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "area": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "price",
+                "durationMin",
+                "imageUrl",
+                "shopId",
+                "shopName",
+                "area"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "services"
         ],
         "additionalProperties": false
       }
@@ -2845,7 +3007,7 @@
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/account.ts": "sha256:4dcfa9c3dd9a2d3c2fec89ce3d1bcbb59ac29a174f7ae2a70f06928a7006ccf4",
-    "src/lib/api-schemas/catalog.ts": "sha256:6337eb664279bd37104a49f0b38e42423d9be0962fe123ba532af20ca043f523",
+    "src/lib/api-schemas/catalog.ts": "sha256:6578d5ddde8b6cd4316bdd0890dda7d1a6222317e61fa5c4b47bc90d5dcab656",
     "src/lib/api-schemas/legal.ts": "sha256:628cb94fdd2a5380a073b31d037c320a095c782c38463c57e394265f8b54abe2",
     "src/lib/api-schemas/shopping.ts": "sha256:80ba7f72affed17fffb4013716f2060bd6b8f2281e97e81c1f6696efc19097df",
     "src/lib/cart.server.ts": "sha256:7399f25afaf45d6528cd67804f1be82da26f8b7ca4caf030df8cd6c72c9564a0",
@@ -2877,7 +3039,8 @@
     "src/routes/api/public/products.$id.ts": "sha256:0e901f92794cb27a9e340d843aae948b09cc03920af549b80cd15c3197f96276",
     "src/routes/api/public/products.ts": "sha256:d3f7aff363c11769e780677afaa3ae80da498706018191e020fe9fa4c315f772",
     "src/routes/api/public/purchases.ts": "sha256:e6b646793b468fde8586f75c7dcad5e5d303bc074600acbd0244e4e05deb5a38",
-    "src/routes/api/public/shops.$id.ts": "sha256:c9439fec2d55bb46cc152308117343c2ba0875188291784a00eac9687a6c49e0",
+    "src/routes/api/public/services.ts": "sha256:5d198e6feee1415938a13f978dc601b5c40cd4bab02c912b8af21177764f0637",
+    "src/routes/api/public/shops.$id.ts": "sha256:af08bebb6f2621708c9d92ab287fc345b01bf2fa544be1495c25f41617868e74",
     "src/routes/api/public/shops.ts": "sha256:16710ff6ab76b64e5e691b347455d3bc3c15eeea8f65825635d6eafdb18fac72",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:c47dceb1ae56cc06acaee3cdeba0d910fe0c286c584f1b43b40fc22b20ffa9c2"

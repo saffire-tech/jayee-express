@@ -12,13 +12,13 @@ export interface AppTab {
 
 /** The one list both tab layouts read, so Quick view and the phones never drift apart. */
 export const tabs: AppTab[] = [
-  { name: "index", title: "Shop", sf: { default: "bag", selected: "bag.fill" }, md: "shopping_bag", web: "shopping_bag" },
+  { name: "index", title: "Products", sf: { default: "bag", selected: "bag.fill" }, md: "shopping_bag", web: "shopping_bag" },
   {
-    name: "shops",
-    title: "Shops",
-    sf: { default: "storefront", selected: "storefront.fill" },
-    md: "storefront",
-    web: "storefront",
+    name: "services",
+    title: "Services",
+    sf: { default: "scissors", selected: "scissors" },
+    md: "content_cut",
+    web: "content_cut",
   },
   {
     name: "cart",
@@ -35,7 +35,7 @@ export const tabs: AppTab[] = [
     md: "receipt_long",
     web: "receipt_long",
   },
-  { name: "account", title: "Account", sf: { default: "person", selected: "person.fill" }, md: "person", web: "person" },
+  { name: "account", title: "Menu", sf: { default: "line.3.horizontal", selected: "line.3.horizontal" }, md: "menu", web: "menu" },
 ];
 
 export const accent = "#ff5500";

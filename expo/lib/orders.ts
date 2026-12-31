@@ -59,3 +59,8 @@ export function receiptText(receipt: ReceiptFacts, money: (amount: number) => st
     receipt.paidHow,
   ].join("\n");
 }
+
+/** An order still on its way to the buyer: placed or confirmed, not yet completed or cancelled. */
+export function isOngoing(status: OrderCard["status"]): boolean {
+  return status !== "completed" && status !== "cancelled";
+}
